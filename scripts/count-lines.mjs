@@ -11,10 +11,11 @@ const ignoredDirectories = new Set([
   'build',
   'coverage',
   '.next',
+  'target',
 ]);
-const sourceRoots = ['client/src', 'server', 'scripts'];
+const sourceRoots = ['client/src', 'backend/src', 'backend/tests', 'backend/migrations', 'scripts'];
 const sourceExtensions = new Set([
-  '.css', '.js', '.jsx', '.mjs', '.prisma', '.sql', '.ts', '.tsx',
+  '.css', '.js', '.jsx', '.mjs', '.rs', '.prisma', '.sql', '.ts', '.tsx',
 ]);
 
 function hasSourceExtension(fileName) {
@@ -54,7 +55,7 @@ const rows = await Promise.all(files.map(async (file) => {
   const counts = countLines(await readFile(file, 'utf8'));
   const filePath = relative(projectRoot, file).split(sep).join('/');
   const group = filePath.startsWith('client/src/') ? 'Client source (client/src)'
-    : filePath.startsWith('server/') ? 'Server source (server)'
+    : filePath.startsWith('backend/') ? 'Rust backend (backend)'
       : 'Project scripts (scripts)';
   return { file: filePath, group, ...counts };
 }));
