@@ -1,17 +1,10 @@
-import { useState, useEffect } from 'react';
-
-export function useDebounce<T>(value: T, delay: number = 300): T {
-  const [debouncedValue, setDebouncedValue] = useState<T>(value);
-
-  useEffect(() => {
-    const handler = setTimeout(() => {
-      setDebouncedValue(value);
-    }, delay);
-
-    return () => {
-      clearTimeout(handler);
-    };
-  }, [value, delay]);
-
+import { createEffect, createSignal, onCleanup, type Accessor } from 'solid-js';
+export function useDebounce<T>(value: Accessor<T>, delay = 300): Accessor<T> {
+  const [debouncedValue, setDebouncedValue] = createSignal<T>(value());
+  createEffect(() => {
+    const nextValue = value();
+    const handler = setTimeout(() => setDebouncedValue(() => nextValue), delay);
+    onCleanup(() => clearTimeout(handler));
+  });
   return debouncedValue;
 }

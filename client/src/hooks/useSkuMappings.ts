@@ -1,14 +1,12 @@
-import { useState, useEffect, useCallback } from 'react';
-import { catalogService } from '../services/catalogService.js';
-import { SkuMapping } from '../types/catalog.types.js';
-
+import { createEffect, createSignal } from 'solid-js';
+import { catalogService } from '../services/catalogService';
+import { SkuMapping } from '../types/catalog.types';
 export function useSkuMappings(page = 1, limit = 50) {
-  const [mappings, setMappings] = useState<SkuMapping[]>([]);
-  const [total, setTotal] = useState<number>(0);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const fetchMappings = useCallback(async () => {
+  const [mappings, setMappings] = createSignal<SkuMapping[]>([]);
+  const [total, setTotal] = createSignal(0);
+  const [loading, setLoading] = createSignal(true);
+  const [error, setError] = createSignal<string | null>(null);
+  const fetchMappings = async () => {
     try {
       setLoading(true);
       setError(null);
@@ -20,17 +18,13 @@ export function useSkuMappings(page = 1, limit = 50) {
     } finally {
       setLoading(false);
     }
-  }, [page, limit]);
-
-  useEffect(() => {
-    fetchMappings();
-  }, [fetchMappings]);
-
+  };
+  createEffect(fetchMappings);
   return {
     mappings,
     total,
     loading,
     error,
-    refresh: fetchMappings,
+    refresh: fetchMappings
   };
 }

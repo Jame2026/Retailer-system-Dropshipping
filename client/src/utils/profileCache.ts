@@ -1,5 +1,4 @@
 export const PROFILE_CACHE_KEY = 'retailer_auth_profile';
-
 export const PROFILE_UPDATED_EVENT = 'retailer-profile-updated';
 
 // Monotonic counter bumped whenever a local profile write (avatar upload/remove)
@@ -8,27 +7,20 @@ export const PROFILE_UPDATED_EVENT = 'retailer-profile-updated';
 // what lets a freshly-uploaded avatar appear in the navbar immediately instead of
 // being reverted to initials when an in-flight /me resolves after the upload.
 let localWriteSeq = 0;
-
 export function getLocalWriteSeq(): number {
   return localWriteSeq;
 }
-
 export function bumpLocalWrite(): void {
   localWriteSeq += 1;
 }
-
 export function isStaleProfileResponse(startedSeq: number): boolean {
   return startedSeq < localWriteSeq;
 }
-
 function emitProfileUpdated(): void {
   try {
     window.dispatchEvent(new Event(PROFILE_UPDATED_EVENT));
-  } catch {
-
-  }
+  } catch {}
 }
-
 export interface CachedProfile {
   id?: string;
   email: string;
@@ -36,10 +28,8 @@ export interface CachedProfile {
   role: string;
   twoFactorEnabled?: boolean;
   lastLoginAt?: string | null;
-
   avatarUrl?: string | null;
 }
-
 export function readCachedProfile(): CachedProfile | null {
   try {
     const raw = localStorage.getItem(PROFILE_CACHE_KEY);
@@ -50,38 +40,29 @@ export function readCachedProfile(): CachedProfile | null {
     return null;
   }
 }
-
 export function writeCachedProfile(profile: CachedProfile): void {
   try {
     localStorage.setItem(PROFILE_CACHE_KEY, JSON.stringify(profile));
-  } catch {
-
-  }
+  } catch {}
   emitProfileUpdated();
 }
-
 export function clearCachedProfile(): void {
   try {
     localStorage.removeItem(PROFILE_CACHE_KEY);
-  } catch {
-
-  }
+  } catch {}
   emitProfileUpdated();
 }
-
 export function resizeImageToDataUrl(file: File, size = 320, quality = 0.85): Promise<string> {
   return new Promise((resolve, reject) => {
     if (!file.type.startsWith('image/')) {
       reject(new Error('Please choose an image file'));
       return;
     }
-
     const objectUrl = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {
       URL.revokeObjectURL(objectUrl);
       try {
-
         const side = Math.min(img.width, img.height);
         const sx = (img.width - side) / 2;
         const sy = (img.height - side) / 2;

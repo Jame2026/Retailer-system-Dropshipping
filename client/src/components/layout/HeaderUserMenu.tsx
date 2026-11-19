@@ -1,19 +1,12 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext.js';
-import { useNotification } from '../../context/NotificationContext.js';
-import { authService } from '../../services/authService.js';
-import {
-  readCachedProfile,
-  writeCachedProfile,
-  PROFILE_UPDATED_EVENT,
-  getLocalWriteSeq,
-  isStaleProfileResponse,
-} from '../../utils/profileCache.js';
-import { ChevronDown } from 'lucide-react';
-import { ConfirmDialog } from '../common/ConfirmDialog.js';
-import { HeaderProfileDropdown } from './HeaderProfileDropdown.js';
-
+import { createSignal, createEffect, createMemo, ParentComponent, onCleanup } from "solid-js";
+import { useNavigate } from "@solidjs/router";
+import { useAuth } from "../../context/AuthContext";
+import { useNotification } from "../../context/NotificationContext";
+import { authService } from "../../services/authService";
+import { readCachedProfile, writeCachedProfile, PROFILE_UPDATED_EVENT, getLocalWriteSeq, isStaleProfileResponse } from "../../utils/profileCache";
+import { ChevronDown } from "lucide-solid";
+import { ConfirmDialog } from "../common/ConfirmDialog";
+import { HeaderProfileDropdown } from "./HeaderProfileDropdown";
 export interface ProfileDetails {
   email: string;
   role: string;
@@ -22,26 +15,27 @@ export interface ProfileDetails {
   lastLoginAt?: string | null;
   avatarUrl?: string | null;
 }
-
-export const HeaderUserMenu: React.FC = () => {
-  const { user, logout } = useAuth();
-  const { showToast } = useNotification();
+export const HeaderUserMenu: ParentComponent = () => {
+  const {
+    user,
+    logout
+  } = useAuth();
+  const {
+    showToast
+  } = useNotification();
   const navigate = useNavigate();
-
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [confirmOut, setConfirmOut] = useState(false);
-  const [profile, setProfile] = useState<ProfileDetails | null>(() => readCachedProfile());
-  const [profileError, setProfileError] = useState('');
-  const menuRef = useRef<HTMLDivElement>(null);
-  const toggleRef = useRef<HTMLButtonElement>(null);
-  const lastFetchedAt = useRef(0);
-
-  const refreshProfile = useCallback(async () => {
+  const [menuOpen, setMenuOpen] = createSignal(false);
+  const [confirmOut, setConfirmOut] = createSignal(false);
+  const [profile, setProfile] = createSignal<ProfileDetails | null>((() => readCachedProfile())());
+  const [profileError, setProfileError] = createSignal('');
+  let menuRef!: HTMLDivElement;
+  let toggleRef!: HTMLButtonElement;
+  let lastFetchedAt = 0;
+  const refreshProfile = async () => {
     const now = Date.now();
-    if (now - lastFetchedAt.current < 10_000) return;
-    lastFetchedAt.current = now;
+    if (now - lastFetchedAt < 10_000) return;
+    lastFetchedAt = now;
     const startedSeq = getLocalWriteSeq();
-
     try {
       const me = await authService.me();
       if (isStaleProfileResponse(startedSeq)) return;
@@ -49,110 +43,72 @@ export const HeaderUserMenu: React.FC = () => {
       setProfileError('');
       writeCachedProfile(me);
     } catch (err) {
-      setProfile((current) => {
+      setProfile(current => {
         if (!current) {
           setProfileError(err instanceof Error ? err.message : 'Could not load profile');
         }
         return current;
       });
     }
-  }, []);
-
-  useEffect(() => {
+  };
+  createEffect(() => {
     refreshProfile();
-  }, [refreshProfile]);
-
-  useEffect(() => {
-    if (menuOpen) refreshProfile();
-  }, [menuOpen, refreshProfile]);
-
-  useEffect(() => {
+  });
+  createEffect(() => {
+    if (menuOpen()) refreshProfile();
+  });
+  createEffect(() => {
     const onProfileUpdated = () => {
       const fresh = readCachedProfile();
       if (fresh) setProfile(fresh);
     };
     window.addEventListener(PROFILE_UPDATED_EVENT, onProfileUpdated);
-    return () => window.removeEventListener(PROFILE_UPDATED_EVENT, onProfileUpdated);
-  }, []);
-
-  useEffect(() => {
-    if (!menuOpen) return;
+    onCleanup(() => window.removeEventListener(PROFILE_UPDATED_EVENT, onProfileUpdated));
+    return;
+  });
+  createEffect(() => {
+    if (!menuOpen()) return;
     const onDocMouseDown = (e: MouseEvent) => {
       const target = e.target as Node;
-      if (menuRef.current?.contains(target) || toggleRef.current?.contains(target)) return;
+      if (menuRef?.contains(target) || toggleRef?.contains(target)) return;
       setMenuOpen(false);
     };
     document.addEventListener('mousedown', onDocMouseDown);
-    return () => document.removeEventListener('mousedown', onDocMouseDown);
-  }, [menuOpen]);
-
+    onCleanup(() => document.removeEventListener('mousedown', onDocMouseDown));
+    return;
+  });
   const signOut = () => {
     logout();
     showToast('info', 'Signed out', 'Your session token was cleared.');
-    navigate('/', { replace: true });
+    navigate('/', {
+      replace: true
+    });
   };
-
-  const displayName = user?.name || profile?.name || 'James Admin';
-  const displayRole = user?.role || profile?.role || '';
-  const displayEmail = profile?.email || user?.email || '';
-
-  return (
-    <>
-      <button
-        type="button"
-        ref={toggleRef}
-        onClick={() => setMenuOpen((open) => !open)}
-        onMouseEnter={refreshProfile}
-        onFocus={refreshProfile}
-        className="flex items-center gap-2 pl-1.5 pr-1 py-1 rounded-full hover:bg-slate-100 transition-colors focus:outline-none"
-        title="View profile"
-        aria-expanded={menuOpen}
-      >
-        <div className="w-7 h-7 rounded-full overflow-hidden bg-[#D1EADC] text-[#064E3B] flex items-center justify-center font-bold text-xs shadow-2xs">
-          {profile?.avatarUrl ? (
-            <img src={profile.avatarUrl} alt={displayName} className="w-full h-full object-cover rounded-full" />
-          ) : (
-            displayName[0]?.toUpperCase() || 'J'
-          )}
+  const displayName = createMemo(() => user()?.name || profile()?.name || 'James Admin');
+  const displayRole = createMemo(() => user()?.role || profile()?.role || '');
+  const displayEmail = createMemo(() => profile()?.email || user()?.email || '');
+  return <>
+      <button type="button" ref={toggleRef} onClick={() => setMenuOpen(open => !open)} onMouseEnter={refreshProfile} onFocus={refreshProfile} class="flex items-center gap-2 pl-1.5 pr-1 py-1 rounded-full hover:bg-slate-100 transition-colors focus:outline-none" title="View profile" aria-expanded={menuOpen()}>
+        <div class="w-7 h-7 rounded-full overflow-hidden bg-[#D1EADC] text-[#064E3B] flex items-center justify-center font-bold text-xs shadow-2xs">
+          {profile()?.avatarUrl ? <img src={profile()?.avatarUrl || undefined} alt={displayName()} class="w-full h-full object-cover rounded-full" /> : displayName()[0]?.toUpperCase() || 'J'}
         </div>
-        <span className="text-xs font-bold text-[#111827] hidden sm:inline">{displayName}</span>
-        <ChevronDown
-          className={`w-3.5 h-3.5 text-[#6B7280] transition-transform ${menuOpen ? 'rotate-180' : ''}`}
-        />
+        <span class="text-xs font-bold text-[#111827] hidden sm:inline">{displayName()}</span>
+        <ChevronDown class={`w-3.5 h-3.5 text-[#6B7280] transition-transform ${menuOpen() ? 'rotate-180' : ''}`} />
       </button>
 
-      {menuOpen && (
-        <HeaderProfileDropdown
-          menuRef={menuRef}
-          profile={profile}
-          displayName={displayName}
-          displayEmail={displayEmail}
-          displayRole={displayRole}
-          profileError={profileError}
-          onNavigateProfile={() => {
-            setMenuOpen(false);
-            navigate('/profile');
-          }}
-          onSignOut={() => {
-            setMenuOpen(false);
-            setConfirmOut(true);
-          }}
-        />
-      )}
+      {menuOpen() && <HeaderProfileDropdown menuRef={element => {
+      menuRef = element;
+    }} profile={profile()} displayName={displayName()} displayEmail={displayEmail()} displayRole={displayRole()} profileError={profileError()} onNavigateProfile={() => {
+      setMenuOpen(false);
+      navigate('/profile');
+    }} onSignOut={() => {
+      setMenuOpen(false);
+      setConfirmOut(true);
+    }} />}
 
-      <ConfirmDialog
-        open={confirmOut}
-        title="Sign out of the dashboard?"
-        message="Your session token will be cleared from this browser. You will need your password and authenticator code to sign back in."
-        confirmLabel="Sign out"
-        cancelLabel="Stay signed in"
-        destructive
-        onCancel={() => setConfirmOut(false)}
-        onConfirm={() => {
-          setConfirmOut(false);
-          signOut();
-        }}
-      />
-    </>
-  );
+      <ConfirmDialog open={confirmOut()} title="Sign out of the dashboard?" message="Your session token will be cleared from this browser. You will need your password and authenticator code to sign back in." confirmLabel="Sign out" cancelLabel="Stay signed in" destructive onCancel={() => setConfirmOut(false)} onConfirm={() => {
+      setConfirmOut(false);
+      signOut();
+    }} />
+    </>;
 };

@@ -1,5 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
-
+import { createEffect, createSignal, onCleanup, type Setter } from 'solid-js';
 export interface UseCatalogPaginationOptions {
   initialPage?: number;
   initialPageSize?: number;
@@ -7,78 +6,70 @@ export interface UseCatalogPaginationOptions {
   initialSearch?: string;
   debounceMs?: number;
 }
-
 export interface UseCatalogPaginationResult {
-  page: number;
-  setPage: React.Dispatch<React.SetStateAction<number>>;
-  pageSize: number;
-  setPageSize: React.Dispatch<React.SetStateAction<number>>;
-  totalPages: number;
-  setTotalPages: React.Dispatch<React.SetStateAction<number>>;
-  totalCount: number;
-  setTotalCount: React.Dispatch<React.SetStateAction<number>>;
-  searchQuery: string;
-  setSearchQuery: React.Dispatch<React.SetStateAction<string>>;
-  debouncedSearch: string;
-  selectedCategory: string;
-  setSelectedCategory: React.Dispatch<React.SetStateAction<string>>;
+  page: () => number;
+  setPage: Setter<number>;
+  pageSize: () => number;
+  setPageSize: Setter<number>;
+  totalPages: () => number;
+  setTotalPages: Setter<number>;
+  totalCount: () => number;
+  setTotalCount: Setter<number>;
+  searchQuery: () => string;
+  setSearchQuery: Setter<string>;
+  debouncedSearch: () => string;
+  selectedCategory: () => string;
+  setSelectedCategory: Setter<string>;
   handleCategorySelect: (catId: string) => void;
-  handleSearchSubmit: (e?: React.FormEvent) => void;
+  handleSearchSubmit: (e?: Event) => void;
   resetFilters: () => void;
   handlePageJump: (targetPage: number) => void;
 }
-
 export function useCatalogPagination({
   initialPage = 1,
   initialPageSize = 16,
   initialCategory = '',
   initialSearch = '',
-  debounceMs = 350,
+  debounceMs = 350
 }: UseCatalogPaginationOptions = {}): UseCatalogPaginationResult {
-  const [page, setPage] = useState<number>(initialPage);
-  const [pageSize, setPageSize] = useState<number>(initialPageSize);
-  const [totalPages, setTotalPages] = useState<number>(1);
-  const [totalCount, setTotalCount] = useState<number>(0);
-  const [searchQuery, setSearchQuery] = useState<string>(initialSearch);
-  const [debouncedSearch, setDebouncedSearch] = useState<string>(initialSearch);
-  const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory);
-
-  // Debounce search input
-  useEffect(() => {
+  const [page, setPage] = createSignal(initialPage);
+  const [pageSize, setPageSize] = createSignal(initialPageSize);
+  const [totalPages, setTotalPages] = createSignal(1);
+  const [totalCount, setTotalCount] = createSignal(0);
+  const [searchQuery, setSearchQuery] = createSignal(initialSearch);
+  const [debouncedSearch, setDebouncedSearch] = createSignal(initialSearch);
+  const [selectedCategory, setSelectedCategory] = createSignal(initialCategory);
+  createEffect(() => {
+    const query = searchQuery().trim();
     const timer = setTimeout(() => {
-      setDebouncedSearch(searchQuery.trim());
+      setDebouncedSearch(query);
       setPage(1);
     }, debounceMs);
-    return () => clearTimeout(timer);
-  }, [searchQuery, debounceMs]);
-
-  const handleCategorySelect = useCallback((catId: string) => {
+    onCleanup(() => clearTimeout(timer));
+  });
+  const handleCategorySelect = (catId: string) => {
     setSelectedCategory(catId);
     setPage(1);
-  }, []);
-
-  const handleSearchSubmit = useCallback((e?: React.FormEvent) => {
+  };
+  const handleSearchSubmit = (e?: Event) => {
     if (e) e.preventDefault();
     setPage(1);
-  }, []);
-
-  const resetFilters = useCallback(() => {
+  };
+  const resetFilters = () => {
     setSearchQuery('');
     setDebouncedSearch('');
     setSelectedCategory('');
     setPage(1);
-  }, []);
-
-  const handlePageJump = useCallback(
-    (targetPage: number) => {
-      if (targetPage >= 1 && targetPage <= totalPages) {
-        setPage(targetPage);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-    },
-    [totalPages]
-  );
-
+  };
+  const handlePageJump = (targetPage: number) => {
+    if (targetPage >= 1 && targetPage <= totalPages()) {
+      setPage(targetPage);
+      window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+      });
+    }
+  };
   return {
     page,
     setPage,
@@ -96,6 +87,6 @@ export function useCatalogPagination({
     handleCategorySelect,
     handleSearchSubmit,
     resetFilters,
-    handlePageJump,
+    handlePageJump
   };
 }

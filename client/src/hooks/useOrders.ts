@@ -1,45 +1,28 @@
-import { useState, useEffect, useCallback } from 'react';
-import { orderService } from '../services/orderService.js';
-import { Order, OrderFilterParams } from '../types/order.types.js';
-
+import { createEffect, createSignal } from 'solid-js';
+import { orderService } from '../services/orderService';
+import { Order, OrderFilterParams } from '../types/order.types';
 export function useOrders(initialFilters: OrderFilterParams = {}) {
-  const [orders, setOrders] = useState<Order[]>([]);
-  const [total, setTotal] = useState(0);
-  const [page, setPage] = useState(initialFilters.page || 1);
-  const [limit] = useState(initialFilters.limit || 20);
-  const [totalPages, setTotalPages] = useState(1);
-  const [status, setStatus] = useState<string>(initialFilters.status || '');
-  const [search, setSearch] = useState<string>(initialFilters.search || '');
-  const [counts, setCounts] = useState<Record<string, number>>({});
-  const [totalRevenue, setTotalRevenue] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (initialFilters.status !== undefined && initialFilters.status !== status) {
-      setStatus(initialFilters.status);
-      setPage(1);
-    }
-  }, [initialFilters.status]);
-
-  useEffect(() => {
-    if (initialFilters.search !== undefined && initialFilters.search !== search) {
-      setSearch(initialFilters.search);
-      setPage(1);
-    }
-  }, [initialFilters.search]);
-
-  const fetchOrders = useCallback(async () => {
+  const [orders, setOrders] = createSignal<Order[]>([]);
+  const [total, setTotal] = createSignal(0);
+  const [page, setPage] = createSignal(initialFilters.page || 1);
+  const [limit] = createSignal(initialFilters.limit || 20);
+  const [totalPages, setTotalPages] = createSignal(1);
+  const [status, setStatus] = createSignal<string>(initialFilters.status || '');
+  const [search, setSearch] = createSignal<string>(initialFilters.search || '');
+  const [counts, setCounts] = createSignal<Record<string, number>>({});
+  const [totalRevenue, setTotalRevenue] = createSignal(0);
+  const [loading, setLoading] = createSignal(true);
+  const [error, setError] = createSignal<string | null>(null);
+  const fetchOrders = async () => {
     try {
       setLoading(true);
       setError(null);
       const data = await orderService.getOrders({
-        page,
-        limit,
-        status: status as any,
-        search,
+        page: page(),
+        limit: limit(),
+        status: status() as OrderFilterParams['status'],
+        search: search()
       });
-
       setOrders(data.orders || []);
       setTotal(data.total || 0);
       setTotalPages(data.totalPages || 1);
@@ -50,12 +33,8 @@ export function useOrders(initialFilters: OrderFilterParams = {}) {
     } finally {
       setLoading(false);
     }
-  }, [page, limit, status, search]);
-
-  useEffect(() => {
-    fetchOrders();
-  }, [fetchOrders]);
-
+  };
+  createEffect(fetchOrders);
   return {
     orders,
     total,
@@ -71,6 +50,6 @@ export function useOrders(initialFilters: OrderFilterParams = {}) {
     totalRevenue,
     loading,
     error,
-    refresh: fetchOrders,
+    refresh: fetchOrders
   };
 }

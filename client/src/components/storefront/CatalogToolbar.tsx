@@ -1,6 +1,5 @@
-import React from 'react';
-import { LayoutGrid, List } from 'lucide-react';
-
+import { LayoutGrid, List } from "lucide-solid";
+import { ParentComponent } from "solid-js";
 export interface CatalogToolbarProps {
   viewMode: 'grid' | 'list';
   onViewModeChange: (mode: 'grid' | 'list') => void;
@@ -11,81 +10,39 @@ export interface CatalogToolbarProps {
   sortBy: string;
   onSortByChange: (sort: string) => void;
 }
-
-export const CatalogToolbar: React.FC<CatalogToolbarProps> = ({
-  viewMode,
-  onViewModeChange,
-  totalCount,
-  page,
-  pageSize,
-  onPageSizeChange,
-  sortBy,
-  onSortByChange,
-}) => {
-  const startItem = (page - 1) * pageSize + 1;
-  const endItem = Math.min(page * pageSize, totalCount);
-
-  return (
-    <div className="bg-white p-3.5 rounded-2xl border border-slate-200 flex flex-wrap items-center justify-between gap-4 text-xs font-semibold text-slate-700 shadow-sm">
-      <div className="flex items-center gap-2">
-        <button
-          onClick={() => onViewModeChange('grid')}
-          className={`p-1.5 rounded-lg border transition-colors ${
-            viewMode === 'grid'
-              ? 'bg-teal-600 text-white border-teal-600'
-              : 'border-slate-300 text-slate-500 hover:bg-slate-100'
-          }`}
-          title="Grid View"
-          aria-label="Grid View"
-        >
-          <LayoutGrid className="w-4 h-4" />
+export const CatalogToolbar: ParentComponent<CatalogToolbarProps> = __props => {
+  const startItem = (__props.page - 1) * __props.pageSize + 1;
+  const endItem = Math.min(__props.page * __props.pageSize, __props.totalCount);
+  return <div class="bg-white p-3.5 rounded-2xl border border-slate-200 flex flex-wrap items-center justify-between gap-4 text-xs font-semibold text-slate-700 shadow-sm">
+      <div class="flex items-center gap-2">
+        <button onClick={() => __props.onViewModeChange('grid')} class={`p-1.5 rounded-lg border transition-colors ${__props.viewMode === 'grid' ? 'bg-teal-600 text-white border-teal-600' : 'border-slate-300 text-slate-500 hover:bg-slate-100'}`} title="Grid View" aria-label="Grid View">
+          <LayoutGrid class="w-4 h-4" />
         </button>
-        <button
-          onClick={() => onViewModeChange('list')}
-          className={`p-1.5 rounded-lg border transition-colors ${
-            viewMode === 'list'
-              ? 'bg-teal-600 text-white border-teal-600'
-              : 'border-slate-300 text-slate-500 hover:bg-slate-100'
-          }`}
-          title="List View"
-          aria-label="List View"
-        >
-          <List className="w-4 h-4" />
+        <button onClick={() => __props.onViewModeChange('list')} class={`p-1.5 rounded-lg border transition-colors ${__props.viewMode === 'list' ? 'bg-teal-600 text-white border-teal-600' : 'border-slate-300 text-slate-500 hover:bg-slate-100'}`} title="List View" aria-label="List View">
+          <List class="w-4 h-4" />
         </button>
-        <span className="text-slate-500 ml-2">
-          {totalCount > 0 ? (
-            <>
-              Showing <strong className="text-slate-900">{startItem}</strong> -{' '}
-              <strong className="text-slate-900">{endItem}</strong> of{' '}
-              <strong className="text-slate-900">{totalCount.toLocaleString()}</strong> items
-            </>
-          ) : (
-            <>Showing 0 items</>
-          )}
+        <span class="text-slate-500 ml-2">
+          {__props.totalCount > 0 ? <>
+              Showing <strong class="text-slate-900">{startItem}</strong> -{' '}
+              <strong class="text-slate-900">{endItem}</strong> of{' '}
+              <strong class="text-slate-900">{__props.totalCount.toLocaleString()}</strong> items
+            </> : <>Showing 0 items</>}
         </span>
       </div>
 
-      <div className="flex items-center gap-4">
-        <div className="flex items-center gap-2">
-          <span className="text-slate-500">Show:</span>
-          <select
-            value={pageSize}
-            onChange={(e) => onPageSizeChange(Number(e.target.value))}
-            className="bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1 text-slate-800 focus:outline-none focus:border-teal-600 cursor-pointer"
-          >
+      <div class="flex items-center gap-4">
+        <div class="flex items-center gap-2">
+          <span class="text-slate-500">Show:</span>
+          <select value={__props.pageSize} onChange={e => __props.onPageSizeChange(Number(e.target.value))} class="bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1 text-slate-800 focus:outline-none focus:border-teal-600 cursor-pointer">
             <option value={12}>12</option>
             <option value={24}>24</option>
             <option value={48}>48</option>
           </select>
         </div>
 
-        <div className="flex items-center gap-2">
-          <span className="text-slate-500">Sort By:</span>
-          <select
-            value={sortBy}
-            onChange={(e) => onSortByChange(e.target.value)}
-            className="bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1 text-slate-800 focus:outline-none focus:border-teal-600 cursor-pointer"
-          >
+        <div class="flex items-center gap-2">
+          <span class="text-slate-500">Sort By:</span>
+          <select value={__props.sortBy} onChange={e => __props.onSortByChange(e.target.value)} class="bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1 text-slate-800 focus:outline-none focus:border-teal-600 cursor-pointer">
             <option value="featured">Featured</option>
             <option value="price-asc">Price: Low to High</option>
             <option value="price-desc">Price: High to Low</option>
@@ -93,6 +50,5 @@ export const CatalogToolbar: React.FC<CatalogToolbarProps> = ({
           </select>
         </div>
       </div>
-    </div>
-  );
+    </div>;
 };

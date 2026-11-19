@@ -1,6 +1,5 @@
-import apiClient from './api.client.js';
-import { ApiResponse } from '../types/api.types.js';
-
+import apiClient from "./api.client";
+import { ApiResponse } from "../types/api.types";
 export interface ShippingOption {
   logisticName: string;
   logisticAging: string;
@@ -14,17 +13,20 @@ export interface ShippingOption {
   isFastest?: boolean;
   trackingAvailable?: boolean;
 }
-
 export interface CalculateFreightPayload {
   startCountryCode?: string;
   endCountryCode: string;
-  products: Array<{ vid?: string; pid?: string; sku?: string; variantSku?: string; quantity: number }>;
+  products: Array<{
+    vid?: string;
+    pid?: string;
+    sku?: string;
+    variantSku?: string;
+    quantity: number;
+  }>;
 }
-
 export const shippingService = {
   async calculateFreight(payload: CalculateFreightPayload): Promise<ShippingOption[]> {
     const response = await apiClient.post<ApiResponse<ShippingOption[]>>('/api/shipping/calculate', payload);
     return response.data.data || [];
-  },
+  }
 };
-

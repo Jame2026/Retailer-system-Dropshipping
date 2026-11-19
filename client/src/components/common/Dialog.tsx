@@ -1,74 +1,55 @@
-import React, { useEffect, ReactNode } from 'react';
-import { X } from 'lucide-react';
+import { createEffect, mergeProps, onCleanup, Show, type JSX, type ParentComponent } from 'solid-js';
+import { X } from 'lucide-solid';
 
 export interface DialogProps {
   isOpen: boolean;
   onClose: () => void;
   title: string;
-  description?: ReactNode;
-  children: ReactNode;
+  description?: JSX.Element;
+  children: JSX.Element;
   maxWidth?: 'sm' | 'md' | 'lg' | 'xl' | '2xl';
 }
 
-export const Dialog: React.FC<DialogProps> = ({
-  isOpen,
-  onClose,
-  title,
-  description,
-  children,
-  maxWidth = 'lg',
-}) => {
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
+const maxWidths: Record<NonNullable<DialogProps['maxWidth']>, string> = {
+  sm: 'max-w-sm',
+  md: 'max-w-md',
+  lg: 'max-w-lg',
+  xl: 'max-w-xl',
+  '2xl': 'max-w-2xl',
+};
 
-    if (isOpen) {
+export const Dialog: ParentComponent<DialogProps> = (props) => {
+  const merged = mergeProps({ maxWidth: 'lg' } as const, props);
+
+  createEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') merged.onClose();
+    };
+    if (merged.isOpen) {
       document.body.style.overflow = 'hidden';
       window.addEventListener('keydown', handleKeyDown);
     }
-
-    return () => {
+    onCleanup(() => {
       document.body.style.overflow = 'unset';
       window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isOpen, onClose]);
-
-  if (!isOpen) return null;
-
-  const maxWidths = {
-    sm: 'max-w-sm',
-    md: 'max-w-md',
-    lg: 'max-w-lg',
-    xl: 'max-w-xl',
-    '2xl': 'max-w-2xl',
-  };
+    });
+  });
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div
-        className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity"
-        onClick={onClose}
-      />
-
-      <div
-        className={`relative w-full ${maxWidths[maxWidth]} bg-white border border-slate-200 rounded-2xl shadow-2xl p-6 z-10 animate-scale-up text-slate-900 max-h-[90vh] overflow-y-auto`}
-      >
-        <div className="flex items-center justify-between pb-4 border-b border-slate-100">
-          <div>
-            <h3 className="text-lg font-bold text-slate-900">{title}</h3>
-            {description && <div className="text-xs text-slate-500 mt-0.5">{description}</div>}
+    <Show when={merged.isOpen}>
+      <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity" onClick={merged.onClose} />
+        <div class={`relative w-full ${maxWidths[merged.maxWidth]} bg-white border border-slate-200 rounded-2xl shadow-2xl p-6 z-10 animate-scale-up text-slate-900 max-h-[90vh] overflow-y-auto`}>
+          <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">{merged.title}</h3>
+              {merged.description && <div class="text-xs text-slate-500 mt-0.5">{merged.description}</div>}
+            </div>
+            <button onClick={merged.onClose} class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"><X class="w-5 h-5" /></button>
           </div>
-          <button
-            onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <div class="mt-4">{merged.children}</div>
         </div>
-
-        <div className="mt-4">{children}</div>
       </div>
-    </div>
+    </Show>
   );
 };

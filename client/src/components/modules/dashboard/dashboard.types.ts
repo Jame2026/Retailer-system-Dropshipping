@@ -1,5 +1,4 @@
-import { Order } from '../../../types/order.types.js';
-
+import { Order } from "../../../types/order.types";
 export interface DashboardRow {
   id: string;
   orderNumber: string;

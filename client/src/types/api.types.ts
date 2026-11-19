@@ -5,7 +5,6 @@ export interface ApiResponse<T = any> {
   error?: string;
   details?: any;
 }
-
 export interface PaginatedData<T> {
   orders?: T[];
   items?: T[];
@@ -16,4 +15,3 @@ export interface PaginatedData<T> {
   totalRevenue?: number;
   counts?: Record<string, number>;
 }
-

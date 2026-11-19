@@ -1,73 +1,31 @@
-import React, { TableHTMLAttributes, ReactNode } from 'react';
+import { splitProps, type JSX, type ParentComponent } from 'solid-js';
 import { clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
-
-export const Table: React.FC<TableHTMLAttributes<HTMLTableElement>> = ({
-  children,
-  className,
-  ...props
-}) => {
-  return (
-    <div className="w-full overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
-      <table className={twMerge(clsx('w-full text-left text-sm text-slate-700', className))} {...props}>
-        {children}
-      </table>
-    </div>
-  );
-};
-
-export const TableHeader: React.FC<{ children: ReactNode; className?: string }> = ({
-  children,
-  className,
-}) => {
-  return (
-    <thead className={clsx('bg-slate-50 text-xs uppercase tracking-wider text-slate-600 border-b border-slate-200', className)}>
-      {children}
-    </thead>
-  );
-};
-
-export const TableBody: React.FC<{ children: ReactNode; className?: string }> = ({
-  children,
-  className,
-}) => {
-  return <tbody className={clsx('divide-y divide-slate-100', className)}>{children}</tbody>;
-};
-
-export const TableRow: React.FC<{ children: ReactNode; className?: string; onClick?: () => void }> = ({
-  children,
-  className,
-  onClick,
-}) => {
-  return (
-    <tr
-      onClick={onClick}
-      className={clsx(
-        'transition-colors duration-150 hover:bg-slate-50',
-        onClick && 'cursor-pointer',
-        className
-      )}
-    >
-      {children}
-    </tr>
-  );
-};
-
-export const TableHead: React.FC<{ children: ReactNode; className?: string }> = ({
-  children,
-  className,
-}) => {
-  return <th className={clsx('px-4 py-3.5 font-bold text-slate-700', className)}>{children}</th>;
-};
-
-export const TableCell: React.FC<{
-  children: ReactNode;
+type TableProps = JSX.HTMLAttributes<HTMLTableElement> & {
   className?: string;
-  onClick?: (e: React.MouseEvent<HTMLTableCellElement>) => void;
-}> = ({ children, className, onClick }) => {
-  return (
-    <td onClick={onClick} className={clsx('px-4 py-3.5 align-middle text-slate-800', className)}>
-      {children}
-    </td>
-  );
 };
+export const Table: ParentComponent<TableProps> = props => {
+  const [local, rest] = splitProps(props, ['children', 'className']);
+  return <div class="w-full overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <table class={twMerge(clsx('w-full text-left text-sm text-slate-700', local.className))} {...rest}>
+        {local.children}
+      </table>
+    </div>;
+};
+export const TableHeader: ParentComponent<{
+  className?: string;
+}> = props => <thead class={clsx('bg-slate-50 text-xs uppercase tracking-wider text-slate-600 border-b border-slate-200', props.className)}>{props.children}</thead>;
+export const TableBody: ParentComponent<{
+  className?: string;
+}> = props => <tbody class={clsx('divide-y divide-slate-100', props.className)}>{props.children}</tbody>;
+export const TableRow: ParentComponent<{
+  className?: string;
+  onClick?: () => void;
+}> = props => <tr onClick={props.onClick} class={clsx('transition-colors duration-150 hover:bg-slate-50', props.onClick && 'cursor-pointer', props.className)}>{props.children}</tr>;
+export const TableHead: ParentComponent<{
+  className?: string;
+}> = props => <th class={clsx('px-4 py-3.5 font-bold text-slate-700', props.className)}>{props.children}</th>;
+export const TableCell: ParentComponent<{
+  className?: string;
+  onClick?: JSX.EventHandler<HTMLTableCellElement, MouseEvent>;
+}> = props => <td onClick={props.onClick} class={clsx('px-4 py-3.5 align-middle text-slate-800', props.className)}>{props.children}</td>;

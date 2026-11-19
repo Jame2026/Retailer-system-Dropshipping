@@ -4,6 +4,6 @@ export function formatCurrency(amount: number | string | undefined | null, curre
     style: 'currency',
     currency,
     minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
+    maximumFractionDigits: 2
   }).format(numeric);
 }

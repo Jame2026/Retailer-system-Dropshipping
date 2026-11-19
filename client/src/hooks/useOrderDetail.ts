@@ -1,34 +1,29 @@
-import { useState, useEffect, useCallback } from 'react';
-import { orderService } from '../services/orderService.js';
-import { Order } from '../types/order.types.js';
-
-export function useOrderDetail(orderId?: string) {
-  const [order, setOrder] = useState<Order | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const fetchDetail = useCallback(async () => {
-    if (!orderId) return;
+import { createEffect, createSignal, type Accessor } from 'solid-js';
+import { orderService } from '../services/orderService';
+import { Order } from '../types/order.types';
+export function useOrderDetail(orderId?: string | Accessor<string | undefined>) {
+  const [order, setOrder] = createSignal<Order | null>(null);
+  const [loading, setLoading] = createSignal(true);
+  const [error, setError] = createSignal<string | null>(null);
+  const fetchDetail = async () => {
+    const id = typeof orderId === 'function' ? orderId() : orderId;
+    if (!id) return;
     try {
       setLoading(true);
       setError(null);
-      const data = await orderService.getOrderById(orderId);
+      const data = await orderService.getOrderById(id);
       setOrder(data);
     } catch (err: any) {
       setError(err.message || 'Failed to load order details');
     } finally {
       setLoading(false);
     }
-  }, [orderId]);
-
-  useEffect(() => {
-    fetchDetail();
-  }, [fetchDetail]);
-
+  };
+  createEffect(fetchDetail);
   return {
     order,
     loading,
     error,
-    refresh: fetchDetail,
+    refresh: fetchDetail
   };
 }

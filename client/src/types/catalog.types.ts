@@ -1,5 +1,4 @@
-import { SupplierType } from './order.types.js';
-
+import { SupplierType } from "./order.types";
 export interface SkuMapping {
   id: string;
   storeSku: string;
@@ -11,14 +10,12 @@ export interface SkuMapping {
   primarySupplierVid?: string | null;
   primaryCostPrice: number;
   primaryShippingCost: number;
-
   backupSupplier?: SupplierType | null;
   backupSupplierSku?: string | null;
   backupSupplierPid?: string | null;
   backupSupplierVid?: string | null;
   backupCostPrice?: number | null;
   backupShippingCost?: number;
-
   markupMultiplier: number;
   shippingBufferUsd: number;
   calculatedSellingPrice: number;
@@ -26,7 +23,6 @@ export interface SkuMapping {
   createdAt: string;
   updatedAt: string;
 }
-
 export interface PricingFormulaInput {
   baseCost: number;
   shippingCost: number;
@@ -34,7 +30,6 @@ export interface PricingFormulaInput {
   buffer: number;
   charmPricing?: boolean;
 }
-
 export interface PricingRulesDTO {
   globalMultiplier: number;
   shippingBuffer: number;
@@ -51,12 +46,10 @@ export interface PricingRulesDTO {
   zendropKey?: string;
   applyToExistingMappings?: boolean;
 }
-
 export interface PricingRulesSaveResponse {
   data: PricingRulesDTO;
   updatedCount?: number;
 }
-
 export interface PricingFormulaResult {
   sellingPrice: number;
   baseCost: number;
@@ -66,7 +59,6 @@ export interface PricingFormulaResult {
   profitMarginUsd: number;
   marginPercent: number;
 }
-
 export interface SourcingRequestDTO {
   productUrl: string;
   productName?: string;
@@ -76,7 +68,6 @@ export interface SourcingRequestDTO {
   notes?: string;
   supplierType?: 'CJ' | 'ZENDROP' | 'CUSTOM';
 }
-
 export interface CjCategory {
   categoryId: string;
   categoryName: string;
@@ -84,7 +75,6 @@ export interface CjCategory {
   categoryLevel?: number;
   parentId?: string;
 }
-
 export interface CjProductListItem {
   id: string;
   pid?: string;
@@ -102,7 +92,6 @@ export interface CjProductListItem {
   retailPrice?: number;
   sellPrice?: number;
 }
-
 export interface CjProductVariant {
   vid: string;
   pid?: string;
@@ -112,7 +101,6 @@ export interface CjProductVariant {
   variantPrice?: number;
   inventory?: number | string;
 }
-
 export interface CjProductDetail {
   pid: string;
   productName: string;
@@ -125,7 +113,6 @@ export interface CjProductDetail {
   productWeight?: number;
   variants: CjProductVariant[];
 }
-
 export interface CjAccountInfo {
   connected: boolean;
   openId: number | string | null;
@@ -135,7 +122,6 @@ export interface CjAccountInfo {
     freezeAmount: number;
   };
 }
-
 export interface CjProductListResult {
   items: CjProductListItem[];
   total: number;

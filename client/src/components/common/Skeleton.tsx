@@ -1,26 +1,18 @@
-import React from 'react';
-
-export interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement> {
+import { mergeProps, splitProps, ParentComponent, type JSX } from "solid-js";
+export interface SkeletonProps extends JSX.HTMLAttributes<HTMLDivElement> {
   className?: string;
   variant?: 'rectangular' | 'circular' | 'rounded';
 }
-
-export const Skeleton: React.FC<SkeletonProps> = ({
-  className = '',
-  variant = 'rounded',
-  ...props
-}) => {
+export const Skeleton: ParentComponent<SkeletonProps> = __props => {
+  const __propsWithDefaults = mergeProps({
+    className: '',
+    variant: 'rounded'
+  } as const, __props);
+  const [__local, __rest] = splitProps(__propsWithDefaults, ["className", "variant"]);
   const variantStyles = {
     rectangular: 'rounded-none',
     circular: 'rounded-full',
-    rounded: 'rounded-xl',
+    rounded: 'rounded-xl'
   };
-
-  return (
-    <div
-      className={`animate-shimmer border border-slate-200/50 ${variantStyles[variant]} ${className}`}
-      aria-hidden="true"
-      {...props}
-    />
-  );
+  return <div class={`animate-shimmer border border-slate-200/50 ${variantStyles[__local.variant]} ${__local.className}`} aria-hidden="true" {...__rest} />;
 };

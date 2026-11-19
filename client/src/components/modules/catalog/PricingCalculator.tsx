@@ -1,153 +1,119 @@
-import React, { useState, useEffect } from 'react';
-import { Card } from '../../common/Card.js';
-import { Input } from '../../common/Input.js';
-import { formatCurrency } from '../../../utils/formatCurrency.js';
-import { catalogService } from '../../../services/catalogService.js';
-import { PricingFormulaResult } from '../../../types/catalog.types.js';
-import { Calculator, TrendingUp, DollarSign, Percent } from 'lucide-react';
-
+import { Card } from "../../common/Card";
+import { Input } from "../../common/Input";
+import { formatCurrency } from "../../../utils/formatCurrency";
+import { catalogService } from "../../../services/catalogService";
+import { PricingFormulaResult } from "../../../types/catalog.types";
+import { Calculator, TrendingUp, DollarSign, Percent } from "lucide-solid";
+import { mergeProps, createSignal, createEffect, ParentComponent } from "solid-js";
 export interface PricingCalculatorProps {
   initialBaseCost?: number;
   initialShippingCost?: number;
   initialMultiplier?: number;
   initialBuffer?: number;
 }
-
-export const PricingCalculator: React.FC<PricingCalculatorProps> = ({
-  initialBaseCost = 15.0,
-  initialShippingCost = 4.5,
-  initialMultiplier = 2.5,
-  initialBuffer = 3.0,
-}) => {
-  const [baseCost, setBaseCost] = useState<number>(initialBaseCost);
-  const [shippingCost, setShippingCost] = useState<number>(initialShippingCost);
-  const [multiplier, setMultiplier] = useState<number>(initialMultiplier);
-  const [buffer, setBuffer] = useState<number>(initialBuffer);
-
-  const [result, setResult] = useState<PricingFormulaResult>({
-    sellingPrice: ((initialBaseCost + initialShippingCost) * initialMultiplier) + initialBuffer,
-    baseCost: initialBaseCost,
-    shippingCost: initialShippingCost,
-    multiplier: initialMultiplier,
-    buffer: initialBuffer,
-    profitMarginUsd:
-      ((initialBaseCost + initialShippingCost) * initialMultiplier + initialBuffer) -
-      (initialBaseCost + initialShippingCost),
-    marginPercent: 55.5,
+export const PricingCalculator: ParentComponent<PricingCalculatorProps> = __props => {
+  const __propsWithDefaults = mergeProps({
+    initialBaseCost: 15.0,
+    initialShippingCost: 4.5,
+    initialMultiplier: 2.5,
+    initialBuffer: 3.0
+  } as const, __props);
+  const [baseCost, setBaseCost] = createSignal<number>(__propsWithDefaults.initialBaseCost);
+  const [shippingCost, setShippingCost] = createSignal<number>(__propsWithDefaults.initialShippingCost);
+  const [multiplier, setMultiplier] = createSignal<number>(__propsWithDefaults.initialMultiplier);
+  const [buffer, setBuffer] = createSignal<number>(__propsWithDefaults.initialBuffer);
+  const [result, setResult] = createSignal<PricingFormulaResult>({
+    sellingPrice: (__propsWithDefaults.initialBaseCost + __propsWithDefaults.initialShippingCost) * __propsWithDefaults.initialMultiplier + __propsWithDefaults.initialBuffer,
+    baseCost: __propsWithDefaults.initialBaseCost,
+    shippingCost: __propsWithDefaults.initialShippingCost,
+    multiplier: __propsWithDefaults.initialMultiplier,
+    buffer: __propsWithDefaults.initialBuffer,
+    profitMarginUsd: (__propsWithDefaults.initialBaseCost + __propsWithDefaults.initialShippingCost) * __propsWithDefaults.initialMultiplier + __propsWithDefaults.initialBuffer - (__propsWithDefaults.initialBaseCost + __propsWithDefaults.initialShippingCost),
+    marginPercent: 55.5
   });
-
-  useEffect(() => {
+  createEffect(() => {
     const calc = async () => {
       try {
         const data = await catalogService.calculatePricePreview({
-          baseCost,
-          shippingCost,
-          multiplier,
-          buffer,
+          baseCost: baseCost(),
+          shippingCost: shippingCost(),
+          multiplier: multiplier(),
+          buffer: buffer()
         });
         setResult(data);
       } catch {
-
-        const totalCost = baseCost + shippingCost;
-        const sellingPrice = Math.round((totalCost * multiplier + buffer) * 100) / 100;
+        const totalCost = baseCost() + shippingCost();
+        const sellingPrice = Math.round((totalCost * multiplier() + buffer()) * 100) / 100;
         const profitMarginUsd = Math.round((sellingPrice - totalCost) * 100) / 100;
-        const marginPercent = sellingPrice > 0 ? Math.round((profitMarginUsd / sellingPrice) * 10000) / 100 : 0;
+        const marginPercent = sellingPrice > 0 ? Math.round(profitMarginUsd / sellingPrice * 10000) / 100 : 0;
         setResult({
           sellingPrice,
-          baseCost,
-          shippingCost,
-          multiplier,
-          buffer,
+          baseCost: baseCost(),
+          shippingCost: shippingCost(),
+          multiplier: multiplier(),
+          buffer: buffer(),
           profitMarginUsd,
-          marginPercent,
+          marginPercent
         });
       }
     };
-
     calc();
-  }, [baseCost, shippingCost, multiplier, buffer]);
-
-  return (
-    <Card className="p-6 border-slate-200 space-y-6">
-      <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-        <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-xl bg-teal-50 text-teal-600 border border-teal-200">
-            <Calculator className="w-5 h-5" />
+  });
+  return <Card className="p-6 border-slate-200 space-y-6">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2.5">
+          <div class="p-2 rounded-xl bg-teal-50 text-teal-600 border border-teal-200">
+            <Calculator class="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-base font-bold text-slate-900">Price Calculator</h3>
-            <p className="text-xs text-slate-500">
+            <h3 class="text-base font-bold text-slate-900">Price Calculator</h3>
+            <p class="text-xs text-slate-500">
               Preview your retail price and profit per item
             </p>
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <Input
-          label="Product Cost ($)"
-          type="number"
-          step="0.01"
-          value={baseCost}
-          onChange={(e) => setBaseCost(Number(e.target.value))}
-        />
-        <Input
-          label="Shipping Cost ($)"
-          type="number"
-          step="0.01"
-          value={shippingCost}
-          onChange={(e) => setShippingCost(Number(e.target.value))}
-        />
-        <Input
-          label="Multiplier"
-          type="number"
-          step="0.1"
-          value={multiplier}
-          onChange={(e) => setMultiplier(Number(e.target.value))}
-        />
-        <Input
-          label="Extra Shipping ($)"
-          type="number"
-          step="0.5"
-          value={buffer}
-          onChange={(e) => setBuffer(Number(e.target.value))}
-        />
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <Input label="Product Cost ($)" type="number" step="0.01" value={baseCost()} onChange={e => setBaseCost(Number(e.target.value))} />
+        <Input label="Shipping Cost ($)" type="number" step="0.01" value={shippingCost()} onChange={e => setShippingCost(Number(e.target.value))} />
+        <Input label="Multiplier" type="number" step="0.1" value={multiplier()} onChange={e => setMultiplier(Number(e.target.value))} />
+        <Input label="Extra Shipping ($)" type="number" step="0.5" value={buffer()} onChange={e => setBuffer(Number(e.target.value))} />
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
-        <div className="p-4 rounded-2xl bg-teal-50 border border-teal-200">
-          <div className="flex items-center justify-between text-teal-800 text-xs font-bold uppercase">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+        <div class="p-4 rounded-2xl bg-teal-50 border border-teal-200">
+          <div class="flex items-center justify-between text-teal-800 text-xs font-bold uppercase">
             <span>Selling Price</span>
-            <DollarSign className="w-4 h-4 text-teal-600" />
+            <DollarSign class="w-4 h-4 text-teal-600" />
           </div>
-          <div className="text-2xl font-black text-slate-900 mt-1 font-mono">
-            {formatCurrency(result.sellingPrice)}
+          <div class="text-2xl font-black text-slate-900 mt-1 font-mono">
+            {formatCurrency(result().sellingPrice)}
           </div>
-          <p className="text-[11px] text-teal-700 mt-1">Customer retail price</p>
+          <p class="text-[11px] text-teal-700 mt-1">Customer retail price</p>
         </div>
 
-        <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
-          <div className="flex items-center justify-between text-slate-600 text-xs font-bold uppercase">
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+          <div class="flex items-center justify-between text-slate-600 text-xs font-bold uppercase">
             <span>Profit per Sale</span>
-            <TrendingUp className="w-4 h-4 text-emerald-600" />
+            <TrendingUp class="w-4 h-4 text-emerald-600" />
           </div>
-          <div className="text-2xl font-black text-emerald-700 mt-1 font-mono">
-            {formatCurrency(result.profitMarginUsd)}
+          <div class="text-2xl font-black text-emerald-700 mt-1 font-mono">
+            {formatCurrency(result().profitMarginUsd)}
           </div>
-          <p className="text-[11px] text-slate-500 mt-1">Net profit in your pocket</p>
+          <p class="text-[11px] text-slate-500 mt-1">Net profit in your pocket</p>
         </div>
 
-        <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
-          <div className="flex items-center justify-between text-slate-600 text-xs font-bold uppercase">
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+          <div class="flex items-center justify-between text-slate-600 text-xs font-bold uppercase">
             <span>Profit Margin</span>
-            <Percent className="w-4 h-4 text-indigo-600" />
+            <Percent class="w-4 h-4 text-indigo-600" />
           </div>
-          <div className="text-2xl font-black text-indigo-700 mt-1 font-mono">
-            {result.marginPercent.toFixed(1)}%
+          <div class="text-2xl font-black text-indigo-700 mt-1 font-mono">
+            {result().marginPercent.toFixed(1)}%
           </div>
-          <p className="text-[11px] text-slate-500 mt-1">Margin percentage</p>
+          <p class="text-[11px] text-slate-500 mt-1">Margin percentage</p>
         </div>
       </div>
-    </Card>
-  );
+    </Card>;
 };

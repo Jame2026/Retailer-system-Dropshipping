@@ -1,10 +1,8 @@
-import { Order } from '../../../types/order.types.js';
-import { DashboardRow } from './dashboard.types.js';
-
+import { Order } from "../../../types/order.types";
+import { DashboardRow } from "./dashboard.types";
 export function mapOrderToDashboardRow(o: Order): DashboardRow {
   let statusLabel: DashboardRow['status'] = 'Issue';
   let actionLabel: DashboardRow['action'] = 'Resolve';
-
   if (o.status === 'SHIPPED' || o.status === 'DELIVERED') {
     statusLabel = 'Shipped';
     actionLabel = 'Retry';
@@ -21,7 +19,6 @@ export function mapOrderToDashboardRow(o: Order): DashboardRow {
     statusLabel = 'Failed';
     actionLabel = 'Resolve';
   }
-
   const orderNum = o.shopifyOrderNumber || o.orderNumber || `#${o.id.slice(0, 5)}`;
   return {
     id: o.id,
@@ -32,17 +29,13 @@ export function mapOrderToDashboardRow(o: Order): DashboardRow {
     status: statusLabel,
     total: `$${Number(o.totalPrice || 0).toFixed(2)}`,
     action: actionLabel,
-    rawOrder: o,
+    rawOrder: o
   };
 }
-
 export function exportOrdersToCsv(rows: DashboardRow[]): void {
-  const csvContent =
-    'data:text/csv;charset=utf-8,Order,Customer,Country,Status,Total\n' +
-    rows.map((r) => `${r.orderNumber},"${r.customer}",${r.countryCode},${r.status},${r.total}`).join('\n');
+  const csvContent = 'data:text/csv;charset=utf-8,Order,Customer,Country,Status,Total\n' + rows.map(r => `${r.orderNumber},"${r.customer}",${r.countryCode},${r.status},${r.total}`).join('\n');
   const link = document.createElement('a');
   link.href = encodeURI(csvContent);
   link.download = `dropship_orders_${new Date().toISOString().slice(0, 10)}.csv`;
   link.click();
 }
-

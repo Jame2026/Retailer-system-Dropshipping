@@ -1,38 +1,30 @@
-import React from 'react';
-import { ShoppingBag } from 'lucide-react';
-import { Button } from './Button.js';
-
+import { ShoppingBag } from "lucide-solid";
+import { Button } from "./Button";
+import { mergeProps, ParentComponent, type JSX } from "solid-js";
 export interface EmptyStateProps {
-  icon?: React.ReactNode;
+  icon?: JSX.Element;
   title?: string;
   description?: string;
   actionText?: string;
   onAction?: () => void;
   className?: string;
 }
-
-export const EmptyState: React.FC<EmptyStateProps> = ({
-  icon,
-  title = 'No products found',
-  description = 'Try searching with a different keyword, category, or filter.',
-  actionText,
-  onAction,
-  className = '',
-}) => {
-  return (
-    <div className={`bg-white rounded-2xl border border-slate-200 p-12 text-center space-y-3 shadow-sm ${className}`}>
-      <div className="flex justify-center text-slate-300">
-        {icon || <ShoppingBag className="w-12 h-12 stroke-[1.5]" />}
+export const EmptyState: ParentComponent<EmptyStateProps> = __props => {
+  const __propsWithDefaults = mergeProps({
+    title: 'No products found',
+    description: 'Try searching with a different keyword, category, or filter.',
+    className: ''
+  } as const, __props);
+  return <div class={`bg-white rounded-2xl border border-slate-200 p-12 text-center space-y-3 shadow-sm ${__propsWithDefaults.className}`}>
+      <div class="flex justify-center text-slate-300">
+        {__propsWithDefaults.icon || <ShoppingBag class="w-12 h-12 stroke-[1.5]" />}
       </div>
-      <h3 className="text-base font-bold text-slate-800">{title}</h3>
-      {description && <p className="text-xs text-slate-500 max-w-sm mx-auto">{description}</p>}
-      {actionText && onAction && (
-        <div className="pt-2">
-          <Button variant="outline" size="sm" onClick={onAction} className="font-semibold text-xs">
-            {actionText}
+      <h3 class="text-base font-bold text-slate-800">{__propsWithDefaults.title}</h3>
+      {__propsWithDefaults.description && <p class="text-xs text-slate-500 max-w-sm mx-auto">{__propsWithDefaults.description}</p>}
+      {__propsWithDefaults.actionText && __propsWithDefaults.onAction && <div class="pt-2">
+          <Button variant="outline" size="sm" onClick={__propsWithDefaults.onAction} className="font-semibold text-xs">
+            {__propsWithDefaults.actionText}
           </Button>
-        </div>
-      )}
-    </div>
-  );
+        </div>}
+    </div>;
 };
