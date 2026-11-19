@@ -39,3 +39,21 @@ lerna-debug.log*
 *.sln
 *.sw?
 Thumbs.db
+
+# Rust backend build output
+backend/target/
+
+# Rust backend runtime data (Markdown memories are data, not source)
+backend/memory.db
+backend/memory.db-wal
+backend/memory.db-shm
+backend/memory/**/*.md
+!backend/memory/.gitkeep
+
+# Embedded PostgreSQL binaries, data, and log
+tools/db/pg/
+tools/db/pgdata/
+tools/db/postgres.log
+
+# Local database dumps (pg_dump / pg_restore safety copies)
+backups/
