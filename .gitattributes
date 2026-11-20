@@ -1,0 +1,6 @@
+# Shell scripts must keep LF so Git Bash / WSL can parse them;
+# Windows batch files need CRLF.
+*.sh  text eol=lf
+*.mjs text eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf

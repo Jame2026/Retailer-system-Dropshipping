@@ -9,7 +9,7 @@ been removed. `backend/` is the only backend: it keeps the same HTTP contract,
 the same environment variable names, and runs on the same port.
 
 - **API**: `http://localhost:4000` (health check at `/health`)
-- **Client**: `http://localhost:3000` (already pointed at port 4000)
+- **Client**: `http://localhost:3001` (already pointed at port 4000)
 - **PostgreSQL**: `127.0.0.1:5432`, database `retailer_backend`
 
 ---
@@ -23,8 +23,9 @@ the same environment variable names, and runs on the same port.
   `tools/db/pg` with a local data directory in `tools/db/pgdata`; an external
   PostgreSQL server works too. Client tools (`psql`, `createdb`) are not
   bundled with it.
-- On Windows, run the npm scripts from **Git Bash** (the DB scripts are bash
-  wrappers around `pg_ctl.exe`).
+- The DB scripts run through Node (`tools/db/db.mjs`), so they work from
+  PowerShell, cmd and Git Bash. If a PostgreSQL server is already listening on
+  the target port, `npm run db:start` reuses it instead of starting another one.
 
 Cargo is not installed globally by the npm scripts, so make sure `cargo` is on
 `PATH` (`export PATH="$HOME/.cargo/bin:$PATH"` for a rustup install).
@@ -69,7 +70,7 @@ started without re-seeding.
 > ```bash
 > npm run db:start
 > (cd backend && cargo run)          # terminal 1 — reads backend/.env
-> npm run dev --prefix client        # terminal 2 — dashboard on :3000
+> npm run dev --prefix client        # terminal 2 — dashboard on :3001
 > ```
 >
 > `npm run dev` works as-is when the variables are already exported in the
@@ -79,7 +80,7 @@ started without re-seeding.
 
 | Command | Action |
 | :--- | :--- |
-| `npm run dev` | PostgreSQL + API (`:4000`) + client (`:3000`) |
+| `npm run dev` | PostgreSQL + API (`:4000`) + client (`:3001`) |
 | `npm run dev:app` | API + client (assumes PostgreSQL is already running) |
 | `npm run db:start` | Start the bundled PostgreSQL cluster |
 | `npm run db:stop` | Stop the bundled PostgreSQL cluster |

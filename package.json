@@ -3,8 +3,8 @@
   "version": "1.0.0",
   "description": "Fullstack Retailer Dropshipping Automation System with a Rust (Axum) backend and CJ Dropshipping integration",
   "scripts": {
-    "db:start": "bash tools/db/start.sh",
-    "db:stop": "bash tools/db/stop.sh",
+    "db:start": "node tools/db/db.mjs start",
+    "db:stop": "node tools/db/db.mjs stop",
     "backend:dev": "cargo run --manifest-path backend/Cargo.toml",
     "backend:build": "cargo build --release --manifest-path backend/Cargo.toml",
     "backend:test": "cargo test --manifest-path backend/Cargo.toml",
