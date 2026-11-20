@@ -22,7 +22,12 @@ const JSON_BODY_LIMIT: usize = 1024 * 1024;
 
 #[tokio::main]
 async fn main() {
-    dotenvy::dotenv().ok();
+    // Prefer `.env` in the working directory. The root npm scripts run cargo
+    // from the repository root, where no `.env` exists, so fall back to the
+    // crate directory (`backend/.env`). Mirrors `bin/seed.rs`.
+    if dotenvy::dotenv().is_err() {
+        let _ = dotenvy::from_path(concat!(env!("CARGO_MANIFEST_DIR"), "/.env"));
+    }
 
     let config = match AppConfig::from_env() {
         Ok(config) => config,
