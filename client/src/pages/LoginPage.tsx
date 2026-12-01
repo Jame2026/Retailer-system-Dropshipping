@@ -46,6 +46,10 @@ export const LoginPage: React.FC = () => {
   };
 
   const completeLogin = (token: string, user: AdminProfile) => {
+    if (user.role === 'customer') {
+      fail('Customer accounts cannot access the Admin Portal.');
+      return;
+    }
     setSession(user.email, token, user);
     showToast('success', 'Welcome back', `Signed in as ${user.name}`);
     navigate(redirectTo, { replace: true });
@@ -55,7 +59,7 @@ export const LoginPage: React.FC = () => {
     setLoading(true);
     setError('');
     try {
-      const result = await authService.login(email, password);
+      const result = await authService.login(email, password, 'admin');
       if (result.status === 'authenticated') {
         completeLogin(result.token, result.user);
       } else if (result.status === 'otp_required') {

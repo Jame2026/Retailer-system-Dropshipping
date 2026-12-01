@@ -39,7 +39,7 @@ export class CJSourcingService {
     try {
       logger.info({ keyword, pageNum, pageSize }, 'Searching products on CJ Dropshipping');
       const response = await cjClient.request('/product/list', 'GET', undefined, {
-        productName: keyword,
+        productNameEn: keyword,
         pageNum,
         pageSize,
       });

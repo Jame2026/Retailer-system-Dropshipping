@@ -15,7 +15,7 @@ export function getCjMockResponse(endpoint: string, data?: any, params?: any): a
     };
   }
 
-  if (endpoint.includes('/product/globalWarehouseList')) {
+  if (endpoint.includes('/shop/inventorySyncSetting/supplierWarehouses')) {
     return {
       result: true,
       code: 200,
@@ -64,7 +64,7 @@ export function getCjMockResponse(endpoint: string, data?: any, params?: any): a
     };
   }
 
-  if (endpoint.includes('/logistic/order/queryByOrderNumber') || endpoint.includes('/logistic/')) {
+  if (endpoint.includes('/logistic/getTrackInfo') || endpoint.includes('/logistic/')) {
     const randomTrack = `940011189956${Math.floor(10000000 + Math.random() * 90000000)}`;
     return {
       result: true,

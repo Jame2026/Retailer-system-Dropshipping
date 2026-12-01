@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import { orderService } from '../services/order.service.js';
 import { manualOrderOverrideSchema, updateOrderAddressSchema } from '../validators/order.validator.js';
 import { prisma } from '../database/client.js';
+import { AuthenticatedRequest, isStaffRole } from '../middleware/authAdmin.js';
 
 export class OrderController {
   async getOrders(req: Request, res: Response, next: NextFunction) {
@@ -23,7 +24,7 @@ export class OrderController {
     }
   }
 
-  async getOrderById(req: Request, res: Response, next: NextFunction) {
+  async getOrderById(req: AuthenticatedRequest, res: Response, next: NextFunction) {
     try {
       const id = String(req.params.id);
       let order = await prisma.order.findUnique({
@@ -41,6 +42,15 @@ export class OrderController {
 
       if (!order) {
         return res.status(404).json({ success: false, error: 'Order not found' });
+      }
+
+      if (!isStaffRole(req.user?.role)) {
+        const isOwner =
+          (order.customerId && order.customerId === req.user?.adminId) ||
+          order.customerEmail.toLowerCase() === (req.user?.email || '').toLowerCase();
+        if (!isOwner) {
+          return res.status(403).json({ success: false, error: 'Not authorized to view this order' });
+        }
       }
 
       if (order.supplierOrderId && order.supplierType === 'CJ' && order.status !== 'DELIVERED') {
@@ -148,9 +158,13 @@ export class OrderController {
     }
   }
 
-  async simulateOrder(req: Request, res: Response, next: NextFunction) {
+  async simulateOrder(req: AuthenticatedRequest, res: Response, next: NextFunction) {
     try {
-      const payload = req.body;
+      const payload = {
+        ...req.body,
+        customerId: req.user?.adminId || req.body?.customerId || null,
+        email: req.body?.email || req.user?.email,
+      };
       const order = await orderService.createStoreOrder(payload);
 
       return res.status(201).json({

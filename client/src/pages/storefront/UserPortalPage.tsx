@@ -1,44 +1,60 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
+import { useSearchParams, NavLink } from 'react-router-dom';
 import { useSavedProducts } from '../../context/SavedProductsContext.js';
 import { useCart } from '../../context/CartContext.js';
 import { useAuth } from '../../context/AuthContext.js';
 import { useNotification } from '../../context/NotificationContext.js';
+import { catalogService } from '../../services/catalogService.js';
 import { UserPortalHeader } from '../../components/storefront/UserPortalHeader.js';
 import { SavedProductCard } from '../../components/storefront/SavedProductCard.js';
+import { CustomerOrdersList } from '../../components/storefront/CustomerOrdersList.js';
+import { CustomerProfileCard } from '../../components/storefront/CustomerProfileCard.js';
+import { BuyAgainGrid } from '../../components/storefront/BuyAgainGrid.js';
 import { ProductCard, ProductItem } from '../../components/storefront/ProductCard.js';
-import { Heart, Search, ShoppingBag, Sparkles } from 'lucide-react';
-import { NavLink } from 'react-router-dom';
+import { ProductGridSkeleton } from '../../components/common/ProductGridSkeleton.js';
+import { ConfirmDialog } from '../../components/common/ConfirmDialog.js';
+import { Heart, Search, ShoppingBag, Sparkles, Package, User, RefreshCw, RotateCcw } from 'lucide-react';
 
-const EXPLORE_ITEMS: ProductItem[] = [
-  {
-    id: 'exp-1', sku: 'CJ-DEMO-LAMP-RGB', title: 'Multifunctional Wireless Charger RGB Lamp',
-    price: 49.99, originalPrice: 89.0, image: 'https://cf.cjdropshipping.com/667bbd9d-e23d-453c-8f31-bd355107f90f.jpg',
-    category: 'Electronics', tag: 'Trending', rating: 4.9,
-  },
-  {
-    id: 'exp-2', sku: 'RET-WATCH-001', title: 'Minimalist Stainless Steel Watch - Silver Edition',
-    price: 44.75, originalPrice: 120.0, image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500&q=80',
-    category: 'Accessories', tag: 'Popular', rating: 4.8,
-  },
-  {
-    id: 'exp-3', sku: 'RET-BAG-002', title: 'Waterproof Crossbody Travel Bag - Matte Black',
-    price: 31.75, originalPrice: 75.0, image: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=500&q=80',
-    category: 'Clothings', tag: 'SALE', rating: 4.7,
-  },
-  {
-    id: 'exp-4', sku: 'CJ-DIFFUSER-01', title: 'Ultrasonic Flame Aromatherapy Diffuser',
-    price: 38.50, originalPrice: 65.0, image: 'https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?w=500&q=80',
-    category: 'Home & Living', tag: 'Trending', rating: 4.8,
-  },
-];
+type PortalTab = 'saved' | 'orders' | 'buy-again' | 'explore' | 'profile';
 
 export const UserPortalPage: React.FC = () => {
   const { savedProducts, clearSavedProducts, totalSaved } = useSavedProducts();
   const { addToCart, totalItems: totalCartItems } = useCart();
-  const { user } = useAuth();
+  const { user, isAuthenticated } = useAuth();
   const { showToast } = useNotification();
-  const [activeTab, setActiveTab] = useState<'saved' | 'explore'>('saved');
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const paramTab = searchParams.get('tab');
+  const initialTab: PortalTab =
+    paramTab === 'orders' || paramTab === 'buy-again' || paramTab === 'explore' || paramTab === 'profile' ? paramTab : 'saved';
+  const [activeTab, setActiveTab] = useState<PortalTab>(initialTab);
   const [searchQuery, setSearchQuery] = useState('');
+  const [confirmClearOpen, setConfirmClearOpen] = useState(false);
+  const [exploreProducts, setExploreProducts] = useState<ProductItem[]>([]);
+  const [loadingExplore, setLoadingExplore] = useState(false);
+
+  useEffect(() => {
+    if (paramTab === 'orders' || paramTab === 'buy-again' || paramTab === 'explore' || paramTab === 'saved' || paramTab === 'profile') {
+      setActiveTab(paramTab);
+    }
+  }, [paramTab]);
+
+  const loadExplore = (forceRefresh = false) => {
+    setLoadingExplore(true);
+    catalogService
+      .getStorefrontProducts({ limit: 8, sortBy: 'newest' }, forceRefresh)
+      .then((res) => setExploreProducts(res.items || []))
+      .finally(() => setLoadingExplore(false));
+  };
+
+  useEffect(() => {
+    if (activeTab === 'explore') loadExplore(false);
+  }, [activeTab]);
+
+  const switchTab = (tab: PortalTab) => {
+    setActiveTab(tab);
+    setSearchParams(tab === 'saved' ? {} : { tab });
+  };
 
   const filteredSaved = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
@@ -54,97 +70,121 @@ export const UserPortalPage: React.FC = () => {
     showToast('success', 'Moved to Cart', `Added all ${savedProducts.length} saved products to your cart.`);
   };
 
-  const handleClearAll = () => {
-    if (confirm('Clear all saved products from your list?')) {
-      clearSavedProducts();
-      showToast('info', 'List Cleared', 'Your saved products list has been cleared.');
-    }
-  };
-
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8 text-slate-800">
+    <div className="max-w-[1440px] w-full mx-auto px-4 sm:px-8 py-8 space-y-6 text-zinc-900 animate-page-in">
       <UserPortalHeader
         totalSaved={totalSaved} totalCartItems={totalCartItems} userName={user?.name}
-        onMoveAllToCart={handleMoveAllToCart} onClearAllSaved={handleClearAll}
+        onMoveAllToCart={handleMoveAllToCart} onClearAllSaved={() => setConfirmClearOpen(true)}
       />
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200">
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => setActiveTab('saved')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-              activeTab === 'saved' ? 'bg-teal-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-            }`}
-          >
-            <Heart className="w-3.5 h-3.5 fill-current" />
-            <span>Saved Products ({totalSaved})</span>
-          </button>
-          <button
-            onClick={() => setActiveTab('explore')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-              activeTab === 'explore' ? 'bg-teal-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-            }`}
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Explore More Products</span>
-          </button>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center gap-2">
+          {[
+            { id: 'saved' as PortalTab, label: `Saved (${totalSaved})`, icon: Heart },
+            { id: 'orders' as PortalTab, label: 'Orders', icon: Package },
+            { id: 'buy-again' as PortalTab, label: 'Buy Again', icon: RotateCcw },
+            { id: 'profile' as PortalTab, label: 'Profile', icon: User },
+            { id: 'explore' as PortalTab, label: 'Explore', icon: Sparkles },
+          ].map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              onClick={() => switchTab(id)}
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors ${
+                activeTab === id ? 'bg-blue-700 text-white' : 'bg-white border border-slate-200 text-slate-700 hover:border-blue-600 hover:text-blue-700'
+              }`}
+            >
+              <Icon className="w-3.5 h-3.5" />
+              <span>{label}</span>
+            </button>
+          ))}
         </div>
 
         {activeTab === 'saved' && totalSaved > 0 && (
           <div className="relative w-full sm:w-64">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
-              type="text" placeholder="Search saved products..." value={searchQuery}
+              type="text" placeholder="Filter saved..." value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-teal-500 shadow-2xs"
+              className="w-full pl-8 pr-3 py-2 text-xs rounded-lg border border-zinc-200 bg-white focus:outline-none focus:border-zinc-900"
             />
           </div>
         )}
       </div>
 
-      {activeTab === 'saved' ? (
-        filteredSaved.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            {filteredSaved.map((product) => (
-              <SavedProductCard key={product.id || product.sku} product={product} />
-            ))}
-          </div>
+      <div key={activeTab} className="animate-backdrop-in">
+        {activeTab === 'orders' ? (
+          <CustomerOrdersList />
+        ) : activeTab === 'buy-again' ? (
+          !isAuthenticated ? (
+            <div className="py-14 text-center rounded-xl border border-zinc-200 bg-white p-8 space-y-3">
+              <RotateCcw className="w-8 h-8 text-zinc-700 mx-auto" />
+              <h3 className="text-sm font-bold text-zinc-900">Sign in to reorder past items</h3>
+              <NavLink to="/account/login" state={{ from: '/user?tab=buy-again' }} className="inline-flex items-center px-4 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white font-semibold text-xs">
+                Sign In
+              </NavLink>
+            </div>
+          ) : (
+            <BuyAgainGrid />
+          )
+        ) : activeTab === 'profile' ? (
+          <CustomerProfileCard />
+        ) : activeTab === 'saved' ? (
+          !isAuthenticated ? (
+            <div className="py-14 text-center rounded-xl border border-zinc-200 bg-white p-8 space-y-3">
+              <Heart className="w-8 h-8 text-zinc-700 mx-auto" />
+              <h3 className="text-sm font-bold text-zinc-900">Sign in to view saved items</h3>
+              <NavLink to="/account/login" state={{ from: '/user' }} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white font-semibold text-xs">
+                Sign In
+              </NavLink>
+            </div>
+          ) : filteredSaved.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+              {filteredSaved.map((product) => <SavedProductCard key={product.id || product.sku} product={product} />)}
+            </div>
+          ) : (
+            <div className="py-16 text-center rounded-xl border border-zinc-200 bg-white p-8 space-y-3">
+              <Heart className="w-8 h-8 text-zinc-400 mx-auto" />
+              <h3 className="text-sm font-bold text-zinc-900">{searchQuery ? 'No matching items' : 'No saved items yet'}</h3>
+              <NavLink to="/shop" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-zinc-900 text-white font-semibold text-xs">
+                <ShoppingBag className="w-3.5 h-3.5" /> Browse Shop
+              </NavLink>
+            </div>
+          )
         ) : (
-          <div className="py-20 text-center rounded-3xl border-2 border-dashed border-slate-200 bg-white p-8 space-y-4">
-            <div className="w-16 h-16 rounded-full bg-rose-50 text-rose-500 flex items-center justify-center mx-auto shadow-xs">
-              <Heart className="w-8 h-8" />
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-bold text-zinc-900">Fresh Arrivals</h3>
+              <div className="flex items-center gap-3">
+                <button type="button" onClick={() => loadExplore(true)} className="inline-flex items-center gap-1 text-xs font-semibold text-zinc-600 hover:text-zinc-900">
+                  <RefreshCw className={`w-3.5 h-3.5 ${loadingExplore ? 'animate-spin' : ''}`} /> Refresh
+                </button>
+                <NavLink to="/shop" className="text-xs font-semibold text-zinc-900 hover:underline">View All →</NavLink>
+              </div>
             </div>
-            <div className="space-y-1">
-              <h3 className="text-base font-bold text-slate-900">
-                {searchQuery ? 'No matching saved products' : 'Your saved products list is empty'}
-              </h3>
-              <p className="text-xs text-slate-500 max-w-sm mx-auto">
-                {searchQuery ? 'Try searching another keyword.' : 'Browse the store and tap the heart icon on any product to save it here.'}
-              </p>
-            </div>
-            <NavLink
-              to="/shop"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs shadow-xs transition-colors"
-            >
-              <ShoppingBag className="w-3.5 h-3.5" /> Browse Products
-            </NavLink>
+            {loadingExplore && exploreProducts.length === 0 ? (
+              <ProductGridSkeleton count={8} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5" />
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                {exploreProducts.map((product) => <ProductCard key={product.id} product={product} />)}
+              </div>
+            )}
           </div>
-        )
-      ) : (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-slate-900">Recommended Products to Save</h3>
-            <NavLink to="/shop" className="text-xs font-bold text-teal-700 hover:underline">
-              View All in Store →
-            </NavLink>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            {EXPLORE_ITEMS.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
-        </div>
-      )}
+        )}
+      </div>
+
+      <ConfirmDialog
+        open={confirmClearOpen}
+        title="Clear Saved Products"
+        message="Remove all saved items from your wishlist?"
+        confirmLabel="Clear All"
+        destructive
+        onCancel={() => setConfirmClearOpen(false)}
+        onConfirm={() => {
+          clearSavedProducts();
+          setConfirmClearOpen(false);
+          showToast('info', 'List Cleared', 'Your saved products list has been cleared.');
+        }}
+      />
     </div>
   );
 };

@@ -1,46 +1,85 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { Zap, ShieldCheck } from 'lucide-react';
+import { ShieldCheck, ShoppingBag, ArrowUp } from 'lucide-react';
+import { Logo } from '../common/Logo.js';
+import { useCart } from '../../context/CartContext.js';
 
 export const StoreFooter: React.FC = () => {
+  const { setIsCartOpen, totalItems } = useCart();
+
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   return (
-    <footer className="w-full bg-slate-900 text-slate-400 border-t border-slate-800 text-xs mt-16">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 flex flex-col md:flex-row items-center justify-between gap-6">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-teal-500 flex items-center justify-center text-slate-950 font-black shadow-md shadow-teal-500/20">
-            <Zap className="w-5 h-5 fill-current text-white" />
-          </div>
-          <div>
-            <span className="font-extrabold text-base tracking-wider text-white uppercase">
-              VOISEN
-            </span>
-            <span className="text-[10px] text-teal-400 block font-mono">Direct Dropship Network</span>
+    <footer className="w-full bg-slate-900 text-slate-400 border-t border-slate-800 text-xs">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-8 py-12 grid grid-cols-2 md:grid-cols-4 gap-8">
+        <div className="col-span-2 md:col-span-1 space-y-3">
+          <NavLink to="/" className="inline-block hover:opacity-90 transition-opacity">
+            <Logo size="md" mode="storefront" inverted />
+          </NavLink>
+          <p className="text-xs text-slate-400 max-w-xs leading-relaxed">
+            Everyday essentials sourced direct with tracked delivery.
+          </p>
+          <div className="inline-flex items-center gap-1.5 text-[11px] text-[#0E8478] font-medium">
+            <ShieldCheck className="w-3.5 h-3.5" />
+            <span>6-Hour Order Protection</span>
           </div>
         </div>
 
-        <div className="flex items-center gap-6 text-xs font-semibold">
-          <NavLink to="/" className="hover:text-white transition-colors">
-            Home
-          </NavLink>
-          <NavLink to="/shop" className="hover:text-white transition-colors">
-            Shop All
-          </NavLink>
-          <NavLink to="/products" className="hover:text-teal-400 transition-colors">
-            CJ Products
-          </NavLink>
-          <NavLink to="/admin" className="hover:text-white transition-colors">
-            Admin
-          </NavLink>
+        <div className="space-y-2.5">
+          <h4 className="text-[11px] font-bold uppercase tracking-wider text-white">Shop</h4>
+          <ul className="space-y-2">
+            <li><NavLink to="/shop" className="hover:text-white transition-colors">All Products</NavLink></li>
+            <li><NavLink to="/shop?sortBy=newest" className="hover:text-white transition-colors">New Arrivals</NavLink></li>
+            <li><NavLink to="/shop?tag=Trending" className="hover:text-white transition-colors">Trending</NavLink></li>
+            <li><NavLink to="/shop?tag=Popular" className="hover:text-white transition-colors">Popular</NavLink></li>
+          </ul>
         </div>
 
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-800/80 border border-slate-700 text-slate-300 text-[11px]">
-          <ShieldCheck className="w-3.5 h-3.5 text-teal-400" />
-          <span>Verified CJ Dropshipping API</span>
+        <div className="space-y-2.5">
+          <h4 className="text-[11px] font-bold uppercase tracking-wider text-white">Categories</h4>
+          <ul className="space-y-2">
+            <li><NavLink to="/shop?category=2FE8A083-5E7B-4179-896D-561EA116F730" className="hover:text-white transition-colors">Women&apos;s Clothing</NavLink></li>
+            <li><NavLink to="/shop?category=B8302697-CF47-4211-9BD0-DFE8995AEB30" className="hover:text-white transition-colors">Men&apos;s Clothing</NavLink></li>
+            <li><NavLink to="/shop?category=2837816E-2FEA-4455-845C-6F40C6D70D1E" className="hover:text-white transition-colors">Jewelry &amp; Watches</NavLink></li>
+            <li><NavLink to="/shop?category=D9E66BF8-4E81-4CAB-A425-AEDEC5FBFBF2" className="hover:text-white transition-colors">Electronics</NavLink></li>
+          </ul>
+        </div>
+
+        <div className="space-y-2.5">
+          <h4 className="text-[11px] font-bold uppercase tracking-wider text-white">Account &amp; Orders</h4>
+          <ul className="space-y-2">
+            <li><NavLink to="/user?tab=orders" className="hover:text-white transition-colors">Track My Orders</NavLink></li>
+            <li><NavLink to="/user?tab=buy-again" className="hover:text-white transition-colors">Buy Again</NavLink></li>
+            <li><NavLink to="/user" className="hover:text-white transition-colors">Saved Wishlist</NavLink></li>
+            <li>
+              <button
+                type="button"
+                onClick={() => setIsCartOpen(true)}
+                className="inline-flex items-center gap-1.5 hover:text-white transition-colors cursor-pointer"
+              >
+                <ShoppingBag className="w-3.5 h-3.5" />
+                <span>Shopping Cart ({totalItems})</span>
+              </button>
+            </li>
+            <li><NavLink to="/account/login" className="hover:text-white transition-colors">Sign In</NavLink></li>
+          </ul>
         </div>
       </div>
 
-      <div className="border-t border-slate-800/60 py-4 text-center text-[11px] text-slate-500">
-        © 2026 VOISEN Direct. All rights reserved.
+      <div className="border-t border-zinc-800/80">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-3 text-[11px] text-zinc-500">
+          <span>© 2026 VOISEN Direct Store.</span>
+          <button
+            type="button"
+            onClick={scrollToTop}
+            className="inline-flex items-center gap-1 hover:text-white transition-colors cursor-pointer"
+          >
+            <span>Back to top</span>
+            <ArrowUp className="w-3 h-3" />
+          </button>
+        </div>
       </div>
     </footer>
   );

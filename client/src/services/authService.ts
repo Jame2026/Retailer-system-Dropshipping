@@ -41,10 +41,11 @@ export interface DynamicSettings {
 
 export const authService = {
 
-  async login(email: string, password: string): Promise<LoginResult> {
+  async login(email: string, password: string, portal?: 'admin' | 'storefront'): Promise<LoginResult> {
     const response = await apiClient.post<ApiResponse<LoginResult>>('/api/auth/login', {
       email,
       password,
+      portal,
     });
     return response.data.data as LoginResult;
   },

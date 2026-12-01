@@ -51,6 +51,8 @@ model Order {
   orderCreatedAt        DateTime      @map("shopifyCreatedAt")
   customerEmail         String
   customerPhone         String?
+  customerId            String?
+  customer              AdminUser?    @relation(fields: [customerId], references: [id], onDelete: SetNull)
 
   shippingName          String
   shippingAddress1      String
@@ -93,6 +95,7 @@ model Order {
 
   @@index([status])
   @@index([holdExpiresAt])
+  @@index([customerId])
   @@index([externalOrderId], map: "Order_shopifyOrderId_idx")
 }
 
@@ -219,9 +222,11 @@ model AdminUser {
   totpSecret   String?
   totpEnabled  Boolean   @default(false)
 
-  avatarUrl    String?
+  avatarUrl     String?
+  savedProducts SavedProduct[]
+  orders        Order[]
 
-  lastLoginAt  DateTime?
+  lastLoginAt   DateTime?
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
@@ -256,4 +261,23 @@ model Coupon {
   title     String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model SavedProduct {
+  id            String    @id @default(uuid())
+  userId        String
+  user          AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId     String
+  sku           String
+  title         String
+  price         Float
+  originalPrice Float?
+  image         String
+  category      String?
+  tag           String?
+  rating        Float?
+  createdAt     DateTime  @default(now())
+
+  @@unique([userId, productId])
+  @@index([userId])
 }

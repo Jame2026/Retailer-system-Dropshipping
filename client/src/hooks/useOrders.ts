@@ -12,6 +12,7 @@ export function useOrders(initialFilters: OrderFilterParams = {}) {
   const [search, setSearch] = useState<string>(initialFilters.search || '');
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [totalRevenue, setTotalRevenue] = useState(0);
+  const [avgFulfillmentHours, setAvgFulfillmentHours] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -45,6 +46,7 @@ export function useOrders(initialFilters: OrderFilterParams = {}) {
       setTotalPages(data.totalPages || 1);
       if (data.counts) setCounts(data.counts);
       if (data.totalRevenue !== undefined) setTotalRevenue(data.totalRevenue);
+      if (data.avgFulfillmentHours !== undefined) setAvgFulfillmentHours(data.avgFulfillmentHours);
     } catch (err: any) {
       setError(err.message || 'Failed to load orders');
     } finally {
@@ -69,6 +71,7 @@ export function useOrders(initialFilters: OrderFilterParams = {}) {
     setSearch,
     counts,
     totalRevenue,
+    avgFulfillmentHours,
     loading,
     error,
     refresh: fetchOrders,

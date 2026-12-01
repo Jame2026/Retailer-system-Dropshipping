@@ -7,13 +7,19 @@ import { logger } from '../utils/logger.js';
 
 export async function ingestStoreOrder(payload: StoreOrderPayload) {
   const externalOrderId = String(payload.admin_graphql_api_id || payload.id);
-  const existingOrder = await prisma.order.findUnique({
-    where: { externalOrderId },
+  const orderNumber = String(payload.name || payload.order_number);
+  const existingOrder = await prisma.order.findFirst({
+    where: {
+      OR: [
+        { externalOrderId },
+        ...(orderNumber ? [{ orderNumber }] : []),
+      ],
+    },
     include: { items: true },
   });
 
   if (existingOrder) {
-    logger.info({ externalOrderId }, 'Order already exists in database, skipping duplicate ingestion');
+    logger.info({ externalOrderId, orderNumber }, 'Order already exists in database, skipping duplicate ingestion');
     return existingOrder;
   }
 
@@ -51,6 +57,7 @@ export async function ingestStoreOrder(payload: StoreOrderPayload) {
       orderCreatedAt: new Date(payload.created_at || Date.now()),
       customerEmail: payload.email || 'no-email@customer.com',
       customerPhone: payload.phone || normalizedAddress.phone,
+      customerId: payload.customerId || null,
 
       shippingName: normalizedAddress.name,
       shippingAddress1: normalizedAddress.address1,

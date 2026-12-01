@@ -3,6 +3,7 @@ import { Outlet } from 'react-router-dom';
 import { StoreHeader } from '../storefront/StoreHeader.js';
 import { StoreFooter } from '../storefront/StoreFooter.js';
 import { CartDrawer } from '../storefront/CartDrawer.js';
+import { FloatingActions } from '../storefront/FloatingActions.js';
 
 interface StorefrontLayoutContextValue {
   isInsideStorefrontLayout: boolean;
@@ -14,15 +15,14 @@ export const StorefrontLayoutContext = createContext<StorefrontLayoutContextValu
 
 export const useStorefrontLayout = () => useContext(StorefrontLayoutContext);
 
-export const StorefrontLayout: React.FC = () => {
-  return (
-    <StorefrontLayoutContext.Provider value={{ isInsideStorefrontLayout: true }}>
-      <div className="min-h-screen bg-[#F8FAFC] flex flex-col font-['Plus_Jakarta_Sans',sans-serif] text-slate-900">
-        <StoreHeader />
-        <Outlet />
-        <StoreFooter />
-        <CartDrawer />
-      </div>
-    </StorefrontLayoutContext.Provider>
-  );
-};
+export const StorefrontLayout: React.FC = () => (
+  <StorefrontLayoutContext.Provider value={{ isInsideStorefrontLayout: true }}>
+    <div className="min-h-screen bg-[#F8FAFC] flex flex-col font-['Plus_Jakarta_Sans',sans-serif] text-slate-900">
+      <StoreHeader />
+      <Outlet />
+      <StoreFooter />
+      <CartDrawer />
+      <FloatingActions />
+    </div>
+  </StorefrontLayoutContext.Provider>
+);

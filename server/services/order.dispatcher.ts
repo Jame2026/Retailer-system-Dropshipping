@@ -3,8 +3,10 @@ import { OrderStatus, SupplierType } from '@prisma/client';
 import { mappingService } from './mapping.service.js';
 import { cjOrder } from '../integrations/cj/cj.order.js';
 import { cjProductService } from '../integrations/cj/cj.product.js';
+import { cjClient } from '../integrations/cj/cj.client.js';
 import { zendropClient } from '../integrations/zendrop/zendrop.client.js';
 import { logger } from '../utils/logger.js';
+import { env } from '../config/env.js';
 
 export class OrderDispatcher {
   async dispatchOrderToSupplier(orderId: string, forceSupplier?: SupplierType) {
@@ -59,15 +61,45 @@ export class OrderDispatcher {
               ri.vid = ri.item.externalVariantId;
             } else {
               try {
-                const pidOrSku = ri.sku.replace(/^CJ-/, '');
-                const detail = await cjProductService.getProductDetail(pidOrSku);
-                if (detail?.variants?.length) {
-                  const match = detail.variants.find((v) => v.variantSku === ri.sku || v.variantSku === ri.item.storeSku);
-                  ri.vid = match ? match.vid : detail.variants[0].vid;
+                // Try direct VID lookup first
+                const vidCandidate = ri.sku.replace(/^CJ-/, '');
+                const vidRes = await cjClient.request('/product/variant/queryByVid', 'GET', undefined, { vid: vidCandidate });
+                if (vidRes?.data?.vid) {
+                  ri.vid = vidRes.data.vid;
+                } else {
+                  const pidOrSku = vidCandidate;
+                  const detail = await cjProductService.getProductDetail(pidOrSku);
+                  if (detail?.variants?.length) {
+                    const match = detail.variants.find((v) => v.variantSku === ri.sku || v.variantSku === ri.item.storeSku);
+                    ri.vid = match ? match.vid : detail.variants[0].vid;
+                  }
                 }
               } catch {
-                // Fallback
+                // Fallback — proceed without VID, CJ will use sku
               }
+            }
+          }
+        }
+
+        // Stock check — move to MANUAL_REVIEW if any VID is out of stock
+        for (const ri of resolvedItems) {
+          if (ri.vid) {
+            try {
+              const stockRes = await cjClient.request('/product/stock/queryByVid', 'GET', undefined, { vid: ri.vid });
+              const available = stockRes?.data?.inventory ?? stockRes?.data?.stock ?? null;
+              if (available !== null && available < ri.item.quantity) {
+                await prisma.order.update({
+                  where: { id: order.id },
+                  data: {
+                    status: OrderStatus.MANUAL_REVIEW,
+                    lastErrorReason: `Insufficient stock for VID ${ri.vid}: available ${available}, needed ${ri.item.quantity}`,
+                  },
+                });
+                logger.warn({ orderId, vid: ri.vid, available, needed: ri.item.quantity }, 'Out of stock — moved to MANUAL_REVIEW');
+                return order;
+              }
+            } catch {
+              // Non-fatal — proceed if stock check fails
             }
           }
         }
@@ -88,7 +120,7 @@ export class OrderDispatcher {
           fromCountryCode: 'CN',
           logisticName: 'CJPacket Fast US',
           payType: 3,
-          isSandbox: 1,
+          isSandbox: env.CJ_SANDBOX_MODE ? 1 : 0,
           products: resolvedItems.map((ri) => ({
             vid: ri.vid || ri.sku,
             quantity: ri.item.quantity,

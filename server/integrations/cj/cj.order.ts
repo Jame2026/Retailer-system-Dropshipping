@@ -11,9 +11,8 @@ export class CJOrderService {
         fromCountryCode: payload.fromCountryCode || 'CN',
         logisticName: payload.logisticName || 'CJPacket Fast US',
         payType: payload.payType !== undefined ? payload.payType : 3,
-        isSandbox: payload.isSandbox !== undefined ? payload.isSandbox : 1,
+        isSandbox: payload.isSandbox !== undefined ? payload.isSandbox : 0,
       };
-
       const response = await cjClient.request<CJOrderResponse>(
         '/shopping/order/createOrderV2',
         'POST',
@@ -28,7 +27,7 @@ export class CJOrderService {
 
   async getOrderDetail(orderId: string): Promise<any> {
     try {
-      logger.info({ orderId }, 'Fetching live CJ order details via /shopping/order/getOrderDetail');
+      logger.info({ orderId }, 'Fetching CJ order details via /shopping/order/getOrderDetail');
       const response = await cjClient.request('/shopping/order/getOrderDetail', 'GET', undefined, { orderId });
       return response?.data || null;
     } catch (error: any) {
@@ -49,7 +48,8 @@ export class CJOrderService {
 
   async cancelOrder(orderId: string): Promise<any> {
     try {
-      logger.info({ orderId }, 'Cancelling order in CJ Dropshipping via DELETE /shopping/order/deleteOrder');
+      logger.info({ orderId }, 'Cancelling CJ order via /shopping/order/deleteOrder');
+      // CJ API: DELETE /shopping/order/deleteOrder with orderId as query param
       const response = await cjClient.request('/shopping/order/deleteOrder', 'DELETE', undefined, { orderId });
       return response;
     } catch (error: any) {
@@ -60,8 +60,9 @@ export class CJOrderService {
 
   async getTrackingInfo(orderId: string): Promise<CJTrackingInfo | null> {
     try {
+      // First try order detail which includes trackNumber when shipped
       const detail = await this.getOrderDetail(orderId);
-      if (detail && detail.trackNumber) {
+      if (detail?.trackNumber) {
         return {
           orderId,
           trackingNumber: detail.trackNumber,
@@ -71,8 +72,9 @@ export class CJOrderService {
         };
       }
 
-      const response = await cjClient.request('/logistic/order/queryByOrderNumber', 'GET', undefined, { orderId });
-      if (response && response.data && response.data.trackingNumber) {
+      // Fallback: /logistic/getTrackInfo (correct CJ endpoint)
+      const response = await cjClient.request('/logistic/getTrackInfo', 'GET', undefined, { orderId });
+      if (response?.data?.trackingNumber) {
         return {
           orderId,
           trackingNumber: response.data.trackingNumber,
@@ -94,6 +96,7 @@ export class CJOrderService {
     products: Array<{ vid?: string; sku?: string; quantity: number }>;
   }) {
     try {
+      // CJ API: POST /logistic/freightCalculate
       const response = await cjClient.request('/logistic/freightCalculate', 'POST', {
         startCountryCode: params.startCountryCode || 'CN',
         endCountryCode: params.endCountryCode || 'US',
@@ -103,6 +106,21 @@ export class CJOrderService {
     } catch (error: any) {
       logger.error({ error: error.message }, 'Failed to calculate CJ shipping freight');
       throw error;
+    }
+  }
+
+  async listOrders(params: { pageNum?: number; pageSize?: number; status?: string } = {}) {
+    try {
+      // CJ API: GET /shopping/order/list
+      const response = await cjClient.request('/shopping/order/list', 'GET', undefined, {
+        pageNum: params.pageNum || 1,
+        pageSize: params.pageSize || 20,
+        ...(params.status ? { status: params.status } : {}),
+      });
+      return response?.data || null;
+    } catch (error: any) {
+      logger.error({ error: error.message }, 'Failed to list CJ orders');
+      return null;
     }
   }
 }

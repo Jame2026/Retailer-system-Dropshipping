@@ -38,6 +38,7 @@ export interface StoreOrderPayload {
   cancel_reason?: string | null;
   email: string;
   phone?: string | null;
+  customerId?: string | null;
   currency: string;
   total_price: string | number;
   subtotal_price: string | number;

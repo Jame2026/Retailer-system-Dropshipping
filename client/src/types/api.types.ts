@@ -14,6 +14,7 @@ export interface PaginatedData<T> {
   limit: number;
   totalPages: number;
   totalRevenue?: number;
+  avgFulfillmentHours?: number;
   counts?: Record<string, number>;
 }
 

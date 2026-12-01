@@ -143,14 +143,13 @@ export class CJProductService {
   async getGlobalWarehouses() {
     return cjMemoryCache.fetchOrDedupe('cj_warehouses', 3600_000, async () => {
       try {
-        logger.info('Fetching global warehouse list from CJ...');
-        const response = await cjClient.request('/product/globalWarehouseList', 'GET');
+        logger.info('Fetching supplier warehouses from CJ...');
+        const response = await cjClient.request('/shop/inventorySyncSetting/supplierWarehouses', 'GET');
         if (response?.data && Array.isArray(response.data)) {
           return response.data.map((wh: any) => ({
-            warehouseId: `wh-${wh.areaId || wh.warehouseId}`,
-            warehouseName: `${wh.en || wh.nameEn || wh.countryCode} Warehouse`,
-            countryCode: wh.countryCode || 'US',
-            shippingDays: wh.countryCode === 'US' ? '3-5' : '5-10',
+            warehouseId: wh.warehouseId || wh.id,
+            warehouseName: wh.warehouseName || wh.name,
+            countryCode: wh.countryCode,
           }));
         }
         return response?.data || [];

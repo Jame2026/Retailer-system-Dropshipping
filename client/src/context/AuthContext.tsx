@@ -17,7 +17,7 @@ interface AuthContextValue {
   isAuthenticated: boolean;
   isLoading: boolean;
 
-  login: (email: string, password: string) => Promise<AdminUser>;
+  login: (email: string, password: string, portal?: 'admin' | 'storefront') => Promise<AdminUser>;
   register: (data: { email: string; password: string; name: string; role?: string }) => Promise<AdminUser>;
 
   setSession: (email: string, token: string, user: AdminUser) => void;
@@ -84,11 +84,16 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     localStorage.setItem(USER_KEY, JSON.stringify(next));
   };
 
-  const login = async (email: string, password: string): Promise<AdminUser> => {
+  const login = async (
+    email: string,
+    password: string,
+    portal?: 'admin' | 'storefront'
+  ): Promise<AdminUser> => {
     try {
       const response = await apiClient.post('/api/auth/login', {
         email: email.trim(),
         password,
+        portal,
       });
       const payload = unwrap(response.data);
 

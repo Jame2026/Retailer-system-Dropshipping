@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main, development]
+  pull_request:
+    branches: [main, development]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm run install:all
+
+      - name: Prepare example env files
+        run: |
+          cp server/.env.example server/.env
+          cp client/.env.example client/.env
+
+      - name: Generate Prisma client
+        run: npm run prisma:generate
+
+      - name: Type-check server and client
+        run: npm run type-check
+
+      - name: Check source line-count limits
+        run: npm run lines
+
+      - name: Run server tests
+        run: npm run test
+
+      - name: Build production bundles
+        run: npm run build

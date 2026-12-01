@@ -4,9 +4,10 @@ import {
   twoFactorController,
   accountController,
   settingsController,
+  customerAuthController,
 } from '../../controllers/auth/index.js';
 import { AuthController } from '../../controllers/auth.controller.js';
-import { authAdmin } from '../../middleware/authAdmin.js';
+import { authAdmin, requireStaff } from '../../middleware/authAdmin.js';
 import { loginLimiter, otpLimiter, passwordLimiter } from '../../middleware/rateLimit.js';
 
 const router = Router();
@@ -36,6 +37,7 @@ router.post(
 );
 
 router.post('/register', loginLimiter, AuthController.register);
-router.get('/users', authAdmin, AuthController.listUsers);
+router.post('/customer-register', loginLimiter, customerAuthController.register.bind(customerAuthController));
+router.get('/users', authAdmin, requireStaff, AuthController.listUsers);
 
 export default router;

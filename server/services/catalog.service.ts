@@ -1,34 +1,13 @@
 import { prisma } from '../database/client.js';
 import { cjProductService } from '../integrations/cj/cj.product.js';
-import { pricingService } from './pricing.service.js';
+import { cjMemoryCache } from '../utils/memoryCache.js';
+import {
+  StorefrontProduct,
+  StorefrontFilterOptions,
+  buildStorefrontProductDetail,
+} from './catalog.helpers.js';
 
-export interface StorefrontProduct {
-  id: string;
-  sku: string;
-  title: string;
-  price: number;
-  originalPrice?: number;
-  image: string;
-  tag?: 'NEW' | 'SALE' | 'HOT' | 'POPULAR';
-  category: string;
-  brand?: string;
-  rating?: number;
-  description?: string;
-  inStock?: boolean;
-  wholesaleCost?: number;
-}
-
-export interface StorefrontFilterOptions {
-  category?: string;
-  tag?: string;
-  search?: string;
-  minPrice?: number;
-  maxPrice?: number;
-  brand?: string;
-  sortBy?: 'featured' | 'price-asc' | 'price-desc' | 'newest';
-  page?: number;
-  limit?: number;
-}
+export type { StorefrontProduct, StorefrontFilterOptions };
 
 export class CatalogService {
   async getStorefrontProducts(options: StorefrontFilterOptions = {}) {
@@ -131,27 +110,9 @@ export class CatalogService {
     try {
       const detail = await cjProductService.getProductDetail(idOrSku);
       if (detail) {
-        const pricing = pricingService.calculateSellingPrice({
-          baseCost: detail.sellPrice,
-          shippingCost: 3.5,
-        });
-
-        return {
-          id: detail.pid,
-          sku: detail.productSku || detail.pid,
-          title: detail.productNameEn || detail.productName,
-          price: pricing.sellingPrice,
-          originalPrice: Math.round(pricing.sellingPrice * 1.5 * 100) / 100,
-          image: detail.productImage,
-          category: detail.categoryName || 'General',
-          brand: 'CJ Factory Wholesale',
-          rating: 4.8,
-          description: detail.description,
-          inStock: true,
-          wholesaleCost: detail.sellPrice,
-        };
+        return buildStorefrontProductDetail(detail);
       }
-    } catch (err) {
+    } catch {
       // Continue
     }
 
@@ -159,35 +120,45 @@ export class CatalogService {
   }
 
   async getStorefrontMeta() {
-    try {
-      const cats = await cjProductService.getCategories();
-      const categories = [
-        { name: 'All Categories', count: 4000, id: '' },
-        ...cats.map((c) => ({
-          name: c.categoryName,
-          count: (c.children?.length || 0) + 120,
-          id: c.categoryId,
-        })),
-      ];
+    return cjMemoryCache.fetchOrDedupe('sf_storefront_meta', 1800_000, async () => {
+      try {
+        const cats = await cjProductService.getCategories();
+        const categories = [
+          { name: 'All Categories', count: 4000, id: '' },
+          ...cats.map((c) => ({
+            name: c.categoryName,
+            count: (c.children?.length || 0) + 120,
+            id: c.categoryId,
+          })),
+        ];
 
-      const brands = [
-        { name: 'All Brands', count: 6000 },
-        { name: 'CJ Factory Wholesale', count: 4200 },
-        { name: 'Global Direct Hub', count: 1800 },
-      ];
+        const brands = [
+          { name: 'All Brands', count: 6000 },
+          { name: 'CJ Factory Wholesale', count: 4200 },
+          { name: 'Global Direct Hub', count: 1800 },
+        ];
 
-      return {
-        categories,
-        brands,
-        totalProducts: 6000,
-      };
-    } catch {
-      return {
-        categories: [{ name: 'All Categories', count: 0 }],
-        brands: [{ name: 'All Brands', count: 0 }],
-        totalProducts: 0,
-      };
-    }
+        let totalProducts = 0;
+        try {
+          const countRes = await cjProductService.listProducts({ pageNum: 1, pageSize: 1 });
+          totalProducts = countRes.total || 0;
+        } catch {
+          totalProducts = 0;
+        }
+
+        return {
+          categories,
+          brands,
+          totalProducts,
+        };
+      } catch {
+        return {
+          categories: [{ name: 'All Categories', count: 0 }],
+          brands: [{ name: 'All Brands', count: 0 }],
+          totalProducts: 0,
+        };
+      }
+    });
   }
 }
 

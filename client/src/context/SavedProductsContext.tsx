@@ -1,5 +1,9 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { ProductItem } from '../components/storefront/ProductCard.js';
+import { useAuth } from './AuthContext.js';
+import { useNotification } from './NotificationContext.js';
+import { savedProductService } from '../services/savedProductService.js';
 
 interface SavedProductsContextValue {
   savedProducts: ProductItem[];
@@ -9,83 +13,116 @@ interface SavedProductsContextValue {
   removeSavedProduct: (idOrSku: string) => void;
   clearSavedProducts: () => void;
   totalSaved: number;
+  loadingSaved: boolean;
 }
 
-const STORAGE_KEY = 'voisen_client_saved_products';
-
-const DEFAULT_SAVED_PRODUCTS: ProductItem[] = [
-  {
-    id: 'prod-1',
-    sku: 'RET-WATCH-001-SLV',
-    title: 'Minimalist Stainless Steel Watch - Silver',
-    price: 44.75,
-    originalPrice: 120.0,
-    image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500&q=80',
-    category: 'Accessories',
-    tag: 'Popular',
-    rating: 4.8,
-  },
-  {
-    id: 'prod-3',
-    sku: 'RET-LAMP-003-RGB',
-    title: 'Multifunctional Wireless Charger RGB Lamp',
-    price: 49.99,
-    originalPrice: 89.0,
-    image: 'https://cf.cjdropshipping.com/667bbd9d-e23d-453c-8f31-bd355107f90f.jpg',
-    category: 'Electronics',
-    tag: 'Trending',
-    rating: 4.9,
-  },
-];
-
+const PENDING_SAVE_KEY = 'voisen_pending_save';
 const SavedProductsContext = createContext<SavedProductsContextValue | undefined>(undefined);
 
+function readPendingSave(): ProductItem | null {
+  try {
+    const raw = localStorage.getItem(PENDING_SAVE_KEY);
+    return raw ? (JSON.parse(raw) as ProductItem) : null;
+  } catch {
+    return null;
+  }
+}
+
 export const SavedProductsProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [savedProducts, setSavedProducts] = useState<ProductItem[]>(() => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored) return JSON.parse(stored);
-    } catch {
-      // Fallback
-    }
-    return DEFAULT_SAVED_PRODUCTS;
-  });
+  const { isAuthenticated, user } = useAuth();
+  const { showToast } = useNotification();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [savedProducts, setSavedProducts] = useState<ProductItem[]>([]);
+  const [loadingSaved, setLoadingSaved] = useState(false);
 
   useEffect(() => {
+    if (!isAuthenticated || !user?.id) {
+      setSavedProducts([]);
+      return;
+    }
+
+    let cancelled = false;
+    const syncAndLoad = async () => {
+      setLoadingSaved(true);
+      try {
+        const pending = readPendingSave();
+        let items: ProductItem[];
+        if (pending) {
+          localStorage.removeItem(PENDING_SAVE_KEY);
+          items = await savedProductService.sync([pending]);
+          if (!cancelled) {
+            showToast('success', 'Product Saved', `Saved "${pending.title}" to your account.`);
+          }
+        } else {
+          items = await savedProductService.list();
+        }
+        if (!cancelled) setSavedProducts(items);
+      } catch (err) {
+        console.error('Failed to load saved products for user:', err);
+      } finally {
+        if (!cancelled) setLoadingSaved(false);
+      }
+    };
+
+    syncAndLoad();
+    return () => {
+      cancelled = true;
+    };
+  }, [isAuthenticated, user?.id]);
+
+  const requireLoginToSave = (product: ProductItem) => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(savedProducts));
+      localStorage.setItem(PENDING_SAVE_KEY, JSON.stringify(product));
     } catch {
       // Ignore storage errors
     }
-  }, [savedProducts]);
+    showToast('info', 'Sign in required', 'Sign in to save this product to your account.');
+    const from = `${location.pathname}${location.search}`;
+    navigate('/account/login', { state: { from } });
+  };
 
   const isProductSaved = (idOrSku: string): boolean => {
-    return savedProducts.some((p) => p.id === idOrSku || p.sku === idOrSku);
+    return isAuthenticated && savedProducts.some((p) => p.id === idOrSku || p.sku === idOrSku);
   };
 
   const saveProduct = (product: ProductItem) => {
+    if (!isAuthenticated) {
+      requireLoginToSave(product);
+      return;
+    }
     setSavedProducts((prev) => {
       if (prev.some((p) => p.id === product.id || p.sku === product.sku)) return prev;
       return [product, ...prev];
     });
+    savedProductService.save(product).catch((err) => console.error('Failed to save product:', err));
   };
 
   const removeSavedProduct = (idOrSku: string) => {
+    if (!isAuthenticated) return;
     setSavedProducts((prev) => prev.filter((p) => p.id !== idOrSku && p.sku !== idOrSku));
+    savedProductService.remove(idOrSku).catch((err) => console.error('Failed to remove saved product:', err));
   };
 
   const toggleSaveProduct = (product: ProductItem): boolean => {
+    if (!isAuthenticated) {
+      requireLoginToSave(product);
+      return false;
+    }
     const exists = isProductSaved(product.id) || isProductSaved(product.sku);
     if (exists) {
-      removeSavedProduct(product.id);
+      removeSavedProduct(product.id || product.sku);
       return false;
-    } else {
-      saveProduct(product);
-      return true;
     }
+    saveProduct(product);
+    return true;
   };
 
-  const clearSavedProducts = () => setSavedProducts([]);
+  const clearSavedProducts = () => {
+    if (!isAuthenticated) return;
+    setSavedProducts([]);
+    savedProductService.clear().catch((err) => console.error('Failed to clear saved products:', err));
+  };
 
   return (
     <SavedProductsContext.Provider
@@ -97,6 +134,7 @@ export const SavedProductsProvider: React.FC<{ children: ReactNode }> = ({ child
         removeSavedProduct,
         clearSavedProducts,
         totalSaved: savedProducts.length,
+        loadingSaved,
       }}
     >
       {children}

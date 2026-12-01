@@ -3,6 +3,7 @@ import { z } from 'zod';
 export const loginSchema = z.object({
   email: z.string().trim().min(1, 'Email is required').email('Valid email is required').max(254),
   password: z.string().min(1, 'Password is required').max(200),
+  portal: z.enum(['admin', 'storefront']).optional(),
 });
 
 const otpCodeSchema = z.string().regex(/^\d{4,8}$/, 'OTP must be a 4-8 digit code');

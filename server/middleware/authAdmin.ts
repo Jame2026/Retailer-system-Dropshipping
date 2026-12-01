@@ -13,6 +13,20 @@ export interface AuthenticatedRequest extends Request {
   user?: AdminAuthPayload;
 }
 
+const STAFF_ROLES = new Set(['superadmin', 'operator', 'support']);
+
+export function isStaffRole(role?: string): boolean {
+  return Boolean(role && STAFF_ROLES.has(role));
+}
+
+function decodeAccessToken(token: string): AdminAuthPayload | null {
+  const decoded = jwt.verify(token, env.JWT_SECRET) as AdminAuthPayload & { purpose?: string };
+  if (decoded.purpose && decoded.purpose !== 'access') {
+    return null;
+  }
+  return decoded;
+}
+
 export function authAdmin(req: AuthenticatedRequest, res: Response, next: NextFunction) {
   const authHeader = req.headers.authorization;
 
@@ -23,25 +37,44 @@ export function authAdmin(req: AuthenticatedRequest, res: Response, next: NextFu
     });
   }
 
-  const token = authHeader.split(' ')[1];
-
   try {
-    const decoded = jwt.verify(token, env.JWT_SECRET) as AdminAuthPayload & { purpose?: string };
-
-    if (decoded.purpose && decoded.purpose !== 'access') {
+    const decoded = decodeAccessToken(authHeader.split(' ')[1]);
+    if (!decoded) {
       return res.status(401).json({
         success: false,
         error: 'Token is not an access token. Please log in again.',
       });
     }
-
     req.user = decoded;
     return next();
   } catch (error) {
-    logger.warn({ error }, 'Admin token verification failed');
+    logger.warn({ error }, 'Auth token verification failed');
     return res.status(401).json({
       success: false,
       error: 'Invalid or expired authentication token',
     });
   }
+}
+
+export function optionalAuth(req: AuthenticatedRequest, _res: Response, next: NextFunction) {
+  const authHeader = req.headers.authorization;
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    try {
+      const decoded = decodeAccessToken(authHeader.split(' ')[1]);
+      if (decoded) req.user = decoded;
+    } catch {
+      // Proceed as anonymous guest when optional token is invalid
+    }
+  }
+  return next();
+}
+
+export function requireStaff(req: AuthenticatedRequest, res: Response, next: NextFunction) {
+  if (!req.user || !isStaffRole(req.user.role)) {
+    return res.status(403).json({
+      success: false,
+      error: 'Admin or staff role required for this action.',
+    });
+  }
+  return next();
 }

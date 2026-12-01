@@ -27,7 +27,7 @@ export class LoginController {
 
   async login(req: Request, res: Response, next: NextFunction) {
     try {
-      const { email, password } = loginSchema.parse(req.body);
+      const { email, password, portal } = loginSchema.parse(req.body);
 
       const user = await findAdminUser(email);
       if (!user || !user.isActive) {
@@ -41,10 +41,17 @@ export class LoginController {
         return res.status(401).json({ success: false, error: GENERIC_LOGIN_ERROR });
       }
 
+      if (portal === 'admin' && user.role === 'customer') {
+        return res.status(403).json({
+          success: false,
+          error: 'Customer accounts cannot access the Admin Portal. Please use the store sign-in.',
+        });
+      }
+
       const settings = await settingsService.getAll();
       const profile = toProfile(user);
 
-      if (!settings['auth.requireOtp']) {
+      if (!settings['auth.requireOtp'] || user.role === 'customer') {
         await markLoggedIn(user.id);
         return res.status(200).json({
           success: true,

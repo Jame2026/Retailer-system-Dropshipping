@@ -5,6 +5,8 @@ export interface LogoProps {
   size?: 'sm' | 'md' | 'lg' | 'xl';
   showText?: boolean;
   variant?: 'horizontal' | 'stacked';
+  mode?: 'admin' | 'storefront';
+  inverted?: boolean;
 }
 
 export const Logo: React.FC<LogoProps> = ({
@@ -12,6 +14,8 @@ export const Logo: React.FC<LogoProps> = ({
   size = 'md',
   showText = true,
   variant = 'horizontal',
+  mode = 'admin',
+  inverted = false,
 }) => {
   const iconSizes = {
     sm: 'w-6 h-6',
@@ -45,13 +49,57 @@ export const Logo: React.FC<LogoProps> = ({
 
   const tSize = textSizes[size];
 
+  if (mode === 'storefront') {
+    const storeSizes = {
+      sm: { box: 'w-7 h-7 rounded-lg', title: 'text-sm', sub: 'text-[9px]' },
+      md: { box: 'w-9 h-9 rounded-xl', title: 'text-base', sub: 'text-[10px]' },
+      lg: { box: 'w-10 h-10 rounded-xl', title: 'text-lg', sub: 'text-[10px]' },
+      xl: { box: 'w-12 h-12 rounded-2xl', title: 'text-2xl', sub: 'text-xs' },
+    }[size];
+
+    return (
+      <div
+        className={`flex ${
+          variant === 'stacked' ? 'flex-col items-center text-center gap-2' : 'items-center gap-2.5'
+        } ${className}`}
+      >
+        <div
+          className={`${storeSizes.box} overflow-hidden flex items-center justify-center shrink-0`}
+        >
+          <img
+            src="/voisen-logo-emblem.jpg"
+            alt="VOISEN Direct Store Logo"
+            className="w-full h-full object-contain rounded-lg"
+          />
+        </div>
+        {showText && (
+          <div className="flex flex-col text-left select-none">
+            <span
+              className={`${storeSizes.title} font-black tracking-wider uppercase leading-none ${
+                inverted ? 'text-white' : 'text-zinc-900'
+              }`}
+            >
+              VOISEN
+            </span>
+            <span
+              className={`${storeSizes.sub} font-semibold tracking-widest uppercase mt-0.5 ${
+                inverted ? 'text-[#0E8478]' : 'text-[#0E8478]'
+              }`}
+            >
+              Direct Store
+            </span>
+          </div>
+        )}
+      </div>
+    );
+  }
+
   const IconElement = (
     <img
       src="/dropship-logo-emblem.png"
       alt="Dropship Core Logo"
       className={`${iconSizes[size]} object-contain shrink-0`}
       onError={(e) => {
-        // Fallback to SVG if image fails to load
         e.currentTarget.style.display = 'none';
       }}
     />

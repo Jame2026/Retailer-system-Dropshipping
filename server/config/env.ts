@@ -29,12 +29,15 @@ const envSchema = z.object({
   CJ_API_EMAIL: z.string().email().optional().or(z.literal('')),
   CJ_API_KEY: z.string().min(1, 'CJ_API_KEY is required'),
   CJ_BASE_URL: z.string().url().default('https://developers.cjdropshipping.com/api2.0/v1'),
+  CJ_SANDBOX_MODE: boolFromEnv(false),
 
   ZENDROP_API_KEY: z.string().optional().or(z.literal('')),
   ZENDROP_BASE_URL: z.string().url().default('https://api.zendrop.com/v1'),
 
   GOOGLE_CLIENT_ID: z.string().default(''),
   GOOGLE_CLIENT_SECRET: z.string().default(''),
+
+  CORS_ORIGINS: z.string().default(''),
 
   HOLD_BUFFER_HOURS: z.coerce.number().default(6),
   DEFAULT_MARKUP_MULTIPLIER: z.coerce.number().default(2.5),

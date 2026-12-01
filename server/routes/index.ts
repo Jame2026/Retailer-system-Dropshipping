@@ -6,6 +6,8 @@ import authRoutes from './api/auth.routes.js';
 import couponRoutes from './api/coupon.routes.js';
 import reviewRoutes from './api/review.routes.js';
 import shippingRoutes from './api/shipping.routes.js';
+import savedProductRoutes from './api/savedProduct.routes.js';
+import notificationRoutes from './api/notification.routes.js';
 import supplierWebhookRoutes from './webhooks/supplier.routes.js';
 import { apiLimiter } from '../middleware/rateLimit.js';
 
@@ -20,6 +22,8 @@ router.use('/api/sourcing', sourcingRoutes);
 router.use('/api/shipping', shippingRoutes);
 router.use('/api/coupons', couponRoutes);
 router.use('/api/reviews', reviewRoutes);
+router.use('/api/saved-products', savedProductRoutes);
+router.use('/api/notifications', notificationRoutes);
 
 router.use('/webhooks/cj', supplierWebhookRoutes);
 

@@ -17,7 +17,7 @@ import { DashboardFooter } from '../components/modules/dashboard/DashboardFooter
 export const DashboardPage: React.FC = () => {
   const { showToast } = useNotification();
   const [searchQuery, setSearchQuery] = useState('');
-  const { orders, refresh, counts, totalRevenue, total } = useOrders({
+  const { orders, refresh, counts, totalRevenue, avgFulfillmentHours, total } = useOrders({
     limit: 10,
     search: searchQuery,
   });
@@ -26,6 +26,7 @@ export const DashboardPage: React.FC = () => {
   const [actionLoadingId, setActionLoadingId] = useState<string | null>(null);
   const [isSimulating, setIsSimulating] = useState(false);
   const [isSyncingCj, setIsSyncingCj] = useState(false);
+  const [isLoadingCj, setIsLoadingCj] = useState(true);
   const [filterOnlyIssues, setFilterOnlyIssues] = useState(false);
   const [cjAccount, setCjAccount] = useState({ connected: true, openId: '59360', balance: { amount: 0.0 } });
 
@@ -38,7 +39,7 @@ export const DashboardPage: React.FC = () => {
           balance: { amount: data.balance?.amount ?? 0.0 },
         });
       }
-    }).catch(() => {});
+    }).catch(() => {}).finally(() => setIsLoadingCj(false));
   }, []);
 
   const handleRefreshCj = async () => {
@@ -152,6 +153,7 @@ export const DashboardPage: React.FC = () => {
         balanceAmount={cjAccount.balance?.amount}
         openId={cjAccount.openId}
         isSyncing={isSyncingCj}
+        isLoadingBalance={isLoadingCj}
         onRefresh={handleRefreshCj}
       />
 
@@ -160,7 +162,7 @@ export const DashboardPage: React.FC = () => {
           <OverviewSplineChart
             totalRevenue={totalRevenue}
             ordersCount={total}
-            avgFulfillmentHours={3.2}
+            avgFulfillmentHours={avgFulfillmentHours}
           />
           <AlertsCard
             countText={`${issuesCount} Alert${issuesCount === 1 ? '' : 's'}`}

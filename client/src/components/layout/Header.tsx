@@ -1,6 +1,6 @@
 import React from 'react';
-import { Bell } from 'lucide-react';
 import { HeaderUserMenu } from './HeaderUserMenu.js';
+import { HeaderNotifications } from './HeaderNotifications.js';
 import { NavLink } from 'react-router-dom';
 import { Logo } from '../common/Logo.js';
 
@@ -29,14 +29,7 @@ export const Header: React.FC<HeaderProps> = () => {
       </div>
 
       <div className="flex items-center gap-2">
-        <button
-          type="button"
-          onClick={() => {}}
-          className="flex items-center gap-1.5 text-xs font-semibold text-[#4B5563] hover:text-[#111827] px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
-        >
-          <Bell className="w-3.5 h-3.5" />
-          <span>Notifications</span>
-        </button>
+        <HeaderNotifications />
 
         <div className="h-4 w-px bg-slate-200 mx-1 hidden sm:block"></div>
 

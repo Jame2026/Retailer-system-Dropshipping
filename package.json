@@ -3,8 +3,8 @@
   "version": "1.0.0",
   "description": "Fullstack Retailer Dropshipping Automation System with CJ Dropshipping integration",
   "scripts": {
-    "dev": "concurrently -k -p \"[{name}]\" -n \"DB,SERVER,CLIENT,WORKER\" -c \"yellow.bold,blue.bold,cyan.bold,magenta.bold\" \"npm run db:start --prefix server\" \"npm run dev --prefix server\" \"npm run dev --prefix client\" \"npm run worker --prefix server\"",
-    "dev:app": "concurrently -k -p \"[{name}]\" -n \"SERVER,CLIENT\" -c \"blue.bold,cyan.bold\" \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
+    "dev": "concurrently -k -p \"[{name}]\" -n \"DB,SERVER,STORE,ADMIN,WORKER\" -c \"yellow.bold,blue.bold,cyan.bold,green.bold,magenta.bold\" \"npm run db:start --prefix server\" \"npm run dev --prefix server\" \"npm run dev:store --prefix client\" \"npm run dev:admin --prefix client\" \"npm run worker --prefix server\"",
+    "dev:app": "concurrently -k -p \"[{name}]\" -n \"SERVER,STORE,ADMIN\" -c \"blue.bold,cyan.bold,green.bold\" \"npm run dev --prefix server\" \"npm run dev:store --prefix client\" \"npm run dev:admin --prefix client\"",
     "db:start": "npm run db:start --prefix server",
     "build": "npm run build --prefix server && npm run build --prefix client",
     "install:all": "npm install && npm install --prefix server && npm install --prefix client",

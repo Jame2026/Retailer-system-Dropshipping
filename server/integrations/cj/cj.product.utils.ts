@@ -1,6 +1,7 @@
 import { pricingService } from '../../services/pricing.service.js';
 import { CJProductVariant, CJProductDetail } from './cj.types.js';
 import { formatCategoryBreadcrumb, resolveCjCategoryId } from './cj.category.mapper.js';
+import { parseCjVariantAttributes, parseVariantInventory } from './cj.variant.parser.js';
 
 export { resolveCjCategoryId, formatCategoryBreadcrumb };
 
@@ -83,18 +84,22 @@ export function transformCjListItem(item: any, queryContextCategoryId?: string) 
 }
 
 export function transformCjDetail(d: any, fallbackPid: string): CJProductDetail {
+  const productTitle = cleanTitle(d.productName || d.name, d.productNameEn || d.nameen);
   const rawVariants = d.variants || d.stanProducts || [];
-  const variants: CJProductVariant[] = rawVariants.map((v: any) => ({
-    vid: String(v.vid || v.id),
-    pid: String(v.pid || d.pid || d.id || fallbackPid),
-    variantSku: v.variantSku || v.sku || '',
-    variantName: v.variantNameEn || v.nameen || v.variantName || v.name || v.variantKey || 'Standard',
-    variantImage: v.variantImage || v.img || d.bigImage || d.bigimg || '',
-    variantPrice: typeof v.variantSellPrice === 'number' ? v.variantSellPrice : parsePrice(v.variantSellPrice || v.sellprice),
-    variantStandard: v.variantStandard || v.standard || '',
-    variantWeight: v.variantWeight ? Number(v.variantWeight) : (v.weight ? Number(v.weight) : undefined),
-    inventory: v.inventoryNum || v.totalInventory || v.inventory || 100,
-  }));
+  const variants: CJProductVariant[] = rawVariants.map((v: any) => {
+    const parsedAttrs = parseCjVariantAttributes(v, d.productKeySet, productTitle);
+    return {
+      vid: String(v.vid || v.id),
+      pid: String(v.pid || d.pid || d.id || fallbackPid),
+      variantSku: v.variantSku || v.sku || '',
+      ...parsedAttrs,
+      variantImage: v.variantImage || v.img || d.bigImage || d.bigimg || '',
+      variantPrice: typeof v.variantSellPrice === 'number' ? v.variantSellPrice : parsePrice(v.variantSellPrice || v.sellprice),
+      variantStandard: v.variantStandard || v.standard || '',
+      variantWeight: v.variantWeight ? Number(v.variantWeight) : (v.weight ? Number(v.weight) : undefined),
+      inventory: parseVariantInventory(v),
+    };
+  });
 
   let imageSet: string[] = [];
   if (Array.isArray(d.productImageSet)) imageSet = d.productImageSet;

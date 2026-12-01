@@ -151,7 +151,7 @@ export class OrderService {
       ];
     }
 
-    const [orders, total, allCount, pendingHold, processing, shipped, failedBilling, manualReview, cancelled, revAgg] =
+    const [orders, total, allCount, pendingHold, processing, shipped, failedBilling, manualReview, cancelled, revAgg, dispatchedOrders] =
       await Promise.all([
         prisma.order.findMany({ where, skip, take: limit, orderBy: { createdAt: 'desc' }, include: { items: true, fulfillments: true } }),
         prisma.order.count({ where }),
@@ -163,7 +163,22 @@ export class OrderService {
         prisma.order.count({ where: { status: OrderStatus.MANUAL_REVIEW } }),
         prisma.order.count({ where: { status: OrderStatus.CANCELLED } }),
         prisma.order.aggregate({ _sum: { totalPrice: true } }),
+        prisma.order.findMany({
+          where: { dispatchedAt: { not: null } },
+          select: { orderCreatedAt: true, dispatchedAt: true, fulfillments: { select: { createdAt: true }, take: 1 } },
+          take: 100,
+          orderBy: { dispatchedAt: 'desc' },
+        }),
       ]);
+
+    const deltas = dispatchedOrders
+      .map((o) => {
+        const end = o.fulfillments[0]?.createdAt || o.dispatchedAt!;
+        const start = o.fulfillments[0]?.createdAt && o.dispatchedAt ? o.dispatchedAt : o.orderCreatedAt;
+        return Math.max(0, (end.getTime() - start.getTime()) / 3_600_000);
+      })
+      .filter((h) => Number.isFinite(h));
+    const avgFulfillmentHours = deltas.length > 0 ? Number((deltas.reduce((a, b) => a + b, 0) / deltas.length).toFixed(1)) : 0;
 
     return {
       orders,
@@ -172,6 +187,7 @@ export class OrderService {
       limit,
       totalPages: Math.ceil(total / limit) || 1,
       totalRevenue: Number(revAgg._sum.totalPrice || 0),
+      avgFulfillmentHours,
       counts: {
         ALL: allCount,
         PENDING_HOLD: pendingHold,

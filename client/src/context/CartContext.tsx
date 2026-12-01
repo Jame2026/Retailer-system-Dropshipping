@@ -1,8 +1,10 @@
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 
 export interface CartItem {
   id: string;
   sku: string;
+  variantId?: string;
+  variantName?: string;
   title: string;
   price: number;
   originalPrice?: number;
@@ -13,9 +15,9 @@ export interface CartItem {
 
 interface CartContextValue {
   cart: CartItem[];
-  addToCart: (item: Omit<CartItem, 'quantity'>, qty?: number) => void;
-  removeFromCart: (id: string) => void;
-  updateQuantity: (id: string, qty: number) => void;
+  addToCart: (item: Omit<CartItem, 'quantity'>, qty?: number, openDrawer?: boolean) => void;
+  removeFromCart: (id: string, variantId?: string) => void;
+  updateQuantity: (id: string, qty: number, variantId?: string) => void;
   clearCart: () => void;
   totalItems: number;
   subtotal: number;
@@ -23,56 +25,59 @@ interface CartContextValue {
   setIsCartOpen: (open: boolean) => void;
 }
 
+const CART_STORAGE_KEY = 'voisen_cart';
 const CartContext = createContext<CartContextValue | undefined>(undefined);
 
+function isSameLine(a: { id: string; sku: string; variantId?: string }, b: { id: string; sku: string; variantId?: string }) {
+  if (a.variantId || b.variantId) {
+    return a.id === b.id && a.variantId === b.variantId;
+  }
+  return a.id === b.id || a.sku === b.sku;
+}
+
 export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [cart, setCart] = useState<CartItem[]>([
-    {
-      id: 'prod-1',
-      sku: 'RET-WATCH-001-SLV',
-      title: 'Minimalist Stainless Steel Watch - Silver',
-      price: 44.75,
-      originalPrice: 120.0,
-      image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500&q=80',
-      quantity: 1,
-      category: 'Accessories',
-    },
-    {
-      id: 'prod-2',
-      sku: 'RET-BAG-002-BLK',
-      title: 'Waterproof Travel Crossbody Bag - Black',
-      price: 31.75,
-      originalPrice: 75.0,
-      image: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=500&q=80',
-      quantity: 1,
-      category: 'Clothings',
-    },
-  ]);
+  const [cart, setCart] = useState<CartItem[]>(() => {
+    try {
+      const saved = localStorage.getItem(CART_STORAGE_KEY);
+      if (saved) return JSON.parse(saved);
+    } catch {
+      // Ignore storage errors
+    }
+    return [];
+  });
   const [isCartOpen, setIsCartOpen] = useState(false);
 
-  const addToCart = (item: Omit<CartItem, 'quantity'>, qty: number = 1) => {
+  useEffect(() => {
+    try {
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [cart]);
+
+  const addToCart = (item: Omit<CartItem, 'quantity'>, qty: number = 1, openDrawer: boolean = true) => {
     setCart((prev) => {
-      const existing = prev.find((i) => i.id === item.id || i.sku === item.sku);
+      const existing = prev.find((i) => isSameLine(i, item));
       if (existing) {
-        return prev.map((i) =>
-          i.id === item.id || i.sku === item.sku ? { ...i, quantity: i.quantity + qty } : i
-        );
+        return prev.map((i) => (isSameLine(i, item) ? { ...i, quantity: i.quantity + qty } : i));
       }
       return [...prev, { ...item, quantity: qty }];
     });
-    setIsCartOpen(true);
+    if (openDrawer) setIsCartOpen(true);
   };
 
-  const removeFromCart = (id: string) => {
-    setCart((prev) => prev.filter((i) => i.id !== id));
+  const removeFromCart = (id: string, variantId?: string) => {
+    setCart((prev) => prev.filter((i) => !(i.id === id && (!variantId || i.variantId === variantId))));
   };
 
-  const updateQuantity = (id: string, qty: number) => {
+  const updateQuantity = (id: string, qty: number, variantId?: string) => {
     if (qty <= 0) {
-      removeFromCart(id);
+      removeFromCart(id, variantId);
       return;
     }
-    setCart((prev) => prev.map((i) => (i.id === id ? { ...i, quantity: qty } : i)));
+    setCart((prev) =>
+      prev.map((i) => (i.id === id && (!variantId || i.variantId === variantId) ? { ...i, quantity: qty } : i))
+    );
   };
 
   const clearCart = () => setCart([]);

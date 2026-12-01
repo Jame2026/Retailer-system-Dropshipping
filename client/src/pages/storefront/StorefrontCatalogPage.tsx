@@ -10,8 +10,10 @@ import { Pagination } from '../../components/common/Pagination.js';
 import { CatalogToolbar } from '../../components/storefront/CatalogToolbar.js';
 import { CatalogBreadcrumbBar } from '../../components/storefront/CatalogBreadcrumbBar.js';
 import { CatalogProductSection } from '../../components/storefront/CatalogProductSection.js';
+import { TrendingSection } from '../../components/storefront/TrendingSection.js';
 import { catalogService, StorefrontMeta } from '../../services/catalogService.js';
 import { useStorefrontLayout } from '../../components/layout/StorefrontLayout.js';
+import { FloatingActions } from '../../components/storefront/FloatingActions.js';
 
 export const StorefrontCatalogPage: React.FC = () => {
   const { isInsideStorefrontLayout } = useStorefrontLayout();
@@ -20,9 +22,10 @@ export const StorefrontCatalogPage: React.FC = () => {
   const initialSearch = searchParams.get('search') || '';
   const initialTag = searchParams.get('tag') || '';
 
+  const initialMaxPrice = Number(searchParams.get('maxPrice')) || 300;
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory);
-  const [maxPrice, setMaxPrice] = useState<number>(300);
-  const [debouncedMaxPrice, setDebouncedMaxPrice] = useState<number>(300);
+  const [maxPrice, setMaxPrice] = useState<number>(initialMaxPrice);
+  const [debouncedMaxPrice, setDebouncedMaxPrice] = useState<number>(initialMaxPrice);
   const [selectedBrand, setSelectedBrand] = useState<string>('');
   const [sortBy, setSortBy] = useState<string>('featured');
   const [page, setPage] = useState<number>(1);
@@ -37,14 +40,29 @@ export const StorefrontCatalogPage: React.FC = () => {
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
+  const searchQueryParam = searchParams.get('search') || '';
+  const tagQueryParam = searchParams.get('tag') || '';
+  const sortQueryParam = searchParams.get('sortBy') || '';
+  const maxPriceParam = Number(searchParams.get('maxPrice')) || 300;
+
   useEffect(() => {
     setSelectedCategory(searchParams.get('category') || '');
-  }, [searchParams]);
+    setMaxPrice(maxPriceParam);
+    setDebouncedMaxPrice(maxPriceParam);
+    if (sortQueryParam) setSortBy(sortQueryParam);
+    setPage(1);
+  }, [searchParams, sortQueryParam, maxPriceParam]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedMaxPrice(maxPrice);
       setPage(1);
+      setSearchParams((prev) => {
+        const next = new URLSearchParams(prev);
+        if (maxPrice < 300) next.set('maxPrice', String(maxPrice));
+        else next.delete('maxPrice');
+        return next;
+      }, { replace: true });
     }, 350);
     return () => clearTimeout(timer);
   }, [maxPrice]);
@@ -63,14 +81,14 @@ export const StorefrontCatalogPage: React.FC = () => {
       else setIsRefreshing(true);
       setError(null);
 
-      const search = searchParams.get('search') || initialSearch;
-      const tag = searchParams.get('tag') || initialTag;
+      const search = searchQueryParam || initialSearch;
+      const tag = tagQueryParam || initialTag;
 
       const data = await catalogService.getStorefrontProducts({
         category: selectedCategory || undefined,
         tag: tag || undefined,
         search: search || undefined,
-        maxPrice: debouncedMaxPrice,
+        maxPrice: debouncedMaxPrice < 300 ? debouncedMaxPrice : undefined,
         brand: selectedBrand || undefined,
         sortBy,
         page,
@@ -119,7 +137,7 @@ export const StorefrontCatalogPage: React.FC = () => {
   };
 
   const content = (
-    <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 space-y-6">
+    <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-8 py-8 space-y-6">
       <CatalogBreadcrumbBar
         categoryOrTag={selectedCategory || searchParams.get('tag')}
         isRefreshing={isRefreshing}
@@ -170,6 +188,12 @@ export const StorefrontCatalogPage: React.FC = () => {
             onResetFilters={handleResetFilters}
           />
 
+          {tagQueryParam === 'Trending' && !loading && (
+            <div className="border-t border-slate-200 pt-8">
+              <TrendingSection />
+            </div>
+          )}
+
           <Pagination
             page={page}
             totalPages={totalPages}
@@ -193,6 +217,7 @@ export const StorefrontCatalogPage: React.FC = () => {
       {content}
       <StoreFooter />
       <CartDrawer />
+      <FloatingActions />
     </div>
   );
 };

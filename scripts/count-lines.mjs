@@ -3,7 +3,9 @@ import { relative, resolve, sep } from 'node:path';
 
 const projectRoot = resolve(import.meta.dirname, '..');
 const warningLineLimit = 200;
-const failureLineLimit = 250;
+const failureLineLimit = 200;
+const schemaFailureLineLimit = 250;
+const schemaExtensions = new Set(['.prisma', '.sql']);
 const ignoredDirectories = new Set([
   '.git',
   'node_modules',
@@ -17,9 +19,13 @@ const sourceExtensions = new Set([
   '.css', '.js', '.jsx', '.mjs', '.prisma', '.sql', '.ts', '.tsx',
 ]);
 
+function fileExtension(fileName) {
+  const index = fileName.lastIndexOf('.');
+  return index >= 0 ? fileName.slice(index).toLowerCase() : '';
+}
+
 function hasSourceExtension(fileName) {
-  const extension = fileName.slice(fileName.lastIndexOf('.')).toLowerCase();
-  return sourceExtensions.has(extension);
+  return sourceExtensions.has(fileExtension(fileName));
 }
 
 async function collectSourceFiles(directory) {
@@ -62,13 +68,16 @@ const rows = await Promise.all(files.map(async (file) => {
 rows.sort((a, b) => a.group.localeCompare(b.group) || a.file.localeCompare(b.file));
 const width = Math.max(4, ...rows.map(({ total }) => String(total).length));
 
+const getFailLimit = (file) => (schemaExtensions.has(fileExtension(file)) ? schemaFailureLineLimit : failureLineLimit);
+
 let previousGroup = '';
 for (const row of rows) {
   if (row.group !== previousGroup) {
     console.log(`\n${row.group}`);
     previousGroup = row.group;
   }
-  const status = row.nonEmpty > failureLineLimit
+  const fileFailLimit = getFailLimit(row.file);
+  const status = row.nonEmpty > fileFailLimit
     ? 'FAILED '
     : row.nonEmpty > warningLineLimit
       ? 'WARNING'
@@ -88,18 +97,18 @@ const groupTotals = rows.reduce((result, row) => {
   result.set(row.group, current);
   return result;
 }, new Map());
-const warnings = rows.filter((row) => row.nonEmpty > warningLineLimit && row.nonEmpty <= failureLineLimit);
-const failures = rows.filter((row) => row.nonEmpty > failureLineLimit);
+const warnings = rows.filter((row) => row.nonEmpty > warningLineLimit && row.nonEmpty <= getFailLimit(row.file));
+const failures = rows.filter((row) => row.nonEmpty > getFailLimit(row.file));
 
 console.log('\nCode-line totals (package files, lockfiles, docs, and config files excluded)');
 for (const [group, counts] of groupTotals) {
   console.log(`- ${group}: ${counts.files} files | ${counts.total} total lines | ${counts.nonEmpty} non-empty lines`);
 }
 console.log(`- All code: ${rows.length} files | ${totals.total} total lines | ${totals.nonEmpty} non-empty lines`);
-console.log(`Limit: warning above ${warningLineLimit} non-empty lines; failure above ${failureLineLimit}.`);
+console.log(`Limit: max ${failureLineLimit} non-empty lines per code file (schema/SQL: warn > ${warningLineLimit}, fail > ${schemaFailureLineLimit}).`);
 
 if (failures.length > 0) {
-  console.error(`\nLine-count check failed: ${failures.length} file(s) exceed ${failureLineLimit} non-empty lines.`);
+  console.error(`\nLine-count check failed: ${failures.length} file(s) exceed their max non-empty line limit.`);
   for (const file of failures) {
     console.error(`- ${file.file}: ${file.nonEmpty} non-empty lines`);
   }

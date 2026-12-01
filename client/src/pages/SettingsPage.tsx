@@ -8,16 +8,17 @@ import { useAuth } from '../context/AuthContext.js';
 import { authService, DynamicSettings } from '../services/authService.js';
 import { catalogService } from '../services/catalogService.js';
 import { PricingRulesDTO } from '../types/catalog.types.js';
-import { Save, Sliders, Webhook, Shield, Layers } from 'lucide-react';
-import { LoginSecurityCard } from '../components/modules/settings/LoginSecurityCard.js';
-import { ApiCredentialsCards } from '../components/modules/settings/ApiCredentialsCards.js';
-import { BackgroundWorkersCard } from '../components/modules/settings/BackgroundWorkersCard.js';
+import { Save } from 'lucide-react';
 import { PricingAutomationCard } from '../components/modules/settings/PricingAutomationCard.js';
+import { ApiCredentialsCards } from '../components/modules/settings/ApiCredentialsCards.js';
+import { LoginSecurityCard } from '../components/modules/settings/LoginSecurityCard.js';
+import { BackgroundWorkersCard } from '../components/modules/settings/BackgroundWorkersCard.js';
 
 export const SettingsPage: React.FC = () => {
   const { showToast } = useNotification();
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+
   const [cjKey, setCjKey] = useState('');
   const [cjEmail, setCjEmail] = useState('');
   const [zendropKey, setZendropKey] = useState('');
@@ -25,18 +26,17 @@ export const SettingsPage: React.FC = () => {
   const [saving, setSaving] = useState(false);
   const [applyingPricing, setApplyingPricing] = useState(false);
   const [totalProducts, setTotalProducts] = useState(0);
-  const [activeTab, setActiveTab] = useState<'all' | 'formula' | 'api' | 'security'>('all');
+  const [confirmOut, setConfirmOut] = useState(false);
 
   const [pricingRules, setPricingRules] = useState<PricingRulesDTO>({
     globalMultiplier: 2.5, shippingBuffer: 3.0, charmPricingEnabled: true, charmCents: 0.99,
-    minMarginPercent: 40.0, holdDurationMinutes: 30, autoDispatchEnabled: true,
+    minMarginPercent: 40.0, holdDurationMinutes: 360, autoDispatchEnabled: true,
     maxAutoFulfillAmount: 300.0, lowBalanceThreshold: 100.0, currencySymbol: '$',
   });
 
   const [security, setSecurity] = useState<DynamicSettings | null>(null);
   const [securityForm, setSecurityForm] = useState<DynamicSettings | null>(null);
   const [savingSecurity, setSavingSecurity] = useState(false);
-  const [confirmOut, setConfirmOut] = useState(false);
   const isSuperadmin = user?.role === 'superadmin';
 
   useEffect(() => {
@@ -80,7 +80,7 @@ export const SettingsPage: React.FC = () => {
         cjApiKey: cjKey, cjEmail, zendropKey,
       });
       if (securityForm && security) await handleSaveSecurity();
-      showToast('success', 'Settings Saved', 'System rules, API credentials, and pricing formula updated.');
+      showToast('success', 'Settings Saved', 'All changes applied successfully.');
     } catch (err: any) {
       showToast('error', 'Save Failed', err.message || 'Unable to save settings');
     } finally { setSaving(false); }
@@ -93,89 +93,56 @@ export const SettingsPage: React.FC = () => {
         ...pricingRules, lowBalanceThreshold: balanceAlertThreshold,
         cjApiKey: cjKey, cjEmail, zendropKey, applyToExistingMappings: true,
       });
-      showToast('success', 'Formula Applied', `Recalculated prices for ${res.updatedCount ?? totalProducts} catalog products!`);
+      showToast('success', 'Prices Updated', `Recalculated ${res.updatedCount ?? totalProducts} products.`);
     } catch (err: any) {
-      showToast('error', 'Failed to apply', err.message);
+      showToast('error', 'Failed', err.message);
     } finally { setApplyingPricing(false); }
-  };
-
-  const confirmSignOut = () => {
-    setConfirmOut(false);
-    logout();
-    navigate('/', { replace: true });
   };
 
   return (
     <PageContainer
-      title="System Settings"
-      subtitle="Customize pricing formulas, fulfillment buffers, API credentials, and security policies"
+      title="Settings"
+      subtitle="Pricing, API keys, security, and automation"
       action={
         <Button variant="primary" size="sm" onClick={handleSave} isLoading={saving}>
-          <Save className="w-3.5 h-3.5 mr-1" />
-          Save All Settings
+          <Save className="w-3.5 h-3.5" />
+          Save Changes
         </Button>
       }
     >
-      <div className="flex items-center gap-1.5 pb-2 border-b border-slate-200 overflow-x-auto text-xs font-semibold">
-        {[
-          { id: 'all', label: 'All Settings', icon: Layers },
-          { id: 'formula', label: 'Formula & Automation', icon: Sliders },
-          { id: 'api', label: 'API & Webhooks', icon: Webhook },
-          { id: 'security', label: 'Security & Access', icon: Shield },
-        ].map((tab) => {
-          const Icon = tab.icon;
-          const active = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition-all whitespace-nowrap cursor-pointer ${
-                active ? 'bg-teal-600 text-white font-bold shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-              }`}
-            >
-              <Icon className="w-3.5 h-3.5" />
-              {tab.label}
-            </button>
-          );
-        })}
-      </div>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <PricingAutomationCard
+          rules={pricingRules}
+          onChangeRules={setPricingRules}
+          onApplyToAll={handleApplyToAll}
+          applyingToAll={applyingPricing}
+          totalProducts={totalProducts}
+        />
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-2">
-        {(activeTab === 'all' || activeTab === 'formula') && (
-          <PricingAutomationCard
-            rules={pricingRules}
-            onChangeRules={setPricingRules}
-            onApplyToAll={handleApplyToAll}
-            applyingToAll={applyingPricing}
-            totalProducts={totalProducts}
-          />
-        )}
+        <ApiCredentialsCards
+          cjEmail={cjEmail} setCjEmail={setCjEmail}
+          cjKey={cjKey} setCjKey={setCjKey}
+          balanceAlertThreshold={balanceAlertThreshold}
+          setBalanceAlertThreshold={setBalanceAlertThreshold}
+          zendropKey={zendropKey} setZendropKey={setZendropKey}
+        />
 
-        {(activeTab === 'all' || activeTab === 'api') && (
-          <ApiCredentialsCards
-            cjEmail={cjEmail} setCjEmail={setCjEmail} cjKey={cjKey} setCjKey={setCjKey}
-            balanceAlertThreshold={balanceAlertThreshold} setBalanceAlertThreshold={setBalanceAlertThreshold}
-            zendropKey={zendropKey} setZendropKey={setZendropKey}
-          />
-        )}
+        <LoginSecurityCard
+          security={security} securityForm={securityForm} setField={setField}
+          isSuperadmin={isSuperadmin} savingSecurity={savingSecurity}
+          onSaveSecurity={handleSaveSecurity} onReset={() => setSecurityForm(security)}
+          onSignOut={() => setConfirmOut(true)}
+        />
 
-        {(activeTab === 'all' || activeTab === 'security') && (
-          <LoginSecurityCard
-            security={security} securityForm={securityForm} setField={setField}
-            isSuperadmin={isSuperadmin} savingSecurity={savingSecurity}
-            onSaveSecurity={handleSaveSecurity} onReset={() => setSecurityForm(security)}
-            onSignOut={() => setConfirmOut(true)}
-          />
-        )}
-
-        {(activeTab === 'all' || activeTab === 'api') && <BackgroundWorkersCard />}
+        <BackgroundWorkersCard />
       </div>
 
       <ConfirmDialog
-        open={confirmOut} title="Sign out of dashboard?"
-        message="Your session token will be cleared from this browser."
+        open={confirmOut} title="Sign out?"
+        message="Your session will be cleared from this browser."
         confirmLabel="Sign out" cancelLabel="Cancel" destructive
-        onCancel={() => setConfirmOut(false)} onConfirm={confirmSignOut}
+        onCancel={() => setConfirmOut(false)}
+        onConfirm={() => { setConfirmOut(false); logout(); navigate('/', { replace: true }); }}
       />
     </PageContainer>
   );

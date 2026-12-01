@@ -88,7 +88,7 @@ export const StoreMobileNav: React.FC<StoreMobileNavProps> = ({
           </>
         ) : (
           <Link
-            to="/login"
+            to="/account/login"
             onClick={onClose}
             className="block py-2 text-sm font-bold text-teal-700 hover:text-teal-800"
           >

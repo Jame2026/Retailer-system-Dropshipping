@@ -1,127 +1,134 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { NavLink } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
 import { StoreHeader } from '../../components/storefront/StoreHeader.js';
 import { StoreFooter } from '../../components/storefront/StoreFooter.js';
 import { HeroBanner } from '../../components/storefront/HeroBanner.js';
+import { HomeTrustBar } from '../../components/storefront/HomeTrustBar.js';
+import { HomeCategoryBar, HOME_CATEGORIES } from '../../components/storefront/HomeCategoryBar.js';
 import { ProductCard, ProductItem } from '../../components/storefront/ProductCard.js';
 import { ProductGridSkeleton } from '../../components/common/ProductGridSkeleton.js';
+import { EmptyState } from '../../components/common/EmptyState.js';
 import { CartDrawer } from '../../components/storefront/CartDrawer.js';
+import { TrendingSection } from '../../components/storefront/TrendingSection.js';
 import { catalogService } from '../../services/catalogService.js';
 import { useStorefrontLayout } from '../../components/layout/StorefrontLayout.js';
-import { NavLink } from 'react-router-dom';
-import { ArrowRight, ShieldCheck, Truck, Clock, RefreshCw } from 'lucide-react';
+import { FloatingActions } from '../../components/storefront/FloatingActions.js';
 
 export const StorefrontHomePage: React.FC = () => {
   const { isInsideStorefrontLayout } = useStorefrontLayout();
-  const [popularProducts, setPopularProducts] = useState<ProductItem[]>([]);
+  const [heroProducts, setHeroProducts] = useState<ProductItem[]>([]);
+  const [products, setProducts] = useState<ProductItem[]>([]);
+  const [totalAvailable, setTotalAvailable] = useState<number>(0);
+  const [selectedCategory, setSelectedCategory] = useState<string>('');
+  const [maxPrice, setMaxPrice] = useState<number | undefined>(undefined);
   const [loading, setLoading] = useState<boolean>(true);
+  const productsSectionRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let isMounted = true;
-    const fetchPopular = async () => {
-      try {
-        setLoading(true);
-        const data = await catalogService.getStorefrontProducts({
-          limit: 8,
-        });
-        if (isMounted) {
-          setPopularProducts(data.items || []);
+    setLoading(true);
+    catalogService
+      .getStorefrontProducts({
+        category: selectedCategory || undefined,
+        maxPrice,
+        limit: 8,
+      })
+      .then((data) => {
+        if (!isMounted) return;
+        const items = data.items || [];
+        setProducts(items);
+        setTotalAvailable(data.total || items.length);
+        if (!selectedCategory && !maxPrice && items.length > 0) {
+          setHeroProducts(items.slice(0, 3));
         }
-      } catch (err) {
-        console.error('Failed to load popular products from server', err);
-      } finally {
-        if (isMounted) {
-          setLoading(false);
-        }
-      }
-    };
-
-    fetchPopular();
+      })
+      .catch((err) => {
+        console.error('Failed to load storefront products', err);
+      })
+      .finally(() => {
+        if (isMounted) setLoading(false);
+      });
 
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [selectedCategory, maxPrice]);
+
+  const activeCategoryLabel =
+    HOME_CATEGORIES.find((c) => c.id === selectedCategory)?.label || 'Featured Collection';
+
+  const shopAllLink = selectedCategory
+    ? `/shop?category=${encodeURIComponent(selectedCategory)}`
+    : '/shop';
+
+  const scrollToProducts = () => {
+    productsSectionRef.current?.scrollIntoView({ behavior: 'smooth' });
+  };
 
   const content = (
-    <main className="flex-1">
-      <HeroBanner />
+    <main className="flex-1 bg-[#F8FAFC]">
+      <HeroBanner featuredProducts={heroProducts} onExploreDeals={scrollToProducts} />
 
-      {/* Trust Badges */}
-      <div className="border-b border-slate-100 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center sm:text-left">
-            <div className="flex items-center gap-3 justify-center sm:justify-start">
-              <div className="w-10 h-10 rounded-xl bg-teal-50 flex items-center justify-center text-teal-700">
-                <Truck className="w-5 h-5" />
-              </div>
-              <div>
-                <h4 className="text-xs font-bold text-slate-900">Direct Express Delivery</h4>
-                <p className="text-[11px] text-slate-400">Tracked CJ dropshipping</p>
-              </div>
-            </div>
+      <HomeTrustBar />
 
-            <div className="flex items-center gap-3 justify-center sm:justify-start">
-              <div className="w-10 h-10 rounded-xl bg-teal-50 flex items-center justify-center text-teal-700">
-                <ShieldCheck className="w-5 h-5" />
-              </div>
-              <div>
-                <h4 className="text-xs font-bold text-slate-900">Secure Payments</h4>
-                <p className="text-[11px] text-slate-400">100% encrypted checkout</p>
-              </div>
-            </div>
+      <div ref={productsSectionRef} className="max-w-[1440px] mx-auto px-4 sm:px-8 py-10 space-y-6">
+        <HomeCategoryBar
+          selectedCategory={selectedCategory}
+          onSelectCategory={setSelectedCategory}
+          maxPrice={maxPrice}
+          onSelectMaxPrice={setMaxPrice}
+        />
 
-            <div className="flex items-center gap-3 justify-center sm:justify-start">
-              <div className="w-10 h-10 rounded-xl bg-teal-50 flex items-center justify-center text-teal-700">
-                <Clock className="w-5 h-5" />
-              </div>
-              <div>
-                <h4 className="text-xs font-bold text-slate-900">24/7 Support</h4>
-                <p className="text-[11px] text-slate-400">Dedicated assistance</p>
-              </div>
-            </div>
+        <div className="flex items-center justify-between gap-4 border-b border-slate-200 pb-3">
+          <h2 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
+            {selectedCategory ? activeCategoryLabel : 'Featured Products'}
+          </h2>
 
-            <div className="flex items-center gap-3 justify-center sm:justify-start">
-              <div className="w-10 h-10 rounded-xl bg-teal-50 flex items-center justify-center text-teal-700">
-                <RefreshCw className="w-5 h-5" />
-              </div>
-              <div>
-                <h4 className="text-xs font-bold text-slate-900">Live Inventory</h4>
-                <p className="text-[11px] text-slate-400">Real-time factory stock</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Popular Products Section */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <span className="text-[11px] font-bold uppercase tracking-widest text-teal-700">
-              Featured Collection
-            </span>
-            <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mt-0.5">
-              Popular Sourced Products
-            </h2>
-          </div>
           <NavLink
-            to="/shop"
-            className="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition-colors flex items-center gap-1.5"
+            to={shopAllLink}
+            className="px-4 py-2 rounded-lg bg-white border border-slate-300 hover:border-blue-600 hover:text-blue-700 text-slate-900 text-xs font-semibold transition-colors flex items-center gap-1.5 shrink-0"
           >
-            <span>Shop All</span>
+            <span>View All{totalAvailable > 0 ? ` (${totalAvailable.toLocaleString()})` : ''}</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </NavLink>
         </div>
 
         {loading ? (
           <ProductGridSkeleton count={8} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" />
+        ) : products.length === 0 ? (
+          <EmptyState
+            title="No matching products"
+            description="Try selecting another category or clearing the price limit."
+            actionText="Show All Products"
+            onAction={() => {
+              setSelectedCategory('');
+              setMaxPrice(undefined);
+            }}
+          />
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {popularProducts.map((product) => (
+            {products.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
           </div>
         )}
+
+        {!loading && products.length > 0 && (
+          <div className="pt-4 flex justify-center">
+            <NavLink
+              to={shopAllLink}
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-[#0E8478] hover:bg-[#0a6b61] text-white text-xs font-semibold uppercase tracking-wider transition-colors"
+            >
+              <span>Shop All Products</span>
+              <ArrowRight className="w-4 h-4" />
+            </NavLink>
+          </div>
+        )}
+
+        <div className="border-t border-slate-200 pt-8">
+          <TrendingSection />
+        </div>
       </div>
     </main>
   );
@@ -131,11 +138,12 @@ export const StorefrontHomePage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-white flex flex-col font-['Plus_Jakarta_Sans',sans-serif] text-slate-900">
+    <div className="min-h-screen bg-[#F8FAFC] flex flex-col font-['Plus_Jakarta_Sans',sans-serif] text-slate-900">
       <StoreHeader />
       {content}
       <StoreFooter />
       <CartDrawer />
+      <FloatingActions />
     </div>
   );
 };

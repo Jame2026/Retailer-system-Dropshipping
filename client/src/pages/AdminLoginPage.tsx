@@ -33,7 +33,7 @@ export const AdminLoginPage: React.FC = () => {
     setIsLoading(true);
 
     try {
-      const loggedUser = await login(email, password);
+      const loggedUser = await login(email, password, 'admin');
       showToast('success', 'Welcome back', `Signed in as ${loggedUser.name}`);
       navigate(from, { replace: true });
     } catch (err: any) {
@@ -74,6 +74,10 @@ export const AdminLoginPage: React.FC = () => {
 
   const handleGoogleSession = useCallback(
     (token: string, sessionUser: AdminProfile) => {
+      if (sessionUser.role === 'customer') {
+        setErrorMessage('Customer accounts cannot access the Admin Portal.');
+        return;
+      }
       setErrorMessage(null);
       setIsLoading(true);
       setSession(sessionUser.email, token, sessionUser);

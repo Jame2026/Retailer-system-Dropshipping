@@ -1,0 +1,3 @@
+Follow all architecture, scalability, security, 200-line, and workflow rules in `AGENTS.md`.
+Before starting work, read `.agents/MEMORY.md`, `.agents/TASKS.md`, `.agents/DECISIONS.md`, and relevant runbooks in `.agents/skills/`.
+Always run `npm run type-check`, `npm run lines`, and `npm run test` before finishing changes.

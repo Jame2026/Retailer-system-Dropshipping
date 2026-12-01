@@ -5,6 +5,7 @@ export interface PlatformHealthCardProps {
   balanceAmount?: number;
   openId?: string | number | null;
   isSyncing?: boolean;
+  isLoadingBalance?: boolean;
   onRefresh?: () => void;
 }
 
@@ -12,6 +13,7 @@ export const PlatformHealthCard: React.FC<PlatformHealthCardProps> = ({
   balanceAmount = 0.0,
   openId = '59360',
   isSyncing = false,
+  isLoadingBalance = false,
   onRefresh,
 }) => {
   return (
@@ -52,9 +54,13 @@ export const PlatformHealthCard: React.FC<PlatformHealthCardProps> = ({
               </svg>
             </div>
             <div>
-              <span className="text-2xl font-black text-[#111827] font-mono tracking-tight">
-                ${Number(balanceAmount).toFixed(2)}
-              </span>
+              {isLoadingBalance ? (
+                <div className="h-7 w-24 rounded-lg bg-slate-200 animate-pulse mb-1" />
+              ) : (
+                <span className="text-2xl font-black text-[#111827] font-mono tracking-tight">
+                  ${Number(balanceAmount).toFixed(2)}
+                </span>
+              )}
               <p className="text-[11px] text-[#6B7280]">Available CJ Balance</p>
             </div>
           </div>

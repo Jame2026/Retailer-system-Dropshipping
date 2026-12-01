@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import { mappingService } from '../services/mapping.service.js';
 import { pricingService } from '../services/pricing.service.js';
 import { catalogService } from '../services/catalog.service.js';
+import { trendingService } from '../services/trending.service.js';
 import {
   createSkuMappingSchema,
   pricingFormulaSchema,
@@ -11,6 +12,16 @@ import { prisma } from '../database/client.js';
 import { env } from '../config/env.js';
 
 export class CatalogController {
+
+  async getTrending(req: Request, res: Response, next: NextFunction) {
+    try {
+      const geo = req.query.geo ? String(req.query.geo).toUpperCase() : 'US';
+      const data = await trendingService.getTrending(geo);
+      return res.status(200).json({ success: true, data });
+    } catch (error) {
+      return next(error);
+    }
+  }
 
   async getStorefrontProducts(req: Request, res: Response, next: NextFunction) {
     try {

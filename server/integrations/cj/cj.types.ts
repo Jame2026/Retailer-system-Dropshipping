@@ -25,7 +25,11 @@ export interface CJProductVariant {
   vid: string;
   pid: string;
   variantSku: string;
+  variantKey?: string;
   variantName: string;
+  color?: string;
+  size?: string;
+  attributes?: Record<string, string>;
   variantImage: string;
   variantPrice: number;
   variantStandard?: string;

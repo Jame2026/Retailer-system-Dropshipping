@@ -1,0 +1,42 @@
+# Project Tasks & Working Log
+
+> **For AI assistants**: Check this file at the start of a session to see current progress, active state, and open work. Update it when major tasks are completed or new requirements are agreed upon.
+
+## Current Environment State
+
+- **Git branch**: `main` (synced with `origin/main` at `12ff2e4`)
+- **Prisma Client**: Generated and in sync with `server/prisma/schema.prisma` (`npm run type-check` passes for both `server` and `client`).
+- **CJ Dropshipping Integration**: Active with live API key (`openId: 69141`, ~1.72M live products verified via `GET /api/catalog/products`).
+- **Dev Stack**: Configured to run via `npm run dev` (`DB:5432`, `SERVER:4000`, `STORE:3000`, `ADMIN:3001`, `WORKER`).
+
+## Completed Recently
+
+- [x] Inspected fullstack architecture, scripts, database setup, and worker jobs.
+- [x] Regenerated Prisma Client and verified `npm run type-check` passes cleanly on both `server` and `client`.
+- [x] Diagnosed CJ catalog empty-result issue (`code 1600014`), updated `CJ_API_KEY`, verified ~1.72M live products.
+- [x] Created persistent AI context files (`AGENTS.md`, `.agents/MEMORY.md`, `.agents/TASKS.md`, `.agents/DECISIONS.md`, `.agents/skills/*`).
+- [x] Enforced strict 200 non-empty line limit per code file (`npm run lines`).
+- [x] Separated Storefront and Admin logos, ports, and origins.
+- [x] Added DB-persisted `SavedProduct` feature + customer login/signup with pending-save sync on login.
+- [x] Added `StoreProductModal` quick-view with variants/gallery/quantity selector.
+- [x] Added 2-step `CheckoutForm` in `CartDrawer` with order submission to backend.
+- [x] **CORS hardened** — `server/app.ts` now uses origin whitelist (dev: localhost:3000/3001; prod: `CORS_ORIGINS` env var). Added `CORS_ORIGINS` to `server/config/env.ts` and `.env.example`.
+- [x] **Route ordering fixed** — `server/routes/api/order.routes.ts` static routes (`/my`, `/simulate`, `/override`) now declared before `/:id` patterns so Express resolves them correctly.
+- [x] **Orders linked to users** — `client/src/utils/storeOrders.ts` now passes `customerId` in order payload; `CartDrawer` passes `user.id`; localStorage order-saving removed.
+- [x] **CustomerOrdersList rewritten** — fetches live orders from `GET /api/orders/my` (DB-backed, auth-required); supports cancel within hold window via `POST /api/orders/:id/cancel`; shows status badges, tracking, loading skeletons.
+- [x] **Explore tab uses real data** — `UserPortalPage` Explore tab now loads live catalog products via `catalogService` instead of hardcoded mock items.
+- [x] **`client/.env` updated** — added `VITE_APP_MODE=all`; updated `client/.env.example` with all required vars.
+- [x] **15-point polish & bugfix pass** — built `/shop/:id` ([StoreProductDetailPage.tsx](file:///c:/Users/USER/Desktop/Retailer-system-Dropshipping/client/src/pages/storefront/StoreProductDetailPage.tsx)) and 404 ([NotFoundPage.tsx](file:///c:/Users/USER/Desktop/Retailer-system-Dropshipping/client/src/pages/storefront/NotFoundPage.tsx)), added customer profile/password editor ([CustomerProfileCard.tsx](file:///c:/Users/USER/Desktop/Retailer-system-Dropshipping/client/src/components/storefront/CustomerProfileCard.tsx)), fixed `CartDrawer` post-login email sync and `StorefrontCatalogPage` URL `maxPrice` reset, replaced native `confirm()` with `ConfirmDialog`, added Explore live refresh, removed 8 duplicate admin routes, added CJ `ORDER` webhook DB sync (`webhook.service.ts`), cached `getStorefrontMeta`, added `orderNumber` idempotency + `sessionStorage` checkout attempt key, added `retryBilling.job` delay, computed real `avgFulfillmentHours`, and added CJ balance loading skeleton.
+- [x] **Reorder & Buy Again feature** — added `reorder.service.ts` + `reorder.helpers.ts`, customer endpoints `GET /api/orders/my/products` and `POST /api/orders/:id/reorder`, `reorderService.ts`, `BuyAgainGrid.tsx`, `CustomerOrderCard.tsx` (`Reorder Order` + per-item `Buy Again`), and **Buy Again** tab in `UserPortalPage.tsx`.
+- [x] **Added Verification-First Rule** — added `.agents/rules/verify-before-change.md` and updated `AGENTS.md` to forbid guessing/predicting project structure and require verifying files, schemas, routes, and checks before and after edits.
+- [x] **Color, Size & Quantity Selector** — added `cj.variant.parser.ts` (parsing CJ `productKeySet`/`variantKey`/inventory into structured `color`, `size`, `attributes`), `variantAttributes.ts`, `ProductPurchaseOptions.tsx`, and `QuantityStockBar.tsx` shared across `StoreProductDetailPage.tsx` and `StoreProductModal.tsx`.
+- [x] **Admin Notifications Bell & Live Feed** — added staff-only `/api/notifications` + `/api/notifications/read` (`notification.service.ts`, `notification.controller.ts`, `notification.routes.ts`) backed by recent orders, billing failures, sourcing requests, and `AppSetting` read-tracking; replaced the dead `Header.tsx` button with icon-only `<HeaderNotifications />` (Bell icon + unread count badge + interactive dropdown).
+- [x] **Storefront Minimal Editorial UI Overhaul** — replaced floating green gradient hero, rainbow tag gradients, and excess teal pills across `StoreHeader`, `HeroBanner`, `HomeTrustBar`, `HomeCategoryBar`, `StorefrontHomePage`, `ProductCard`, `StoreFooter`, `StorefrontCatalogPage`, `StoreProductDetailPage`, `ProductPurchaseOptions`, and `Logo` with a full-width (`max-w-[1440px]`), clean monochrome zinc/stone editorial layout.
+- [x] **Card, Modal, Drawer & Page Animations** — added `.animate-backdrop-in`, `.animate-card-modal`, `.animate-drawer-in`, and `.animate-page-in` (with `prefers-reduced-motion` support) in `globals.css` and wired smooth hover/press/open transitions across `ProductCard`, `HeroBanner`, `StoreProductModal` (with Escape + backdrop close), `StoreProductGallery`, `StoreProductDetailPage`, and `CartDrawer`.
+- [x] **Clean & Interactive `/user` Portal** — replaced the wordy gradient `UserPortalHeader` banner and 4 metric cards with a minimal header strip (`totalSaved` + interactive cart trigger), updated `UserPortalPage`, `SavedProductCard`, `BuyAgainGrid`, `CustomerOrdersList`, `CustomerOrderCard`, and `CustomerProfileCard` to clean monochrome zinc cards with tab-switch transitions.
+- [x] **Balanced Blue & Green Storefront Accents** — added calm blue (`blue-700`/`blue-50`) for navigation, primary CTAs, active tabs, and option selections alongside forest green (`emerald-700`/`emerald-50`) for stock, shipping, checkout, and added-to-cart feedback while keeping clean light surfaces (`slate-50`/`white`).
+
+## Backlog / Next Candidates
+
+- [ ] Check `origin/development` and feature branches before merging or deploying new features.
+- [ ] Consider adding product detail page (`/shop/:id`) for SEO-friendly deep links.

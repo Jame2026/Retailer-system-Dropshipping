@@ -26,7 +26,8 @@ export async function runRetryBillingJob() {
 
   let retrySuccessCount = 0;
 
-  for (const order of failedOrders) {
+  for (let i = 0; i < failedOrders.length; i++) {
+    const order = failedOrders[i];
     try {
       const updated = await orderService.dispatchOrderToSupplier(order.id);
       if (updated.status === OrderStatus.DISPATCHED_TO_SUPPLIER) {
@@ -34,6 +35,9 @@ export async function runRetryBillingJob() {
       }
     } catch (error: any) {
       logger.error({ orderId: order.id, error: error.message }, 'Retry billing attempt failed');
+    }
+    if (i < failedOrders.length - 1) {
+      await new Promise((resolve) => setTimeout(resolve, 1500));
     }
   }
 

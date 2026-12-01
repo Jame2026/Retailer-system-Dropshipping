@@ -148,4 +148,15 @@ export const catalogService = {
       updatedCount: (response.data as any).updatedCount,
     };
   },
+
+  async getTrending(geo = 'US') {
+    return clientApiCache.dedupeAndCache(
+      `trending_${geo}`,
+      async (signal) => {
+        const response = await apiClient.get('/api/catalog/trending', { params: { geo }, signal });
+        return response.data.data;
+      },
+      { ttlMs: 60 * 60 * 1000 }
+    );
+  },
 };

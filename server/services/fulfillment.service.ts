@@ -34,25 +34,30 @@ export class FulfillmentService {
         }
 
         if (trackingInfo && trackingInfo.trackingNumber) {
+          const existingFulfillment = order.fulfillments.find(
+            (f) => f.trackingNumber === trackingInfo!.trackingNumber
+          );
 
-          const fulfillment = await prisma.fulfillment.upsert({
-            where: {
-              id: order.fulfillments[0]?.id || 'non-existing-id',
-            },
-            create: {
-              orderId: order.id,
-              supplierType: order.supplierType || SupplierType.CJ,
-              trackingNumber: trackingInfo.trackingNumber,
-              trackingCompany: trackingInfo.logisticName || 'USPS',
-              trackingUrl: `https://tools.usps.com/go/TrackConfirmAction?tLabels=${trackingInfo.trackingNumber}`,
-              status: FulfillmentStatus.IN_TRANSIT,
-            },
-            update: {
-              trackingNumber: trackingInfo.trackingNumber,
-              trackingCompany: trackingInfo.logisticName || 'USPS',
-              status: FulfillmentStatus.IN_TRANSIT,
-            },
-          });
+          if (existingFulfillment) {
+            await prisma.fulfillment.update({
+              where: { id: existingFulfillment.id },
+              data: {
+                trackingCompany: trackingInfo.logisticName || 'USPS',
+                status: FulfillmentStatus.IN_TRANSIT,
+              },
+            });
+          } else {
+            await prisma.fulfillment.create({
+              data: {
+                orderId: order.id,
+                supplierType: order.supplierType || SupplierType.CJ,
+                trackingNumber: trackingInfo.trackingNumber,
+                trackingCompany: trackingInfo.logisticName || 'USPS',
+                trackingUrl: `https://tools.usps.com/go/TrackConfirmAction?tLabels=${trackingInfo.trackingNumber}`,
+                status: FulfillmentStatus.IN_TRANSIT,
+              },
+            });
+          }
 
           await prisma.order.update({
             where: { id: order.id },

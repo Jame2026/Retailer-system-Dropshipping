@@ -1,71 +1,82 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useCart } from '../../context/CartContext.js';
+import { useAuth } from '../../context/AuthContext.js';
 import { useNotification } from '../../context/NotificationContext.js';
-import { apiClient } from '../../services/api.client.js';
-import { X, ShoppingBag, CheckCircle2 } from 'lucide-react';
+import { X, ShoppingBag } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { CartItemRow } from './CartItemRow.js';
 import { CartFooter } from './CartFooter.js';
+import { CheckoutForm } from './CheckoutForm.js';
+import { CartConfirmedView } from './CartConfirmedView.js';
+import {
+  CustomerShippingInfo,
+  loadSavedShippingInfo,
+  validateShippingInfo,
+  submitCustomerOrder,
+} from '../../utils/storeOrders.js';
 
 export const CartDrawer: React.FC = () => {
-  const { cart, isCartOpen, setIsCartOpen, updateQuantity, removeFromCart, clearCart, subtotal, totalItems } =
-    useCart();
+  const { cart, isCartOpen, setIsCartOpen, updateQuantity, removeFromCart, clearCart, subtotal, totalItems } = useCart();
+  const { isAuthenticated, user } = useAuth();
   const { showToast } = useNotification();
   const navigate = useNavigate();
+
+  const [step, setStep] = useState<'cart' | 'checkout'>('cart');
+  const [shipping, setShipping] = useState<CustomerShippingInfo>(() => {
+    const saved = loadSavedShippingInfo();
+    if (user?.email && !saved.email) return { ...saved, email: user.email };
+    return saved;
+  });
+  const [formError, setFormError] = useState<string | null>(null);
   const [isCheckingOut, setIsCheckingOut] = useState(false);
   const [createdOrderNumber, setCreatedOrderNumber] = useState<string | null>(null);
+  const [syncedUserId, setSyncedUserId] = useState<string | null>(user?.id ?? null);
+
+  useEffect(() => {
+    if (!isAuthenticated || !user?.email) {
+      setSyncedUserId(null);
+      return;
+    }
+    if (syncedUserId === user.id) return;
+    setSyncedUserId(user.id);
+    setShipping((prev) => ({
+      ...prev,
+      name: prev.name || user.name || '',
+      email: user.email,
+    }));
+  }, [isAuthenticated, user?.id, user?.email, user?.name, syncedUserId]);
 
   if (!isCartOpen) return null;
 
-  const handleSimulateCheckout = async () => {
+  const shippingFee = subtotal >= 75 || subtotal === 0 ? 0 : 4.99;
+
+  const handlePlaceOrder = async () => {
     if (cart.length === 0) return;
+    const validationError = validateShippingInfo(shipping);
+    if (validationError) {
+      setFormError(validationError);
+      return;
+    }
 
     try {
       setIsCheckingOut(true);
-      const generatedOrderNum = `#${Math.floor(1000 + Math.random() * 9000)}`;
-
-      const payload = {
-        id: `store-order-${Date.now()}`,
-        name: generatedOrderNum,
-        order_number: generatedOrderNum,
-        created_at: new Date().toISOString(),
-        email: 'customer@example.com',
-        phone: '+1 555-0199',
-        currency: 'USD',
-        total_price: (subtotal + 4.99).toFixed(2),
-        subtotal_price: subtotal.toFixed(2),
-        financial_status: 'paid',
-        shipping_address: {
-          name: 'Sarah Connor',
-          address1: '123 Ocean Blvd',
-          city: 'Miami',
-          province: 'Florida',
-          province_code: 'FL',
-          zip: '33139',
-          country: 'United States',
-          country_code: 'US',
-          phone: '+1 555-0199',
-        },
-        line_items: cart.map((item, idx) => ({
-          id: `line-${idx + 1}`,
-          variant_id: `var-${idx + 1}`,
-          title: item.title,
-          sku: item.sku,
-          quantity: item.quantity,
-          price: item.price,
-        })),
-      };
-
-      await apiClient.post('/api/orders/simulate', payload);
-
-      setCreatedOrderNumber(generatedOrderNum);
+      setFormError(null);
+      const { orderNumber } = await submitCustomerOrder({
+        cart,
+        shipping,
+        subtotal,
+        shippingFee,
+        totalItems,
+        customerId: user?.id ?? null,
+      });
+      setCreatedOrderNumber(orderNumber);
       clearCart();
-      showToast('success', 'Order Placed!', `Order ${generatedOrderNum} is confirmed and waiting in Orders.`);
-    } catch {
-      const fallbackOrderNum = `#${Math.floor(1000 + Math.random() * 9000)}`;
-      setCreatedOrderNumber(fallbackOrderNum);
-      clearCart();
-      showToast('success', 'Order Created!', `Order ${fallbackOrderNum} created and visible in Orders.`);
+      setStep('cart');
+      showToast('success', 'Order Confirmed!', `Order ${orderNumber} is placed and protected.`);
+    } catch (err: any) {
+      const msg = err?.response?.data?.error || err?.message || 'Unable to submit order. Please try again.';
+      setFormError(msg);
+      showToast('error', 'Order Failed', msg);
     } finally {
       setIsCheckingOut(false);
     }
@@ -74,71 +85,55 @@ export const CartDrawer: React.FC = () => {
   const handleClose = () => {
     setIsCartOpen(false);
     setCreatedOrderNumber(null);
+    setStep('cart');
+    setFormError(null);
   };
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
-      <div
-        className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity"
-        onClick={handleClose}
-      />
+      <div className="fixed inset-0 bg-zinc-950/45 backdrop-blur-xs animate-backdrop-in" onClick={handleClose} />
 
-      <div className="relative w-full max-w-md bg-white text-slate-900 h-full shadow-2xl flex flex-col z-10 border-l border-slate-200">
-        <div className="p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+      <div className="relative w-full max-w-md bg-white text-zinc-900 h-full shadow-2xl flex flex-col z-10 border-l border-zinc-200 animate-drawer-in">
+        <div className="p-5 border-b border-zinc-200 flex items-center justify-between bg-zinc-50">
           <div className="flex items-center gap-2.5">
-            <ShoppingBag className="w-5 h-5 text-teal-600" />
-            <h3 className="font-extrabold text-base uppercase tracking-wider text-slate-900">
-              Cart ({totalItems})
+            <ShoppingBag className="w-5 h-5 text-zinc-900" />
+            <h3 className="font-bold text-base uppercase tracking-wider text-zinc-900">
+              {createdOrderNumber ? 'Order Confirmed' : step === 'checkout' ? 'Checkout' : `Cart (${totalItems})`}
             </h3>
           </div>
-          <button
-            onClick={handleClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200"
-          >
+          <button onClick={handleClose} className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-900 hover:bg-zinc-200 transition-colors">
             <X className="w-5 h-5" />
           </button>
         </div>
 
         <div className="flex-1 overflow-y-auto p-5 space-y-4">
           {createdOrderNumber ? (
-            <div className="py-12 text-center space-y-4">
-              <div className="w-16 h-16 rounded-full bg-teal-50 text-teal-600 flex items-center justify-center mx-auto border border-teal-200">
-                <CheckCircle2 className="w-10 h-10" />
-              </div>
-              <div>
-                <h4 className="text-lg font-bold text-slate-900">Order Confirmed!</h4>
-                <p className="text-xs text-slate-600 mt-1">
-                  Order <span className="font-mono font-bold text-teal-700">{createdOrderNumber}</span> is in the <strong>6-hour hold window</strong> before shipping. You can cancel or edit anytime.
-                </p>
-              </div>
-              <div className="pt-4 flex flex-col gap-2">
-                <button
-                  onClick={() => {
-                    handleClose();
-                    navigate('/admin/orders');
-                  }}
-                  className="w-full py-3 bg-teal-600 hover:bg-teal-500 text-white font-extrabold text-xs uppercase tracking-wider rounded-xl transition-all shadow-md"
-                >
-                  View in Orders →
-                </button>
-                <button
-                  onClick={handleClose}
-                  className="text-xs text-slate-500 hover:text-slate-900 py-2"
-                >
-                  Continue Shopping
-                </button>
-              </div>
-            </div>
+            <CartConfirmedView
+              orderNumber={createdOrderNumber}
+              isAdmin={isAuthenticated && user?.role !== 'customer'}
+              onTrackOrder={() => { handleClose(); navigate('/user?tab=orders'); }}
+              onAdminOrders={() => { handleClose(); navigate('/admin/orders'); }}
+              onContinue={handleClose}
+            />
           ) : cart.length === 0 ? (
             <div className="py-20 text-center text-slate-400 space-y-3">
               <ShoppingBag className="w-12 h-12 mx-auto text-slate-300 stroke-[1.5]" />
               <p className="text-sm font-semibold text-slate-600">Your cart is empty</p>
-              <p className="text-xs text-slate-400">Explore our catalog to add items.</p>
+              <p className="text-xs text-slate-400">Browse our catalog and add items to order.</p>
+              <button
+                type="button"
+                onClick={() => { handleClose(); navigate('/shop'); }}
+                className="inline-flex items-center px-4 py-2 rounded-xl bg-teal-600 text-white text-xs font-bold hover:bg-teal-500"
+              >
+                Browse Shop
+              </button>
             </div>
+          ) : step === 'checkout' ? (
+            <CheckoutForm shipping={shipping} onChange={setShipping} error={formError} />
           ) : (
             cart.map((item) => (
               <CartItemRow
-                key={item.id}
+                key={`${item.id}-${item.variantId || 'default'}`}
                 item={item}
                 onUpdateQuantity={updateQuantity}
                 onRemove={removeFromCart}
@@ -150,8 +145,11 @@ export const CartDrawer: React.FC = () => {
         {cart.length > 0 && !createdOrderNumber && (
           <CartFooter
             subtotal={subtotal}
+            shippingFee={shippingFee}
             isCheckingOut={isCheckingOut}
-            onCheckout={handleSimulateCheckout}
+            step={step}
+            onBack={() => { setStep('cart'); setFormError(null); }}
+            onAction={step === 'cart' ? () => setStep('checkout') : handlePlaceOrder}
           />
         )}
       </div>
