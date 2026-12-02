@@ -1,0 +1,176 @@
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Eye, EyeOff, ArrowRight, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
+
+const BRAND = '#0E8478';
+const BRAND_DARK = '#0a6b61';
+
+const INPUT_BASE =
+  'w-full px-3.5 py-2.5 text-sm rounded-xl border bg-white text-slate-900 placeholder-slate-400 focus:outline-none transition-colors';
+
+function fieldClass(touched: boolean, valid: boolean): string {
+  if (!touched) return `${INPUT_BASE} border-slate-200 focus:border-[#0E8478] focus:ring-2 focus:ring-[#0E8478]/10`;
+  if (valid) return `${INPUT_BASE} border-green-400 focus:border-green-500 focus:ring-2 focus:ring-green-500/10`;
+  return `${INPUT_BASE} border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-500/10`;
+}
+
+export interface CustomerAuthFormProps {
+  mode: 'login' | 'register';
+  name: string;
+  email: string;
+  password: string;
+  loading: boolean;
+  error: string;
+  touched: { name: boolean; email: boolean; password: boolean };
+  onChangeName: (v: string) => void;
+  onChangeEmail: (v: string) => void;
+  onChangePassword: (v: string) => void;
+  onTouch: (field: 'name' | 'email' | 'password') => void;
+  onSubmit: (e: React.FormEvent) => void;
+}
+
+export const CustomerAuthForm: React.FC<CustomerAuthFormProps> = ({
+  mode,
+  name,
+  email,
+  password,
+  loading,
+  error,
+  touched,
+  onChangeName,
+  onChangeEmail,
+  onChangePassword,
+  onTouch,
+  onSubmit,
+}) => {
+  const [showPass, setShowPass] = useState(false);
+
+  const validName = name.trim().length >= 2;
+  const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  const validPassword = password.length >= 6;
+
+  return (
+    <form onSubmit={onSubmit} noValidate className="space-y-3">
+      {mode === 'register' && (
+        <div className="space-y-1">
+          <div className="relative">
+            <input
+              type="text"
+              placeholder="Full Name"
+              value={name}
+              onChange={(e) => onChangeName(e.target.value)}
+              onBlur={() => onTouch('name')}
+              className={fieldClass(touched.name, validName)}
+              autoComplete="name"
+            />
+            {touched.name && (
+              <span className="absolute right-3 top-1/2 -translate-y-1/2">
+                {validName
+                  ? <CheckCircle2 className="w-4 h-4 text-green-500" />
+                  : <AlertCircle className="w-4 h-4 text-red-400" />}
+              </span>
+            )}
+          </div>
+          {touched.name && !validName && (
+            <p className="text-[11px] text-red-500 pl-1">Enter your full name</p>
+          )}
+        </div>
+      )}
+
+      <div className="space-y-1">
+        <div className="relative">
+          <input
+            type="email"
+            placeholder="Email address"
+            value={email}
+            onChange={(e) => onChangeEmail(e.target.value)}
+            onBlur={() => onTouch('email')}
+            className={fieldClass(touched.email, validEmail)}
+            autoComplete="email"
+          />
+          {touched.email && (
+            <span className="absolute right-3 top-1/2 -translate-y-1/2">
+              {validEmail
+                ? <CheckCircle2 className="w-4 h-4 text-green-500" />
+                : <AlertCircle className="w-4 h-4 text-red-400" />}
+            </span>
+          )}
+        </div>
+        {touched.email && !validEmail && (
+          <p className="text-[11px] text-red-500 pl-1">Enter a valid email address</p>
+        )}
+      </div>
+
+      <div className="space-y-1">
+        <div className="relative">
+          <input
+            type={showPass ? 'text' : 'password'}
+            placeholder={mode === 'register' ? 'Password (min 6 characters)' : 'Password'}
+            value={password}
+            onChange={(e) => onChangePassword(e.target.value)}
+            onBlur={() => onTouch('password')}
+            className={`${fieldClass(touched.password, validPassword)} pr-10`}
+            autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
+          />
+          <button
+            type="button"
+            onClick={() => setShowPass((v) => !v)}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 transition-colors"
+            tabIndex={-1}
+          >
+            {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+          </button>
+        </div>
+        {touched.password && !validPassword && (
+          <p className="text-[11px] text-red-500 pl-1">Password must be at least 6 characters</p>
+        )}
+        {mode === 'register' && touched.password && validPassword && (
+          <div className="flex gap-1 pl-1 pt-0.5">
+            {[1, 2, 3].map((n) => (
+              <div
+                key={n}
+                className={`h-1 flex-1 rounded-full transition-colors ${
+                  password.length >= n * 4 ? 'bg-[#0E8478]' : 'bg-slate-200'
+                }`}
+              />
+            ))}
+            <span className="text-[10px] text-slate-400 ml-1">
+              {password.length < 8 ? 'Weak' : password.length < 12 ? 'Good' : 'Strong'}
+            </span>
+          </div>
+        )}
+      </div>
+
+      {error && (
+        <div className="flex items-start gap-2 px-3 py-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs">
+          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      <button
+        type="submit"
+        disabled={loading}
+        style={{ backgroundColor: loading ? BRAND_DARK : BRAND }}
+        className="w-full py-2.5 rounded-xl text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors active:scale-[0.98] disabled:opacity-70"
+        onMouseEnter={(e) => { if (!loading) e.currentTarget.style.backgroundColor = BRAND_DARK; }}
+        onMouseLeave={(e) => { if (!loading) e.currentTarget.style.backgroundColor = BRAND; }}
+      >
+        {loading ? (
+          <><Loader2 className="w-4 h-4 animate-spin" /> {mode === 'login' ? 'Signing in...' : 'Creating account...'}</>
+        ) : (
+          <>{mode === 'login' ? 'Sign In' : 'Create Account'} <ArrowRight className="w-4 h-4" /></>
+        )}
+      </button>
+
+      {mode === 'login' && (
+        <p className="text-center text-[11px] text-slate-400">
+          Forgot your password?{' '}
+          <Link to="/account/login" className="text-[#0E8478] hover:underline font-medium">
+            Contact support
+          </Link>
+        </p>
+      )}
+    </form>
+  );
+};
