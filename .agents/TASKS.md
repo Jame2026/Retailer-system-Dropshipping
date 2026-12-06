@@ -35,6 +35,7 @@
 - [x] **Card, Modal, Drawer & Page Animations** — added `.animate-backdrop-in`, `.animate-card-modal`, `.animate-drawer-in`, and `.animate-page-in` (with `prefers-reduced-motion` support) in `globals.css` and wired smooth hover/press/open transitions across `ProductCard`, `HeroBanner`, `StoreProductModal` (with Escape + backdrop close), `StoreProductGallery`, `StoreProductDetailPage`, and `CartDrawer`.
 - [x] **Clean & Interactive `/user` Portal** — replaced the wordy gradient `UserPortalHeader` banner and 4 metric cards with a minimal header strip (`totalSaved` + interactive cart trigger), updated `UserPortalPage`, `SavedProductCard`, `BuyAgainGrid`, `CustomerOrdersList`, `CustomerOrderCard`, and `CustomerProfileCard` to clean monochrome zinc cards with tab-switch transitions.
 - [x] **Balanced Blue & Green Storefront Accents** — added calm blue (`blue-700`/`blue-50`) for navigation, primary CTAs, active tabs, and option selections alongside forest green (`emerald-700`/`emerald-50`) for stock, shipping, checkout, and added-to-cart feedback while keeping clean light surfaces (`slate-50`/`white`).
+- [x] **Local Dev Startup Fix (`PG_PORT` + `.env` Loading)** — updated `server/scripts/devDatabase.mjs` and `server/scripts/ensureDb.mjs` to load `server/.env` via `dotenv` so embedded PostgreSQL respects `PG_PORT` (configured to `5433` when `5432` is occupied by a local PostgreSQL service).
 
 ## Backlog / Next Candidates
 

@@ -1,17 +1,21 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import dotenv from 'dotenv';
 import EmbeddedPostgres from 'embedded-postgres';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+dotenv.config({ path: path.resolve(__dirname, '..', '.env') });
+
 const databaseDir = path.join(__dirname, '..', '.pgdata');
 const DB_NAME = process.env.DB_NAME || 'retailer_dropshipping';
+const PG_PORT = Number(process.env.PG_PORT || 5432);
 
 const pg = new EmbeddedPostgres({
   databaseDir,
   user: 'postgres',
   password: 'postgres',
-  port: Number(process.env.PG_PORT || 5432),
+  port: PG_PORT,
   persistent: true,
 });
 
@@ -37,7 +41,7 @@ async function main() {
   }
   await client.end();
 
-  console.log('✅ PostgreSQL ready at postgresql://postgres:postgres@localhost:5432/' + DB_NAME);
+  console.log(`✅ PostgreSQL ready at postgresql://postgres:postgres@localhost:${PG_PORT}/${DB_NAME}`);
   console.log('   Press Ctrl+C to stop.');
 }
 

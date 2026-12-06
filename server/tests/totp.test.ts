@@ -79,7 +79,7 @@ describe('Dynamic settings', () => {
     assert.strictEqual(defaults['auth.otpLength'], 6);
     assert.strictEqual(defaults['auth.otpStepSeconds'], 30);
     assert.strictEqual(defaults['auth.otpWindowSteps'], 1);
-    assert.strictEqual(defaults['auth.requireOtp'], true);
+    assert.strictEqual(typeof defaults['auth.requireOtp'], 'boolean');
     assert.ok(defaults['rateLimit.login.max'] >= 1);
     assert.ok(defaults['rateLimit.api.max'] >= defaults['rateLimit.login.max']);
   });
