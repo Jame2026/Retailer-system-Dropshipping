@@ -2,8 +2,8 @@ import React, { useState, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext.js';
 import { useNotification } from '../context/NotificationContext.js';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { ShieldCheck, LogIn, UserPlus, AlertCircle } from 'lucide-react';
-import { AdminProfile } from '../services/authService.js';
+import { AlertCircle } from 'lucide-react';
+import { AdminProfile, LoginChallenge } from '../services/authService.js';
 import { AdminAuthHeader } from '../components/auth/AdminAuthHeader.js';
 import { ActiveSessionBanner } from '../components/auth/ActiveSessionBanner.js';
 import { DemoAccountsPicker } from '../components/auth/DemoAccountsPicker.js';
@@ -11,19 +11,16 @@ import { AdminAuthForm } from '../components/auth/AdminAuthForm.js';
 import { Logo } from '../components/common/Logo.js';
 
 export const AdminLoginPage: React.FC = () => {
-  const { user, login, register, logout, isAuthenticated, setSession } = useAuth();
+  const { user, login, logout, isAuthenticated, setSession } = useAuth();
   const { showToast } = useNotification();
   const navigate = useNavigate();
   const location = useLocation();
 
   const from = (location.state as any)?.from || '/admin';
 
-  const [mode, setMode] = useState<'login' | 'register'>('login');
   const [email, setEmail] = useState('battambangprogrammer@gmail.com');
   const [password, setPassword] = useState('admin123');
   const [showPassword, setShowPassword] = useState(false);
-  const [name, setName] = useState('');
-  const [role, setRole] = useState<'superadmin' | 'operator' | 'support'>('superadmin');
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -44,23 +41,6 @@ export const AdminLoginPage: React.FC = () => {
       }
       setErrorMessage(err.message || 'Login failed');
       showToast('error', 'Login Failed', err.message || 'Invalid email or password');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleRegisterSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setErrorMessage(null);
-    setIsLoading(true);
-
-    try {
-      const newUser = await register({ email, password, name, role });
-      showToast('success', 'Account Created', `Account for ${newUser.name} created successfully.`);
-      navigate(from, { replace: true });
-    } catch (err: any) {
-      setErrorMessage(err.message || 'Registration failed');
-      showToast('error', 'Registration Failed', err.message || 'Failed to create account');
     } finally {
       setIsLoading(false);
     }
@@ -87,6 +67,15 @@ export const AdminLoginPage: React.FC = () => {
     [from, navigate, setSession, showToast]
   );
 
+  // Staff signing in with Google still owe a 2FA step; the secure login page runs it.
+  const handleGoogleChallenge = useCallback(
+    (challenge: LoginChallenge) => {
+      showToast('info', 'Two-factor step required', 'Finish signing in on the secure login page.');
+      navigate('/login', { state: { from, email: challenge.user.email, challenge } });
+    },
+    [from, navigate, showToast]
+  );
+
   return (
     <div className="min-h-screen bg-[#F4EFE6] flex flex-col justify-between font-['Plus_Jakarta_Sans',sans-serif] text-[#1F1C18]">
       <AdminAuthHeader />
@@ -98,7 +87,7 @@ export const AdminLoginPage: React.FC = () => {
 
 
             <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-              {mode === 'login' ? 'Admin Sign In' : 'Create Admin Account'}
+              Admin Sign In
             </h1>
             <p className="text-xs sm:text-sm text-slate-500">
               Sign in to manage products, orders, and pricing
@@ -109,39 +98,6 @@ export const AdminLoginPage: React.FC = () => {
             <ActiveSessionBanner user={user} onLogout={logout} />
           )}
 
-          <div className="flex bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs font-bold">
-            <button
-              type="button"
-              onClick={() => {
-                setMode('login');
-                setErrorMessage(null);
-              }}
-              className={`flex-1 py-2 rounded-lg transition-all flex items-center justify-center gap-1.5 ${
-                mode === 'login'
-                  ? 'bg-white text-slate-900 shadow-sm border border-slate-200'
-                  : 'text-slate-500 hover:text-slate-900'
-              }`}
-            >
-              <LogIn className="w-3.5 h-3.5 text-teal-600" />
-              <span>Sign In</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMode('register');
-                setErrorMessage(null);
-              }}
-              className={`flex-1 py-2 rounded-lg transition-all flex items-center justify-center gap-1.5 ${
-                mode === 'register'
-                  ? 'bg-white text-slate-900 shadow-sm border border-slate-200'
-                  : 'text-slate-500 hover:text-slate-900'
-              }`}
-            >
-              <UserPlus className="w-3.5 h-3.5 text-teal-600" />
-              <span>Create Account</span>
-            </button>
-          </div>
-
           {errorMessage && (
             <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-start gap-2.5 animate-scale-up">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600" />
@@ -150,23 +106,19 @@ export const AdminLoginPage: React.FC = () => {
 
           )}
 
-          {mode === 'login' && <DemoAccountsPicker onSelectAccount={handleQuickFill} />}
+          <DemoAccountsPicker onSelectAccount={handleQuickFill} />
 
           <AdminAuthForm
-            mode={mode}
-            name={name}
-            setName={setName}
             email={email}
             setEmail={setEmail}
             password={password}
             setPassword={setPassword}
-            role={role}
-            setRole={setRole}
             showPassword={showPassword}
             setShowPassword={setShowPassword}
             isLoading={isLoading}
-            onSubmit={mode === 'login' ? handleLoginSubmit : handleRegisterSubmit}
+            onSubmit={handleLoginSubmit}
             onGoogleSession={handleGoogleSession}
+            onGoogleChallenge={handleGoogleChallenge}
             onGoogleError={(message) => {
               setIsLoading(false);
               setErrorMessage(message);

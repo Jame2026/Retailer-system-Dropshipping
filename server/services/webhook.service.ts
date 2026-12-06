@@ -1,6 +1,7 @@
 import { OrderStatus } from '@prisma/client';
 import { prisma } from '../database/client.js';
 import { logger } from '../utils/logger.js';
+import { transitionOrder } from './order.stateMachine.js';
 
 const CJ_STATUS_MAP: Record<string, OrderStatus> = {
   CREATED: OrderStatus.SUPPLIER_PROCESSING,
@@ -33,6 +34,16 @@ async function upsertCjTracking(orderId: string, existingId: string | undefined,
   });
 }
 
+/** Apply a supplier-reported status through the state machine; out-of-order or backwards events are ignored. */
+async function moveOrder(orderId: string, current: OrderStatus, to: OrderStatus, data: Record<string, unknown> = {}) {
+  if (current === to) return;
+  // Skipped while a dispatch holds the lock; the tracking sync job reconciles later.
+  const result = await transitionOrder(orderId, to, { data });
+  if (!result.ok) {
+    logger.warn({ orderId, from: result.current, to }, 'Ignored CJ webhook status change that the order state does not allow');
+  }
+}
+
 export class WebhookService {
   async handleLogisticEvent(params: Record<string, any>) {
     const orderIdOrNum = params.orderId || params.storeOrderNumbers?.[0];
@@ -47,10 +58,7 @@ export class WebhookService {
     if (!order) return;
 
     await upsertCjTracking(order.id, order.fulfillments[0]?.id, trackingNum, logisticName);
-    await prisma.order.update({
-      where: { id: order.id },
-      data: { status: OrderStatus.SHIPPED },
-    });
+    await moveOrder(order.id, order.status, OrderStatus.SHIPPED);
     logger.info({ orderId: order.id, trackingNum }, 'Updated order from CJ LOGISTIC webhook');
   }
 
@@ -79,18 +87,18 @@ export class WebhookService {
       await upsertCjTracking(order.id, order.fulfillments[0]?.id, trackNumber, params.logisticName || 'USPS');
     }
 
-    const mappedStatus = trackNumber ? OrderStatus.SHIPPED : CJ_STATUS_MAP[rawStatus];
-    const updateData: Record<string, any> = {};
-    if (mappedStatus && mappedStatus !== order.status) {
-      updateData.status = mappedStatus;
-      if (mappedStatus === OrderStatus.CANCELLED) updateData.cancelledAt = new Date();
-    }
     if (cjOrderId && !order.supplierOrderId) {
-      updateData.supplierOrderId = cjOrderId;
+      await prisma.order.updateMany({ where: { id: order.id, supplierOrderId: null }, data: { supplierOrderId: cjOrderId } });
     }
 
-    if (Object.keys(updateData).length > 0) {
-      await prisma.order.update({ where: { id: order.id }, data: updateData });
+    const mappedStatus = trackNumber ? OrderStatus.SHIPPED : CJ_STATUS_MAP[rawStatus];
+    if (mappedStatus) {
+      await moveOrder(
+        order.id,
+        order.status,
+        mappedStatus,
+        mappedStatus === OrderStatus.CANCELLED ? { cancelledAt: new Date() } : {}
+      );
     }
     logger.info({ orderId: order.id, rawStatus, mappedStatus, trackNumber }, 'Updated order from CJ ORDER webhook');
   }

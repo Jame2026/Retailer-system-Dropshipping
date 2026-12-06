@@ -23,6 +23,50 @@ import {
 
 const GENERIC_LOGIN_ERROR = 'Invalid email or password';
 
+type SignInUser = NonNullable<Awaited<ReturnType<typeof findAdminUser>>>;
+
+/**
+ * The step after a user has proved who they are (password or Google).
+ * Every sign-in method goes through here so staff can never skip 2FA.
+ */
+async function completeSignIn(user: SignInUser) {
+  const settings = await settingsService.getAll();
+  const profile = toProfile(user);
+
+  if (!settings['auth.requireOtp'] || user.role === 'customer') {
+    await markLoggedIn(user.id);
+    return { status: 'authenticated' as const, token: signAccessToken(profile), user: profile };
+  }
+
+  if (user.totpEnabled && user.totpSecret) {
+    return {
+      status: 'otp_required' as const,
+      otpSession: await signPurposeToken(user, 'otp'),
+      user: profile,
+    };
+  }
+
+  let secret = user.totpSecret;
+  if (!secret) {
+    secret = generateTotpSecret();
+    await prisma.adminUser.update({ where: { id: user.id }, data: { totpSecret: secret } });
+  }
+
+  return {
+    status: '2fa_setup_required' as const,
+    setupToken: await signPurposeToken(user, '2fa-setup'),
+    secret,
+    otpauthUri: otpauthUri({
+      secret,
+      account: user.email,
+      issuer: env.OTP_ISSUER,
+      step: settings['auth.otpStepSeconds'],
+      digits: settings['auth.otpLength'],
+    }),
+    user: profile,
+  };
+}
+
 export class LoginController {
 
   async login(req: Request, res: Response, next: NextFunction) {
@@ -48,50 +92,7 @@ export class LoginController {
         });
       }
 
-      const settings = await settingsService.getAll();
-      const profile = toProfile(user);
-
-      if (!settings['auth.requireOtp'] || user.role === 'customer') {
-        await markLoggedIn(user.id);
-        return res.status(200).json({
-          success: true,
-          data: { status: 'authenticated', token: signAccessToken(profile), user: profile },
-        });
-      }
-
-      if (user.totpEnabled && user.totpSecret) {
-        return res.status(200).json({
-          success: true,
-          data: {
-            status: 'otp_required',
-            otpSession: await signPurposeToken(user, 'otp'),
-            user: profile,
-          },
-        });
-      }
-
-      let secret = user.totpSecret;
-      if (!secret) {
-        secret = generateTotpSecret();
-        await prisma.adminUser.update({ where: { id: user.id }, data: { totpSecret: secret } });
-      }
-
-      return res.status(200).json({
-        success: true,
-        data: {
-          status: '2fa_setup_required',
-          setupToken: await signPurposeToken(user, '2fa-setup'),
-          secret,
-          otpauthUri: otpauthUri({
-            secret,
-            account: user.email,
-            issuer: env.OTP_ISSUER,
-            step: settings['auth.otpStepSeconds'],
-            digits: settings['auth.otpLength'],
-          }),
-          user: profile,
-        },
-      });
+      return res.status(200).json({ success: true, data: await completeSignIn(user) });
     } catch (error) {
       return next(error);
     }
@@ -160,7 +161,7 @@ export class LoginController {
             email: googleProfile.email,
             name: googleProfile.name,
             passwordHash: await bcrypt.hash(randomBytes(32).toString('hex'), 10),
-            role: 'operator',
+            role: 'customer',
             avatarUrl: googleProfile.picture ?? null,
           },
         });
@@ -172,13 +173,8 @@ export class LoginController {
         });
       }
 
-      await markLoggedIn(user.id);
-      const profile = toProfile(user);
-      logger.info({ email: user.email }, 'Google sign-in succeeded');
-      return res.status(200).json({
-        success: true,
-        data: { status: 'authenticated', token: signAccessToken(profile), user: profile },
-      });
+      logger.info({ email: user.email, role: user.role }, 'Google identity verified');
+      return res.status(200).json({ success: true, data: await completeSignIn(user) });
     } catch (error) {
       return next(error);
     }

@@ -1,9 +1,11 @@
 import { Router } from 'express';
 import { webhookController } from '../../controllers/webhook.controller.js';
+import { verifyCjWebhook } from '../../middleware/verifyCjWebhook.js';
 
 const router = Router();
 
-router.post('/', webhookController.handleSupplierWebhook.bind(webhookController));
-router.post('/cj', webhookController.handleSupplierWebhook.bind(webhookController));
+const handle = webhookController.handleSupplierWebhook.bind(webhookController);
+router.post('/', verifyCjWebhook, handle);
+router.post('/cj', verifyCjWebhook, handle);
 
 export default router;

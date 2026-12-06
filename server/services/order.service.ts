@@ -5,29 +5,50 @@ import { cjOrder } from '../integrations/cj/cj.order.js';
 import { logger } from '../utils/logger.js';
 import { orderDispatcher } from './order.dispatcher.js';
 import { ingestStoreOrder } from './order.ingest.js';
+import { isDispatchLockStale, transitionOrder } from './order.stateMachine.js';
+
+function httpError(statusCode: number, message: string) {
+  return Object.assign(new Error(message), { statusCode });
+}
 
 export class OrderService {
   async createStoreOrder(payload: Parameters<typeof ingestStoreOrder>[0]) {
     return ingestStoreOrder(payload);
   }
 
-  async cancelOrder(orderId: string, reason?: string) {
+  /**
+   * Cancel an order. `from` narrows which statuses may be cancelled (customers:
+   * only PENDING_HOLD). An order that is mid-dispatch cannot be cancelled, and
+   * an order already at CJ is only cancelled locally once CJ accepts the cancel.
+   */
+  async cancelOrder(orderId: string, reason?: string, opts: { from?: OrderStatus[] } = {}) {
     const order = await prisma.order.findUnique({ where: { id: orderId } });
     if (!order) {
       logger.warn({ orderId }, 'Cancellation requested for unknown order');
       return null;
     }
+    if (order.dispatchLockedAt) {
+      throw httpError(409, 'Order is being sent to the supplier right now. Try again in a minute.');
+    }
+    if (opts.from && !opts.from.includes(order.status)) {
+      throw httpError(409, `Order cannot be cancelled while ${order.status}`);
+    }
     if (order.supplierOrderId && order.supplierType === SupplierType.CJ) {
-      try {
-        await cjOrder.cancelOrder(order.supplierOrderId);
-      } catch (err: any) {
-        logger.error({ orderId: order.id, err: err.message }, 'Failed to cancel order with CJ supplier');
+      const res = await cjOrder.cancelOrder(order.supplierOrderId).catch((err: Error) => ({ result: false, message: err.message }));
+      if (!res?.result) {
+        logger.error({ orderId: order.id, res }, 'CJ did not accept the cancellation');
+        throw httpError(502, `CJ did not accept the cancellation: ${res?.message || 'unknown error'}`);
       }
     }
-    return prisma.order.update({
-      where: { id: order.id },
-      data: { status: OrderStatus.CANCELLED, cancelledAt: new Date(), manualReviewNotes: reason || 'Cancelled' },
+
+    const result = await transitionOrder(order.id, OrderStatus.CANCELLED, {
+      from: opts.from,
+      data: { cancelledAt: new Date(), manualReviewNotes: reason || 'Cancelled' },
     });
+    if (!result.ok) {
+      throw httpError(409, `Order cannot be cancelled while ${result.current ?? 'missing'}`);
+    }
+    return result.order;
   }
 
   async dispatchOrderToSupplier(orderId: string, forceSupplier?: SupplierType) {
@@ -45,14 +66,25 @@ export class OrderService {
         return await this.dispatchOrderToSupplier(orderId, targetSupplier);
       case 'CANCEL':
         return await this.cancelOrder(order.id, notes);
-      case 'SET_MANUAL_REVIEW':
-        return await prisma.order.update({
-          where: { id: orderId },
+      case 'SET_MANUAL_REVIEW': {
+        // An order mid-dispatch can only be flagged once its lock is stale (the dispatch crashed).
+        if (order.dispatchLockedAt && !isDispatchLockStale(order.dispatchLockedAt)) {
+          throw httpError(409, 'Order is being sent to the supplier right now. Try again in a minute.');
+        }
+        const result = await transitionOrder(orderId, OrderStatus.MANUAL_REVIEW, {
+          where: { dispatchLockedAt: order.dispatchLockedAt },
           data: {
-            status: OrderStatus.MANUAL_REVIEW,
-            manualReviewNotes: notes || 'Flagged for manual review by admin',
+            dispatchLockedAt: null,
+            manualReviewNotes: order.dispatchLockedAt
+              ? `${notes || 'Flagged for manual review by admin'} (a dispatch crashed: check the supplier before retrying)`
+              : notes || 'Flagged for manual review by admin',
           },
         });
+        if (!result.ok && result.current !== OrderStatus.MANUAL_REVIEW) {
+          throw httpError(409, `Order cannot move to manual review while ${result.current ?? 'missing'}`);
+        }
+        return result.order;
+      }
       default:
         throw new Error(`Unsupported action: ${action}`);
     }
@@ -70,9 +102,9 @@ export class OrderService {
     const detail = await cjOrder.getOrderDetail(order.supplierOrderId);
     if (!detail) return order;
 
-    const dataToUpdate: any = {};
+    let target: OrderStatus | null = null;
     if (detail.trackNumber) {
-      dataToUpdate.status = OrderStatus.SHIPPED;
+      target = OrderStatus.SHIPPED;
       const existingFulfillment = order.fulfillments.find((f) => f.trackingNumber === detail.trackNumber);
       if (!existingFulfillment) {
         await prisma.fulfillment.create({
@@ -87,18 +119,20 @@ export class OrderService {
         });
       }
     } else if (detail.orderStatus === 'IN_PROCESS' || detail.orderStatus === 'PROCESSING') {
-      dataToUpdate.status = OrderStatus.SUPPLIER_PROCESSING;
+      target = OrderStatus.SUPPLIER_PROCESSING;
     }
 
-    if (Object.keys(dataToUpdate).length > 0) {
-      return await prisma.order.update({
-        where: { id: order.id },
-        data: dataToUpdate,
-        include: { fulfillments: true, items: { include: { skuMapping: true } } },
-      });
+    if (target && target !== order.status) {
+      const result = await transitionOrder(order.id, target);
+      if (!result.ok) {
+        logger.warn({ orderId: order.id, from: result.current, to: target }, 'Ignored CJ status that would move the order backwards');
+      }
     }
 
-    return order;
+    return prisma.order.findUnique({
+      where: { id: order.id },
+      include: { fulfillments: true, items: { include: { skuMapping: true } } },
+    });
   }
 
   async updateOrderAddress(orderId: string, address: {

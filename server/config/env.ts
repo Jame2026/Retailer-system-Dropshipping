@@ -30,6 +30,8 @@ const envSchema = z.object({
   CJ_API_KEY: z.string().min(1, 'CJ_API_KEY is required'),
   CJ_BASE_URL: z.string().url().default('https://developers.cjdropshipping.com/api2.0/v1'),
   CJ_SANDBOX_MODE: boolFromEnv(false),
+  // Secret CJ signs webhook pushes with (your CJ openId). Falls back to the openId the CJ client fetched.
+  CJ_WEBHOOK_OPEN_ID: z.string().optional().default(''),
 
   ZENDROP_API_KEY: z.string().optional().or(z.literal('')),
   ZENDROP_BASE_URL: z.string().url().default('https://api.zendrop.com/v1'),

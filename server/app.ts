@@ -2,6 +2,7 @@ import express, { Express, Request, Response } from 'express';
 import cors from 'cors';
 import routes from './routes/index.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import { captureRawBody } from './middleware/verifyCjWebhook.js';
 import { env } from './config/env.js';
 
 const DEV_ORIGINS = [
@@ -34,6 +35,8 @@ export function createApp(): Express {
   app.use(
     express.json({
       limit: '1mb',
+      // Supplier webhooks are verified against the exact bytes that were signed.
+      verify: captureRawBody,
     })
   );
 

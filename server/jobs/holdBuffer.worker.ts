@@ -29,16 +29,13 @@ export async function processHoldBufferQueue() {
 
   for (const order of eligibleOrders) {
     try {
-
-      await prisma.order.update({
-        where: { id: order.id },
-        data: {
-          status: OrderStatus.PROCESSING,
-          releasedAt: now,
-        },
-      });
-
-      await orderService.dispatchOrderToSupplier(order.id);
+      // The dispatcher claims the order (PENDING_HOLD -> PROCESSING) atomically, so a
+      // customer cancel that lands first wins and this order is skipped.
+      const result = await orderService.dispatchOrderToSupplier(order.id);
+      if (result.status === OrderStatus.PENDING_HOLD || result.status === OrderStatus.CANCELLED) continue;
+      if (!result.releasedAt) {
+        await prisma.order.updateMany({ where: { id: order.id, releasedAt: null }, data: { releasedAt: now } });
+      }
       releasedCount++;
     } catch (error: any) {
       logger.error({ orderId: order.id, error: error.message }, 'Failed releasing buffered order to supplier');

@@ -3,6 +3,7 @@ import { FulfillmentStatus, OrderStatus, SupplierType } from '@prisma/client';
 import { cjOrder } from '../integrations/cj/cj.order.js';
 import { zendropClient } from '../integrations/zendrop/zendrop.client.js';
 import { logger } from '../utils/logger.js';
+import { transitionOrder } from './order.stateMachine.js';
 
 export class FulfillmentService {
 
@@ -59,12 +60,10 @@ export class FulfillmentService {
             });
           }
 
-          await prisma.order.update({
-            where: { id: order.id },
-            data: {
-              status: OrderStatus.SHIPPED,
-            },
-          });
+          const moved = await transitionOrder(order.id, OrderStatus.SHIPPED);
+          if (!moved.ok) {
+            logger.warn({ orderId: order.id, current: moved.current }, 'Tracking found but order could not move to SHIPPED');
+          }
 
           syncCount++;
           logger.info(

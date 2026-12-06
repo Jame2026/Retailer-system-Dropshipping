@@ -75,6 +75,7 @@ model Order {
   holdExpiresAt         DateTime
   releasedAt            DateTime?
   dispatchedAt          DateTime?
+  dispatchLockedAt      DateTime?
   cancelledAt           DateTime?
 
   supplierType          SupplierType?

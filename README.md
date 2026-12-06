@@ -38,6 +38,22 @@ npm run dev
 
 ---
 
+## 📦 CJ webhooks and order dispatch
+
+- **Webhook signatures.** `POST /webhooks/cj` only accepts events whose `sign` header is
+  `Base64(HMAC-SHA256(raw body, openId))`, as CJ documents. Set `CJ_WEBHOOK_OPEN_ID` in
+  `server/.env` to your CJ openId (returned by CJ's getAccessToken). Without it every event is refused (503).
+  CJ's registration check is still answered with 200.
+- **Strict SKU mapping.** An order is only sent to a supplier when every line has an active SKU
+  mapping and, for CJ, one exact variant. Anything else goes to Manual Review with the reason.
+- **Dispatch lock.** Each dispatch claims the order first (`dispatchLockedAt`), so a double click,
+  the hold worker and the retry job can never send the same order twice. If a supplier call fails
+  without a clear answer, the order goes to Manual Review and is never retried automatically.
+- **Order states.** Allowed status changes live in `server/services/order.stateMachine.ts`. Every
+  status write goes through it, so late or out-of-order webhooks cannot move an order backwards.
+
+---
+
 ## 🔐 Admin Authentication (OTP / 2FA)
 
 Login is a two-step flow protected by rate limiting and TOTP (RFC 6238,

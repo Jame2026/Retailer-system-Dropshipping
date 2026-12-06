@@ -52,7 +52,9 @@ export class CustomerOrderController {
         });
       }
 
-      const cancelled = await orderService.cancelOrder(order.id, 'Cancelled by customer within hold window');
+      const cancelled = await orderService.cancelOrder(order.id, 'Cancelled by customer within hold window', {
+        from: [OrderStatus.PENDING_HOLD],
+      });
       return res.status(200).json({ success: true, data: cancelled });
     } catch (error) {
       return next(error);

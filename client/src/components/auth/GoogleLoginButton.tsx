@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { authService, AdminProfile } from '../../services/authService.js';
+import { authService, AdminProfile, LoginChallenge } from '../../services/authService.js';
 import { env } from '../../config/env.js';
 
 declare global {
@@ -52,9 +52,11 @@ function loadGis(): Promise<void> {
 export interface GoogleLoginButtonProps {
   onSession: (token: string, user: AdminProfile) => void;
   onError: (message: string) => void;
+  /** Staff accounts get a 2FA step instead of a session. Without this, it is reported as an error. */
+  onChallenge?: (challenge: LoginChallenge) => void;
 }
 
-export const GoogleLoginButton: React.FC<GoogleLoginButtonProps> = ({ onSession, onError }) => {
+export const GoogleLoginButton: React.FC<GoogleLoginButtonProps> = ({ onSession, onError, onChallenge }) => {
   const buttonRef = useRef<HTMLDivElement>(null);
   const busyRef = useRef(false);
   const [scriptError, setScriptError] = useState('');
@@ -63,8 +65,10 @@ export const GoogleLoginButton: React.FC<GoogleLoginButtonProps> = ({ onSession,
   // when the measured width changes — not on every parent render.
   const onSessionRef = useRef(onSession);
   const onErrorRef = useRef(onError);
+  const onChallengeRef = useRef(onChallenge);
   onSessionRef.current = onSession;
   onErrorRef.current = onError;
+  onChallengeRef.current = onChallenge;
 
   useEffect(() => {
     if (!env.VITE_GOOGLE_CLIENT_ID) return;
@@ -81,8 +85,14 @@ export const GoogleLoginButton: React.FC<GoogleLoginButtonProps> = ({ onSession,
             if (busyRef.current) return;
             busyRef.current = true;
             try {
-              const session = await authService.googleLogin(credential);
-              onSessionRef.current(session.token, session.user);
+              const result = await authService.googleLogin(credential);
+              if (result.status === 'authenticated') {
+                onSessionRef.current(result.token, result.user);
+              } else if (onChallengeRef.current) {
+                onChallengeRef.current(result);
+              } else {
+                onErrorRef.current('This account needs two-factor sign-in. Use the admin login page.');
+              }
             } catch (err) {
               onErrorRef.current(err instanceof Error ? err.message : 'Google sign-in failed');
             } finally {

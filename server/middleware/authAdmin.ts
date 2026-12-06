@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env.js';
 import { logger } from '../utils/logger.js';
+import { getActiveUser } from '../services/auth/admin.service.js';
 
 export interface AdminAuthPayload {
   adminId: string;
@@ -77,4 +78,21 @@ export function requireStaff(req: AuthenticatedRequest, res: Response, next: Nex
     });
   }
   return next();
+}
+
+/**
+ * Only an active superadmin may continue. Reads the role from the database,
+ * not the token, so a demoted or deactivated account loses access at once.
+ * Must run after authAdmin.
+ */
+export async function requireSuperadmin(req: AuthenticatedRequest, res: Response, next: NextFunction) {
+  try {
+    const current = req.user ? await getActiveUser(req.user.adminId) : null;
+    if (!current || current.role !== 'superadmin') {
+      return res.status(403).json({ success: false, error: 'Superadmin role required for this action.' });
+    }
+    return next();
+  } catch (error) {
+    return next(error);
+  }
 }

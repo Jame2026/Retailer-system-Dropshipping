@@ -5,6 +5,7 @@ import { prisma } from '../database/client.js';
 import { env } from '../config/env.js';
 import { logger } from '../utils/logger.js';
 import { AuthenticatedRequest } from '../middleware/authAdmin.js';
+import { registerStaffSchema } from '../validators/auth.validator.js';
 
 export class AuthController {
   static async login(req: Request, res: Response, next: NextFunction) {
@@ -135,22 +136,15 @@ export class AuthController {
     }
   }
 
+  /**
+   * Create a staff account. Route is guarded by authAdmin + requireSuperadmin.
+   * Returns the new user only: the superadmin stays signed in as themselves.
+   */
   static async register(req: Request, res: Response, next: NextFunction) {
     try {
-      const { email, password, name, role } = req.body;
+      const { email, password, name, role } = registerStaffSchema.parse(req.body);
 
-      if (!email || !password || !name) {
-        return res.status(400).json({
-          success: false,
-          error: 'Email, password, and name are required',
-        });
-      }
-
-      const normalizedEmail = email.trim().toLowerCase();
-      const existing = await (prisma as any).adminUser.findUnique({
-        where: { email: normalizedEmail },
-      });
-
+      const existing = await (prisma as any).adminUser.findUnique({ where: { email } });
       if (existing) {
         return res.status(409).json({
           success: false,
@@ -158,30 +152,15 @@ export class AuthController {
         });
       }
 
-      const passwordHash = bcrypt.hashSync(password, 10);
+      const passwordHash = await bcrypt.hash(password, 10);
       const newUser = await (prisma as any).adminUser.create({
-        data: {
-          email: normalizedEmail,
-          passwordHash,
-          name: name.trim(),
-          role: role || 'operator',
-          isActive: true,
-        },
+        data: { email, passwordHash, name, role, isActive: true },
       });
 
-      const token = jwt.sign(
-        {
-          adminId: newUser.id,
-          email: newUser.email,
-          role: newUser.role,
-        },
-        env.JWT_SECRET,
-        { expiresIn: '7d' }
-      );
+      logger.info({ email: newUser.email, role: newUser.role }, 'Staff account created by superadmin');
 
       return res.status(201).json({
         success: true,
-        token,
         user: {
           id: newUser.id,
           email: newUser.email,

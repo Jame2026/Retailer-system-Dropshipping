@@ -82,3 +82,18 @@ export const updateSettingsSchema = z
   .partial();
 
 export type UpdateSettingsInput = z.infer<typeof updateSettingsSchema>;
+
+export const STAFF_ROLES = ['superadmin', 'operator', 'support'] as const;
+
+export const registerStaffSchema = z.object({
+  email: z.string().trim().toLowerCase().email('Valid email is required').max(254),
+  password: z
+    .string()
+    .min(8, 'Password must be at least 8 characters')
+    .max(200)
+    .refine((v) => /[a-zA-Z]/.test(v) && /\d/.test(v), {
+      message: 'Password must contain letters and numbers',
+    }),
+  name: z.string().trim().min(1, 'Name is required').max(100),
+  role: z.enum(STAFF_ROLES).default('operator'),
+});

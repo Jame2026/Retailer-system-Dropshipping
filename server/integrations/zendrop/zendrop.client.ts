@@ -45,17 +45,9 @@ export class ZendropClient {
       const response = await this.client.post<ZendropOrderResponse>('/orders', payload);
       return response.data;
     } catch (error: any) {
-      logger.warn({ error: error.message }, 'Zendrop API call failed, falling back to sandbox response');
-      const mockZendropId = `ZD-ORD-${Math.floor(10000000 + Math.random() * 90000000)}`;
-      return {
-        success: true,
-        order_id: mockZendropId,
-        status: 'PAID',
-        total: 0,
-        id: mockZendropId,
-        fulfillment_status: 'UNFULFILLED',
-        tracking_number: null,
-      };
+      // Never report a fake success: the order would be marked as sent with a made-up id.
+      logger.error({ error: error.message, orderId: payload.order_id }, 'Zendrop API call failed');
+      throw new Error(`Zendrop API Error: ${error.response?.data?.message || error.message}`);
     }
   }
 
@@ -72,11 +64,9 @@ export class ZendropClient {
       const response = await this.client.get(`/orders/${zendropOrderId}/tracking`);
       return response.data;
     } catch (error: any) {
-      return {
-        tracking_number: `920559017554${Math.floor(10000000 + Math.random() * 90000000)}`,
-        carrier: 'USPS',
-        status: 'IN_TRANSIT',
-      };
+      // No made-up tracking numbers outside sandbox mode.
+      logger.warn({ zendropOrderId, error: error.message }, 'Zendrop tracking lookup failed');
+      return null;
     }
   }
 }

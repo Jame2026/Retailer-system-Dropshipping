@@ -126,11 +126,11 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   }): Promise<AdminUser> => {
     try {
       const response = await apiClient.post('/api/auth/register', data);
+      // Superadmin-only: creates a staff account and leaves the caller signed in as themselves.
       const payload = unwrap(response.data);
-      if (!payload?.token || !payload?.user) {
+      if (!payload?.user) {
         throw new Error(payload?.error || 'Registration failed in database');
       }
-      setSession(data.email, payload.token, payload.user as AdminUser);
       return payload.user as AdminUser;
     } catch (err: any) {
       throw err instanceof Error ? err : new Error('Registration failed in database');

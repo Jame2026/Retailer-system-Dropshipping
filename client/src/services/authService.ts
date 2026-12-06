@@ -20,6 +20,9 @@ export type LoginResult =
       user: AdminProfile;
     };
 
+/** A sign-in that still needs a 2FA step before a session is issued. */
+export type LoginChallenge = Exclude<LoginResult, { status: 'authenticated' }>;
+
 export interface AuthSession {
   token: string;
   user: AdminProfile;
@@ -58,11 +61,11 @@ export const authService = {
     return response.data.data as AuthSession;
   },
 
-  async googleLogin(credential: string): Promise<AuthSession> {
-    const response = await apiClient.post<ApiResponse<AuthSession>>('/api/auth/google', {
+  async googleLogin(credential: string): Promise<LoginResult> {
+    const response = await apiClient.post<ApiResponse<LoginResult>>('/api/auth/google', {
       credential,
     });
-    return response.data.data as AuthSession;
+    return response.data.data as LoginResult;
   },
 
   async setup2fa(setupToken: string): Promise<{ secret: string; otpauthUri: string }> {

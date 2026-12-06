@@ -17,14 +17,20 @@ export interface ResolvedSupplierSKU {
 
 export class MappingService {
 
-  async resolveSku(storeSku: string, useBackup: boolean = false): Promise<ResolvedSupplierSKU | null> {
+  /**
+   * Find the supplier SKU for a store SKU. Only an active mapping counts: an
+   * unmapped SKU returns null so the order goes to manual review instead of
+   * being sent to a guessed product. With `supplier`, only a mapping slot for
+   * that supplier counts (primary first, then backup).
+   */
+  async resolveSku(storeSku: string, supplier?: SupplierType): Promise<ResolvedSupplierSKU | null> {
     const mapping = await prisma.skuMapping.findUnique({
       where: { storeSku, isActive: true },
     });
+    if (!mapping) return null;
 
-    if (mapping) {
-      if (!useBackup && mapping.primarySupplierSku) {
-        return {
+    const primary: ResolvedSupplierSKU | null = mapping.primarySupplierSku
+      ? {
           supplier: mapping.primarySupplier,
           supplierSku: mapping.primarySupplierSku,
           supplierPid: mapping.primarySupplierPid,
@@ -32,32 +38,23 @@ export class MappingService {
           costPrice: mapping.primaryCostPrice,
           shippingCost: mapping.primaryShippingCost,
           priority: 1,
-        };
-      }
+        }
+      : null;
+    const backup: ResolvedSupplierSKU | null =
+      mapping.backupSupplierSku && mapping.backupSupplier
+        ? {
+            supplier: mapping.backupSupplier,
+            supplierSku: mapping.backupSupplierSku,
+            supplierPid: mapping.backupSupplierPid,
+            supplierVid: mapping.backupSupplierVid,
+            costPrice: mapping.backupCostPrice || mapping.primaryCostPrice,
+            shippingCost: mapping.backupShippingCost || mapping.primaryShippingCost,
+            priority: 2,
+          }
+        : null;
 
-      if (mapping.backupSupplierSku && mapping.backupSupplier) {
-        return {
-          supplier: mapping.backupSupplier,
-          supplierSku: mapping.backupSupplierSku,
-          supplierPid: mapping.backupSupplierPid,
-          supplierVid: mapping.backupSupplierVid,
-          costPrice: mapping.backupCostPrice || mapping.primaryCostPrice,
-          shippingCost: mapping.backupShippingCost || mapping.primaryShippingCost,
-          priority: 2,
-        };
-      }
-    }
-
-    // All products from the CJ API are automatically added to the store
-    const cleanedSku = storeSku.replace(/^CJ-/, '');
-    return {
-      supplier: SupplierType.CJ,
-      supplierSku: cleanedSku,
-      supplierPid: cleanedSku,
-      costPrice: 10.0,
-      shippingCost: 3.5,
-      priority: 1,
-    };
+    if (!supplier) return primary ?? backup;
+    return [primary, backup].find((slot) => slot?.supplier === supplier) ?? null;
   }
 
   async upsertMapping(data: CreateSkuMappingDTO) {

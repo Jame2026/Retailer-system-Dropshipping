@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { GoogleLoginButton } from '../components/auth/GoogleLoginButton.js';
 import { CredentialsStage } from '../components/auth/CredentialsStage.js';
@@ -6,7 +6,7 @@ import { OtpStage } from '../components/auth/OtpStage.js';
 import { TwoFactorSetupStage } from '../components/auth/TwoFactorSetupStage.js';
 import { useAuth } from '../context/AuthContext.js';
 import { useNotification } from '../context/NotificationContext.js';
-import { authService, AdminProfile } from '../services/authService.js';
+import { authService, AdminProfile, LoginChallenge, LoginResult } from '../services/authService.js';
 import { ShieldCheck } from 'lucide-react';
 import { Card } from '../components/common/Card.js';
 import { Logo } from '../components/common/Logo.js';
@@ -31,7 +31,7 @@ export const LoginPage: React.FC = () => {
   const { setSession } = useAuth();
   const { showToast } = useNotification();
 
-  const handoff = (location.state ?? {}) as { from?: string; email?: string };
+  const handoff = (location.state ?? {}) as { from?: string; email?: string; challenge?: LoginChallenge };
   const redirectTo = handoff.from || '/admin';
 
   const [stage, setStage] = useState<Stage>('credentials');
@@ -55,24 +55,35 @@ export const LoginPage: React.FC = () => {
     navigate(redirectTo, { replace: true });
   };
 
+  // Password and Google sign-in both land here, so both get the same 2FA steps.
+  const handleLoginResult = (result: LoginResult) => {
+    setError('');
+    if (result.status === 'authenticated') {
+      completeLogin(result.token, result.user);
+    } else if (result.status === 'otp_required') {
+      setOtpSession(result.otpSession);
+      setStage('otp');
+    } else {
+      setSetup({
+        setupToken: result.setupToken,
+        secret: result.secret,
+        otpauthUri: result.otpauthUri,
+      });
+      setStage('setup');
+    }
+  };
+
+  // A Google sign-in started on the admin page hands its pending 2FA step over here.
+  useEffect(() => {
+    if (handoff.challenge) handleLoginResult(handoff.challenge);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const handleCredentials = async (email: string, password: string) => {
     setLoading(true);
     setError('');
     try {
-      const result = await authService.login(email, password, 'admin');
-      if (result.status === 'authenticated') {
-        completeLogin(result.token, result.user);
-      } else if (result.status === 'otp_required') {
-        setOtpSession(result.otpSession);
-        setStage('otp');
-      } else {
-        setSetup({
-          setupToken: result.setupToken,
-          secret: result.secret,
-          otpauthUri: result.otpauthUri,
-        });
-        setStage('setup');
-      }
+      handleLoginResult(await authService.login(email, password, 'admin'));
     } catch (err) {
       fail(err instanceof Error ? err.message : 'Sign-in failed');
     } finally {
@@ -157,6 +168,7 @@ export const LoginPage: React.FC = () => {
               />
               <GoogleLoginButton
                 onSession={completeLogin}
+                onChallenge={handleLoginResult}
                 onError={(message) => {
                   setLoading(false);
                   setError(message);

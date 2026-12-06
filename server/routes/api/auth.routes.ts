@@ -7,7 +7,7 @@ import {
   customerAuthController,
 } from '../../controllers/auth/index.js';
 import { AuthController } from '../../controllers/auth.controller.js';
-import { authAdmin, requireStaff } from '../../middleware/authAdmin.js';
+import { authAdmin, requireStaff, requireSuperadmin } from '../../middleware/authAdmin.js';
 import { loginLimiter, otpLimiter, passwordLimiter } from '../../middleware/rateLimit.js';
 
 const router = Router();
@@ -36,7 +36,7 @@ router.post(
   accountController.changePassword.bind(accountController)
 );
 
-router.post('/register', loginLimiter, AuthController.register);
+router.post('/register', authAdmin, requireSuperadmin, AuthController.register);
 router.post('/customer-register', loginLimiter, customerAuthController.register.bind(customerAuthController));
 router.get('/users', authAdmin, requireStaff, AuthController.listUsers);
 
