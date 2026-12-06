@@ -1,0 +1,107 @@
+name: retailer-dropshipping
+
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+      POSTGRES_DB: ${DB_NAME:-retailer_dropshipping}
+    # No host port by default: containers reach it as `db:5432`. Publish it only
+    # if you need DBeaver/psql from Windows -- see docker-compose.override.yml.
+    volumes:
+      # postgres:18 stores data in a version-specific subdirectory, so the mount
+      # point is /var/lib/postgresql (not .../data as in older tags).
+      - db_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-retailer_dropshipping}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ./server
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-postgres}
+      DB_NAME: ${DB_NAME:-retailer_dropshipping}
+      DB_SSLMODE: ${DB_SSLMODE:-disable}
+      DB_MAX_OPEN_CONNS: ${DB_MAX_OPEN_CONNS:-20}
+      DB_MAX_IDLE_CONNS: ${DB_MAX_IDLE_CONNS:-10}
+      DB_CONN_MAX_LIFETIME: ${DB_CONN_MAX_LIFETIME:-30m}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env (32+ random chars)}
+      CJ_API_KEY: ${CJ_API_KEY:-dev_sandbox}
+      CJ_API_EMAIL: ${CJ_API_EMAIL:-}
+      CJ_BASE_URL: ${CJ_BASE_URL:-https://developers.cjdropshipping.com/api2.0/v1}
+      CJ_SANDBOX_MODE: ${CJ_SANDBOX_MODE:-false}
+      CJ_WEBHOOK_OPEN_ID: ${CJ_WEBHOOK_OPEN_ID:-}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080}
+      AUTH_REQUIRE_OTP: ${AUTH_REQUIRE_OTP:-true}
+      HOLD_BUFFER_HOURS: ${HOLD_BUFFER_HOURS:-6}
+      DEFAULT_MARKUP_MULTIPLIER: ${DEFAULT_MARKUP_MULTIPLIER:-2.5}
+      DEFAULT_SHIPPING_BUFFER_USD: ${DEFAULT_SHIPPING_BUFFER_USD:-3.0}
+      RUN_SEED: ${RUN_SEED:-false}
+    ports:
+      - "${API_PORT:-4100}:4000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    restart: unless-stopped
+
+  worker:
+    build:
+      context: ./server
+    depends_on:
+      db:
+        condition: service_healthy
+      api:
+        condition: service_started
+    # Same image as `api`; skips the migrate entrypoint because API already ran it.
+    entrypoint: ["node", "dist/worker.js"]
+    environment:
+      NODE_ENV: production
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-postgres}
+      DB_NAME: ${DB_NAME:-retailer_dropshipping}
+      DB_SSLMODE: ${DB_SSLMODE:-disable}
+      DB_MAX_OPEN_CONNS: ${DB_MAX_OPEN_CONNS:-20}
+      DB_MAX_IDLE_CONNS: ${DB_MAX_IDLE_CONNS:-10}
+      DB_CONN_MAX_LIFETIME: ${DB_CONN_MAX_LIFETIME:-30m}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env (32+ random chars)}
+      CJ_API_KEY: ${CJ_API_KEY:-dev_sandbox}
+      CJ_API_EMAIL: ${CJ_API_EMAIL:-}
+      CJ_BASE_URL: ${CJ_BASE_URL:-https://developers.cjdropshipping.com/api2.0/v1}
+      CJ_SANDBOX_MODE: ${CJ_SANDBOX_MODE:-false}
+      CJ_WEBHOOK_OPEN_ID: ${CJ_WEBHOOK_OPEN_ID:-}
+      HOLD_BUFFER_HOURS: ${HOLD_BUFFER_HOURS:-6}
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./client
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:4100}
+        VITE_APP_MODE: ${VITE_APP_MODE:-all}
+    depends_on:
+      api:
+        condition: service_started
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    restart: unless-stopped
+
+volumes:
+  db_data:

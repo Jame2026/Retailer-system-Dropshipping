@@ -10,9 +10,9 @@ const DB_NAME = process.env.DB_NAME || 'retailer_dropshipping';
 
 const pg = new EmbeddedPostgres({
   databaseDir: new URL('../.pgdata', import.meta.url).pathname.slice(1),
-  user: 'postgres',
-  password: 'postgres',
-  port: Number(process.env.PG_PORT || 5432),
+  user: process.env.DB_USER || 'postgres',
+  password: process.env.DB_PASSWORD || 'postgres',
+  port: Number(process.env.DB_PORT || 5432),
   persistent: true,
 });
 

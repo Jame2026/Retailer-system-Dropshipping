@@ -21,6 +21,9 @@ build/
 .pgdata/
 pg-dev.log
 
+# Docker
+.env.docker.local
+
 # Logs
 npm-debug.log*
 yarn-debug.log*

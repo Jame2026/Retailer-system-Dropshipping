@@ -9,18 +9,60 @@ dotenv.config({ path: path.resolve(__dirname, '..', '.env') });
 
 const databaseDir = path.join(__dirname, '..', '.pgdata');
 const DB_NAME = process.env.DB_NAME || 'retailer_dropshipping';
-const PG_PORT = Number(process.env.PG_PORT || 5432);
+const DB_USER = process.env.DB_USER || 'postgres';
+const DB_PASSWORD = process.env.DB_PASSWORD || 'postgres';
+const PG_PORT = Number(process.env.DB_PORT || 5432);
 
 const pg = new EmbeddedPostgres({
   databaseDir,
-  user: 'postgres',
-  password: 'postgres',
+  user: DB_USER,
+  password: DB_PASSWORD,
   port: PG_PORT,
   persistent: true,
 });
 
+// A previous `npm run dev` may still own the cluster. Starting a second
+// postmaster on the same data directory aborts with `lock file
+// "postmaster.pid" already exists`, which takes the whole concurrently run down.
+function readLockPid() {
+  try {
+    const raw = fs.readFileSync(path.join(databaseDir, 'postmaster.pid'), 'utf8');
+    const pid = Number(raw.split('\n')[0].trim());
+    return Number.isInteger(pid) && pid > 0 ? pid : null;
+  } catch {
+    return null;
+  }
+}
+
+function isProcessAlive(pid) {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+let ownsCluster = false;
+
 async function main() {
   const alreadyInitialised = fs.existsSync(path.join(databaseDir, 'PG_VERSION'));
+
+  const lockPid = readLockPid();
+  if (lockPid && isProcessAlive(lockPid)) {
+    console.log(`✅ PostgreSQL already running (PID ${lockPid}) on port ${PG_PORT}. Reusing it.`);
+    // `npm run dev` uses `concurrently -k`, which tears the whole stack down when
+    // any child exits. Stay alive so a second `npm run dev` reuses this cluster
+    // instead of taking the stack with it; the owner process still stops it.
+    setInterval(() => {}, 1 << 30);
+    return;
+  }
+
+  // A crashed postmaster can leave the pid file behind; it blocks startup.
+  if (lockPid) {
+    console.log(`Removing stale .pgdata/postmaster.pid (PID ${lockPid} is gone) ...`);
+    fs.rmSync(path.join(databaseDir, 'postmaster.pid'), { force: true });
+  }
 
   if (!alreadyInitialised) {
     console.log(`Initialising new Postgres cluster at ${databaseDir} ...`);
@@ -28,6 +70,7 @@ async function main() {
   }
 
   console.log('Starting embedded PostgreSQL ...');
+  ownsCluster = true;
   await pg.start();
 
   const client = pg.getPgClient();
@@ -41,23 +84,28 @@ async function main() {
   }
   await client.end();
 
-  console.log(`✅ PostgreSQL ready at postgresql://postgres:postgres@localhost:${PG_PORT}/${DB_NAME}`);
+  console.log(`✅ PostgreSQL ready at postgresql://${DB_USER}:***@localhost:${PG_PORT}/${DB_NAME}`);
   console.log('   Press Ctrl+C to stop.');
 }
 
-const shutdown = async () => {
-  try {
-    await pg.stop();
-  } catch {
+const shutdown = async (code = 0) => {
+  if (ownsCluster) {
+    try {
+      await pg.stop();
+    } catch {
 
+    }
   }
-  process.exit(0);
+  process.exit(code);
 };
-process.on('SIGINT', shutdown);
-process.on('SIGTERM', shutdown);
+process.on('SIGINT', () => shutdown(0));
+process.on('SIGTERM', () => shutdown(0));
 
 main().catch(async (err) => {
-  console.error('Failed to start embedded PostgreSQL:', err.message);
-  await shutdown();
-  process.exit(1);
+  const reason =
+    err instanceof Error
+      ? err.message
+      : `postgres exited before accepting connections (is port ${PG_PORT} already in use?)`;
+  console.error(`Failed to start embedded PostgreSQL: ${reason}`);
+  await shutdown(1);
 });

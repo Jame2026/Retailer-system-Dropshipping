@@ -15,17 +15,18 @@ Fullstack automated dropshipping platform with **CJ Dropshipping API 2.0** as th
 
 | Service | Port | Entry / Command |
 | :--- | :--- | :--- |
-| Embedded PostgreSQL | `5432` | `npm run db:start --prefix server` (`server/scripts/devDatabase.mjs`, data in `server/.pgdata/`) |
+| Embedded PostgreSQL | `5434` | `npm run db:start --prefix server` (`server/scripts/devDatabase.mjs`, port from `PG_PORT`, data in `server/.pgdata/`) |
 | Backend API Server | `4000` | `npm run dev --prefix server` (`server/server.ts`), health at `GET /health` |
 | Storefront Website (Customer) | `3000` | `npm run dev:store --prefix client` (`VITE_APP_MODE=storefront`, routes `/`, `/shop`, `/user`, `/account/login`) |
 | Admin Dashboard (Staff) | `3001` | `npm run dev:admin --prefix client` (`VITE_APP_MODE=admin`, routes `/admin/login`, `/login`, `/admin/*`, `/profile`) |
 | Background Worker | — | `npm run worker --prefix server` (`server/worker.ts`) |
+| **Docker stack (production-like)** | `db:5435`, `api:4100`, `web:8081` | `docker compose up -d --build` — see `DOCKER.md` |
 | **All 5 Concurrently** | — | `npm run dev` (from repo root) |
 
 ## 3. Environment & Configuration
 
 - **Server config** (`server/config/env.ts` validated by Zod from `server/.env`):
-  - `DATABASE_URL` / `DIRECT_URL` -> local embedded PostgreSQL (`retailer_dropshipping`).
+  - Database uses **flat variables**: `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `DB_SSLMODE`, `DB_MAX_OPEN_CONNS`, `DB_MAX_IDLE_CONNS`, `DB_CONN_MAX_LIFETIME`. `DATABASE_URL`/`DIRECT_URL` are derived from them (`config/env.ts` for the app, `prisma.config.ts` for the Prisma CLI); an explicit `DATABASE_URL` still wins for hosted poolers.
   - `CJ_API_KEY`, `CJ_BASE_URL` (`https://developers.cjdropshipping.com/api2.0/v1`), `CJ_API_EMAIL`.
   - `ZENDROP_API_KEY`, `ZENDROP_BASE_URL`.
   - `HOLD_BUFFER_HOURS` (default `6`), `DEFAULT_MARKUP_MULTIPLIER` (`2.5`), `DEFAULT_SHIPPING_BUFFER_USD` (`3.0`).
@@ -63,9 +64,17 @@ Fullstack automated dropshipping platform with **CJ Dropshipping API 2.0** as th
 2. **Line-Count Guard (`npm run lines`)**: `scripts/count-lines.mjs` enforces a **hard 200 non-empty line maximum** on all code files (`.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`, `.css`) across `client/src`, `server`, and `scripts` (`.prisma`/`.sql` files warn > 200 and fail > 250). Split large modules into helpers/subcomponents when approaching 200 lines.
 3. **CJ API Suspension (`1600014`)**: If live products suddenly return `0` items, check server logs for `code 1600014`. Reactivate at `https://www.cjdropshipping.com/my.html#/authorize/APIStores` or generate a new key at `https://www.cjdropshipping.com/my.html#/authorize/API`, update `CJ_API_KEY` in `server/.env`, and restart the server (to clear `cjMemoryCache`).
 4. **CJ Sandbox Mode**: Prefixing `CJ_API_KEY` with `sample_` or `dev_` routes CJ calls to `server/integrations/cj/cj.sandbox.ts` for offline/mock testing.
-5. **Windows Sandbox Behavior**:
+5. **Local Postgres Port Collisions**: `PG_PORT` in `server/.env` must point at a free port. On this machine `5432` is a Windows service (`postgresql-x64-19`) and `5433` is published by the `scholarbot-db` Docker container, so the embedded cluster uses `5434`. `scripts/devDatabase.mjs` now detects an already-running cluster (live PID in `.pgdata/postmaster.pid`) and reuses it while staying alive (required because `concurrently -k` kills the whole stack when any child exits), and it clears a stale `postmaster.pid` left by a crashed server before starting. `localhost:4000` and `127.0.0.1:4000` can resolve to *different* servers (IPv6 vs IPv4 listeners), so always confirm `/health` reports `"service":"Retailer Dropshipping Backend"`.
+6. **Windows Sandbox Behavior**:
    - Running `npm run test` inside a restricted sandbox passes unit tests (19/24) while `tests/e2e/googleAuthE2e.test.ts` (5 tests) fails with `EACCES` on `127.0.0.1` port binding. Run e2e tests or user-facing dev servers outside the sandbox when local port binding/browser access is needed.
-6. **Seeded Dev Accounts** (`server/prisma/seed.ts`):
+7. **Docker Deployment** (`docker-compose.yml`, see `DOCKER.md`):
+   - Four services: `db` (postgres:18-alpine), `api`, `worker` (same image, entrypoint `node dist/worker.js`), `web` (nginx serving the Vite build).
+   - `postgres:18` stores data in a version-specific subdirectory, so the volume must mount **`/var/lib/postgresql`**, not `/var/lib/postgresql/data`; the wrong path makes `db` restart-loop.
+   - `server/config/env.ts` requires a non-empty `CJ_API_KEY`, so compose defaults it to `dev_sandbox` (offline CJ sandbox). A real key enables live API calls.
+   - The `api` entrypoint runs `prisma migrate deploy` on every start, then seeds only when `RUN_SEED=true`.
+   - `VITE_*` values are baked in at build time — changing `VITE_API_BASE_URL` requires `docker compose build web`.
+   - Host ports default to `5435/4100/8081` because `5432`, `5433`, `4000`, and `8080` are occupied on this machine. `localhost:8080` is another project's `api.exe`.
+8. **Seeded Dev Accounts** (`server/prisma/seed.ts`):
    - `admin@retailer-system.com` (`superadmin`)
    - `battambangprogrammer@gmail.com` (`superadmin`)
    - `operator@retailer-system.com` (`operator`)

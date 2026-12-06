@@ -4,10 +4,11 @@
 
 ## Current Environment State
 
-- **Git branch**: `main` (synced with `origin/main` at `12ff2e4`)
+- **Git branch**: `claude/project-thread-w6ljhw`
+- **Docker**: stack verified from a clean volume on host ports `db:5435`, `api:4100`, `web:8081` (`DOCKER.md`). Local `.env` has `RUN_SEED=false`; the volume is already seeded.
 - **Prisma Client**: Generated and in sync with `server/prisma/schema.prisma` (`npm run type-check` passes for both `server` and `client`).
 - **CJ Dropshipping Integration**: Active with live API key (`openId: 69141`, ~1.72M live products verified via `GET /api/catalog/products`).
-- **Dev Stack**: Configured to run via `npm run dev` (`DB:5432`, `SERVER:4000`, `STORE:3000`, `ADMIN:3001`, `WORKER`).
+- **Dev Stack**: Configured to run via `npm run dev` (`DB:5434`, `SERVER:4000`, `STORE:3000`, `ADMIN:3001`, `WORKER`).
 
 ## Completed Recently
 
@@ -36,6 +37,8 @@
 - [x] **Clean & Interactive `/user` Portal** — replaced the wordy gradient `UserPortalHeader` banner and 4 metric cards with a minimal header strip (`totalSaved` + interactive cart trigger), updated `UserPortalPage`, `SavedProductCard`, `BuyAgainGrid`, `CustomerOrdersList`, `CustomerOrderCard`, and `CustomerProfileCard` to clean monochrome zinc cards with tab-switch transitions.
 - [x] **Balanced Blue & Green Storefront Accents** — added calm blue (`blue-700`/`blue-50`) for navigation, primary CTAs, active tabs, and option selections alongside forest green (`emerald-700`/`emerald-50`) for stock, shipping, checkout, and added-to-cart feedback while keeping clean light surfaces (`slate-50`/`white`).
 - [x] **Local Dev Startup Fix (`PG_PORT` + `.env` Loading)** — updated `server/scripts/devDatabase.mjs` and `server/scripts/ensureDb.mjs` to load `server/.env` via `dotenv` so embedded PostgreSQL respects `PG_PORT` (configured to `5433` when `5432` is occupied by a local PostgreSQL service).
+- [x] **Docker stack (2026-12-06)** — added `docker-compose.yml`, `docker-compose.override.yml`, `server/Dockerfile`, `client/Dockerfile`, `client/nginx.conf`, `server/scripts/docker-entrypoint.sh`, `.env.docker.example`, and `DOCKER.md`. Four services (`db`, `api`, `worker`, `web`) on host ports `5435/4100/8081`. The `api` entrypoint runs `prisma migrate deploy` then optional seed. Fixed two bugs found while containerising: `postgres:18` needs the volume at `/var/lib/postgresql` (not `.../data`), and `Order.customerId` + `SavedProduct` were missing from migration history — added `20261206091500_add_customer_and_saved_product`. Verified from a clean volume: 6 migrations apply, seed works, `admin123` login returns `authenticated`.
+- [x] **Database connection restored (2026-12-06)** — Prisma returned `P1001` because the embedded cluster's `postmaster.pid` was stale (PID 4996 dead) and port `5433` was taken by the `scholarbot-db` Docker container. Cleared the stale pid, killed the orphaned io_worker, moved the cluster to `PG_PORT=5434`, baselined the 4 already-reflected migrations with `prisma migrate resolve --applied`, deployed `20261206090000_add_order_dispatch_lock`, and verified `PRISMA_CONNECTED { admins: 4, orders: 1, skus: 2 }`. API serves `/health` and live catalog data on `localhost:4000`.
 - [x] **Security fixes (2026-12-06)** — `/api/auth/register` is superadmin-only (role read from DB) and the admin sign-up toggle is gone; Google sign-in creates `customer` accounts and staff go through 2FA; CJ webhooks verified with HMAC-SHA256 of the raw body (`CJ_WEBHOOK_OPEN_ID`, else 503); strict SKU mapping (unmapped or ambiguous variant goes to `MANUAL_REVIEW`, no `variants[0]` fallback); dispatch lock `Order.dispatchLockedAt` (migration `20261206090000_add_order_dispatch_lock`); every order status write goes through `services/order.stateMachine.ts`; dispatch planning moved to `order.dispatchPlan.ts` and the admin order list to `order.query.ts` to stay under 200 lines.
 
 ## Backlog / Next Candidates
