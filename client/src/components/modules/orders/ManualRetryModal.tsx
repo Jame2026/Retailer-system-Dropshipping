@@ -32,40 +32,41 @@ export const ManualRetryModal: React.FC<ManualRetryModalProps> = ({
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (orderStatus === 'PENDING_HOLD') setActionType('RELEASE_NOW');
-    else if (orderStatus === 'FAILED_BILLING' || orderStatus === 'MANUAL_REVIEW') setActionType('RETRY_DISPATCH');
-    else setActionType('RETRY_DISPATCH');
+    setActionType(orderStatus === 'PENDING_HOLD' ? 'RELEASE_NOW' : 'RETRY_DISPATCH');
   }, [orderStatus, isOpen]);
 
   const holdInfo = formatTimeRemaining(holdExpiresAt);
 
   const actions = [
     {
-      id: 'RELEASE_NOW' as ActionType, title: 'Ship Now (Skip Hold)', icon: Zap, btnText: '⚡ Ship to Factory Now',
-      desc: 'Bypass remaining safety hold time and submit directly to supplier factory right now.',
+      id: 'RELEASE_NOW' as ActionType, title: 'Ship Now (Skip Hold)', icon: Zap, btnText: 'Ship to Factory Now',
+      desc: 'Bypass remaining safety hold time and submit directly to supplier factory.',
       variant: 'primary' as const, isRecommended: orderStatus === 'PENDING_HOLD',
-      border: 'border-teal-500 bg-teal-50/60', iconColor: 'text-teal-600 bg-teal-100',
+      border: 'border-[#0E8478] bg-[#f0faf9]', iconColor: 'text-[#0E8478] bg-white border border-[#0E8478]/25',
     },
     {
-      id: 'RETRY_DISPATCH' as ActionType, title: 'Retry Factory Dispatch', icon: RotateCcw, btnText: '🔄 Retry Factory Dispatch',
-      desc: 'Re-send order to factory (use after topping up CJ wallet or fixing network timeout).',
+      id: 'RETRY_DISPATCH' as ActionType, title: 'Retry Factory Dispatch', icon: RotateCcw, btnText: 'Retry Factory Dispatch',
+      desc: 'Re-send order to factory after topping up wallet or resolving transient error.',
       variant: 'primary' as const, isRecommended: orderStatus === 'FAILED_BILLING' || orderStatus === 'MANUAL_REVIEW',
-      border: 'border-blue-500 bg-blue-50/60', iconColor: 'text-blue-600 bg-blue-100',
+      border: 'border-[#0E8478] bg-[#f0faf9]', iconColor: 'text-[#0E8478] bg-white border border-[#0E8478]/25',
     },
     {
-      id: 'SWITCH_SUPPLIER' as ActionType, title: 'Switch Supplier Partner', icon: ArrowLeftRight, btnText: '🔀 Switch Supplier & Send',
-      desc: 'Change fulfillment partner (e.g. route to Zendrop instead of CJ Dropshipping).',
-      variant: 'primary' as const, isRecommended: false, border: 'border-indigo-500 bg-indigo-50/60', iconColor: 'text-indigo-600 bg-indigo-100',
+      id: 'SWITCH_SUPPLIER' as ActionType, title: 'Switch Supplier Partner', icon: ArrowLeftRight, btnText: 'Switch Supplier & Send',
+      desc: 'Change fulfillment partner (route to Zendrop instead of CJ Dropshipping).',
+      variant: 'primary' as const, isRecommended: false,
+      border: 'border-[#0E8478] bg-[#f0faf9]', iconColor: 'text-slate-700 bg-slate-100',
     },
     {
-      id: 'SET_MANUAL_REVIEW' as ActionType, title: 'Pause for Manual Review', icon: AlertTriangle, btnText: '⚠️ Put on Manual Review',
+      id: 'SET_MANUAL_REVIEW' as ActionType, title: 'Pause for Manual Review', icon: AlertTriangle, btnText: 'Put on Manual Review',
       desc: 'Freeze fulfillment so staff can verify customer address, phone, or SKU mapping.',
-      variant: 'secondary' as const, isRecommended: false, border: 'border-amber-500 bg-amber-50/60', iconColor: 'text-amber-600 bg-amber-100',
+      variant: 'secondary' as const, isRecommended: false,
+      border: 'border-amber-500 bg-amber-50/70', iconColor: 'text-amber-700 bg-amber-100',
     },
     {
-      id: 'CANCEL' as ActionType, title: 'Cancel Order & Void', icon: Ban, btnText: '❌ Cancel & Void Order',
+      id: 'CANCEL' as ActionType, title: 'Cancel Order & Void', icon: Ban, btnText: 'Cancel & Void Order',
       desc: 'Cancel order in store and automatically delete from factory if already placed.',
-      variant: 'danger' as const, isRecommended: false, border: 'border-rose-500 bg-rose-50/60', iconColor: 'text-rose-600 bg-rose-100',
+      variant: 'danger' as const, isRecommended: false,
+      border: 'border-rose-500 bg-rose-50/70', iconColor: 'text-rose-700 bg-rose-100',
     },
   ];
 
@@ -125,7 +126,7 @@ export const ManualRetryModal: React.FC<ManualRetryModalProps> = ({
                       <div className="flex items-center gap-2">
                         <span className="text-xs font-bold text-slate-900">{act.title}</span>
                         {act.isRecommended && (
-                          <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-md bg-teal-100 text-teal-800 border border-teal-200">
+                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-[#f0faf9] text-[#0E8478] border border-[#0E8478]/25">
                             Recommended
                           </span>
                         )}
@@ -134,7 +135,7 @@ export const ManualRetryModal: React.FC<ManualRetryModalProps> = ({
                     </div>
                   </div>
                   <div className={`w-4 h-4 rounded-full border-2 mt-1 shrink-0 flex items-center justify-center ${
-                    isSelected ? 'border-teal-600 bg-teal-600' : 'border-slate-300'
+                    isSelected ? 'border-[#0E8478] bg-[#0E8478]' : 'border-slate-300'
                   }`}>
                     {isSelected && <Check className="w-2.5 h-2.5 text-white stroke-[3]" />}
                   </div>
@@ -145,7 +146,7 @@ export const ManualRetryModal: React.FC<ManualRetryModalProps> = ({
         </div>
 
         {actionType === 'SWITCH_SUPPLIER' && (
-          <div className="p-3 bg-indigo-50/70 rounded-xl border border-indigo-200">
+          <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
             <Select
               label="Select New Fulfillment Partner"
               value={supplier}
@@ -161,18 +162,16 @@ export const ManualRetryModal: React.FC<ManualRetryModalProps> = ({
         {actionType === 'CANCEL' && (
           <div className="p-3 bg-rose-50 rounded-xl border border-rose-200 text-rose-800 text-xs flex items-center gap-2">
             <Ban className="w-4 h-4 shrink-0 text-rose-600" />
-            <span>Cancelling will stop fulfillment and automatically remove the order from the CJ factory if placed.</span>
+            <span>Cancelling stops fulfillment and attempts factory voiding if already placed.</span>
           </div>
         )}
 
         <div>
           <label className="block text-xs font-bold text-slate-700 mb-1">Internal Admin Note (Optional)</label>
           <input
-            type="text"
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
+            type="text" value={notes} onChange={(e) => setNotes(e.target.value)}
             placeholder="e.g. Customer approved address via support ticket"
-            className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-teal-600 shadow-xs"
+            className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#0E8478] shadow-sm"
           />
         </div>
 
@@ -186,4 +185,3 @@ export const ManualRetryModal: React.FC<ManualRetryModalProps> = ({
     </Dialog>
   );
 };
-

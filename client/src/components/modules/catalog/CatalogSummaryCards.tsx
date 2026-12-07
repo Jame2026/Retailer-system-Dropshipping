@@ -60,7 +60,7 @@ export const CatalogSummaryCards: React.FC<CatalogSummaryCardsProps> = ({
             </h3>
             <p className="text-xs text-slate-400 mt-0.5">Zendrop / Custom fallback</p>
           </div>
-          <div className="p-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-600">
+          <div className="p-2.5 rounded-xl bg-[#f0faf9] border border-[#0E8478]/25 text-[#0E8478]">
             <ShieldCheck className="w-5 h-5" />
           </div>
         </div>

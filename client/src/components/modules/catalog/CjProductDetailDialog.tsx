@@ -130,7 +130,7 @@ export const CjProductDetailDialog: React.FC<CjProductDetailDialogProps> = ({
                         onError={(e) => {
                           (e.target as HTMLImageElement).src = FALLBACK_PRODUCT_IMAGE;
                         }}
-                        className="w-full h-full object-cover"
+                        className="w-full h-full object-contain p-0.5"
                       />
                     </button>
                   ))}

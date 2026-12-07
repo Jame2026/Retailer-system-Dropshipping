@@ -42,7 +42,7 @@ export const HomeCategoryBar: React.FC<HomeCategoryBarProps> = ({
         return (
           <button key={opt.label} type="button" onClick={() => onSelectMaxPrice(opt.value)}
             className={`px-3 py-1.5 rounded-lg text-[11px] font-medium transition-colors ${
-              active ? 'bg-slate-800 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:border-slate-400'
+              active ? 'bg-[#0E8478] text-white' : 'bg-white border border-slate-200 text-slate-600 hover:border-[#0E8478] hover:text-[#0E8478]'
             }`}>
             {opt.label}
           </button>

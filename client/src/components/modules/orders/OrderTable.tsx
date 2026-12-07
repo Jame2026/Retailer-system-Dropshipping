@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { Order } from '../../../types/order.types.js';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../../common/Table.js';
 import { Badge } from '../../common/Badge.js';
-import { Button } from '../../common/Button.js';
 import { formatCurrency } from '../../../utils/formatCurrency.js';
 import { formatDate, formatTimeRemaining } from '../../../utils/formatDate.js';
 import { useNavigate } from 'react-router-dom';
@@ -11,14 +10,17 @@ import { Clock, RefreshCw, Zap, SlidersHorizontal, ChevronRight, RotateCcw } fro
 export interface OrderTableProps {
   orders: Order[];
   loading?: boolean;
+  selectedIds?: string[];
+  onToggleSelect?: (id: string) => void;
+  onToggleSelectAll?: () => void;
   onRetryOrder?: (order: Order) => void;
   onSyncOrder?: (order: Order) => Promise<void>;
   onReleaseHold?: (order: Order) => Promise<void>;
-  onCancelOrder?: (order: Order) => void;
 }
 
 export const OrderTable: React.FC<OrderTableProps> = ({
-  orders, loading, onRetryOrder, onSyncOrder, onReleaseHold, onCancelOrder,
+  orders, loading, selectedIds = [], onToggleSelect, onToggleSelectAll,
+  onRetryOrder, onSyncOrder, onReleaseHold,
 }) => {
   const navigate = useNavigate();
   const [syncingId, setSyncingId] = useState<string | null>(null);
@@ -26,24 +28,18 @@ export const OrderTable: React.FC<OrderTableProps> = ({
 
   const handleSync = async (order: Order) => {
     if (!onSyncOrder) return;
-    try {
-      setSyncingId(order.id);
-      await onSyncOrder(order);
-    } finally { setSyncingId(null); }
+    try { setSyncingId(order.id); await onSyncOrder(order); } finally { setSyncingId(null); }
   };
 
   const handleRelease = async (order: Order) => {
     if (!onReleaseHold) return;
-    try {
-      setReleasingId(order.id);
-      await onReleaseHold(order);
-    } finally { setReleasingId(null); }
+    try { setReleasingId(order.id); await onReleaseHold(order); } finally { setReleasingId(null); }
   };
 
   if (loading) {
     return (
       <div className="w-full py-16 flex flex-col items-center justify-center text-slate-500 gap-3">
-        <div className="w-8 h-8 border-2 border-teal-600 border-t-transparent rounded-full animate-spin" />
+        <div className="w-8 h-8 border-2 border-[#0E8478] border-t-transparent rounded-full animate-spin" />
         <p className="text-xs font-semibold">Loading Dropship Orders...</p>
       </div>
     );
@@ -57,10 +53,23 @@ export const OrderTable: React.FC<OrderTableProps> = ({
     );
   }
 
+  const allSelected = orders.length > 0 && orders.every((o) => selectedIds.includes(o.id));
+
   return (
     <Table>
       <TableHeader>
         <TableRow>
+          {onToggleSelectAll && (
+            <TableHead className="w-9">
+              <input
+                type="checkbox"
+                checked={allSelected}
+                onChange={onToggleSelectAll}
+                aria-label="Select all orders on page"
+                className="w-3.5 h-3.5 rounded accent-[#0E8478] cursor-pointer"
+              />
+            </TableHead>
+          )}
           <TableHead>Order #</TableHead>
           <TableHead>Date</TableHead>
           <TableHead>Customer</TableHead>
@@ -77,9 +86,21 @@ export const OrderTable: React.FC<OrderTableProps> = ({
           const isHold = order.status === 'PENDING_HOLD';
           const isIssue = order.status === 'FAILED_BILLING' || order.status === 'MANUAL_REVIEW';
           const canSync = ['DISPATCHED_TO_SUPPLIER', 'SUPPLIER_PROCESSING', 'SHIPPED'].includes(order.status);
+          const isChecked = selectedIds.includes(order.id);
 
           return (
             <TableRow key={order.id} onClick={() => navigate(`/admin/orders/${order.id}`)}>
+              {onToggleSelect && (
+                <TableCell onClick={(e) => e.stopPropagation()}>
+                  <input
+                    type="checkbox"
+                    checked={isChecked}
+                    onChange={() => onToggleSelect(order.id)}
+                    aria-label={`Select order ${order.orderNumber}`}
+                    className="w-3.5 h-3.5 rounded accent-[#0E8478] cursor-pointer"
+                  />
+                </TableCell>
+              )}
               <TableCell>
                 <div className="font-bold text-slate-900 font-mono">{order.orderNumber}</div>
                 {order.items && order.items.length > 0 && (
@@ -108,8 +129,7 @@ export const OrderTable: React.FC<OrderTableProps> = ({
               <TableCell>
                 {isHold ? (
                   <span className="inline-flex items-center gap-1 text-xs font-mono font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">
-                    <Clock className="w-3 h-3 text-amber-600" />
-                    {hold.formatted}
+                    <Clock className="w-3 h-3 text-amber-600" /> {hold.formatted}
                   </span>
                 ) : (
                   <span className="text-xs text-slate-400">—</span>
@@ -119,63 +139,61 @@ export const OrderTable: React.FC<OrderTableProps> = ({
                 <div className="text-xs">
                   <span className="font-semibold text-slate-700">{order.supplierType || 'CJ'}</span>
                   {(order.supplierOrderNumber || order.supplierOrderId) && (
-                    <p className="font-mono text-[10px] text-teal-600 truncate max-w-[110px]" title={order.supplierOrderNumber || order.supplierOrderId || ''}>
+                    <p className="font-mono text-[10px] text-[#0E8478] truncate max-w-[110px]" title={order.supplierOrderNumber || order.supplierOrderId || ''}>
                       {order.supplierOrderNumber || order.supplierOrderId}
                     </p>
                   )}
                 </div>
               </TableCell>
-              <TableCell className="font-bold text-teal-700 text-xs font-mono">
+              <TableCell className="font-bold text-[#0E8478] text-xs font-mono">
                 {formatCurrency(order.totalPrice, order.currency)}
               </TableCell>
               <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
                 <div className="flex items-center justify-end gap-1.5">
                   {isHold && onReleaseHold && (
                     <button
+                      type="button"
                       onClick={() => handleRelease(order)}
                       disabled={releasingId === order.id}
-                      title="Skip 6-hour hold and dispatch immediately to factory"
-                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-100 transition-colors shadow-xs"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg bg-[#f0faf9] text-[#0E8478] border border-[#0E8478]/25 hover:bg-[#0E8478] hover:text-white transition-colors"
                     >
-                      <Zap className={`w-3 h-3 text-teal-600 ${releasingId === order.id ? 'animate-bounce' : ''}`} />
+                      <Zap className={`w-3 h-3 ${releasingId === order.id ? 'animate-bounce' : ''}`} />
                       {releasingId === order.id ? 'Shipping...' : 'Ship Now'}
                     </button>
                   )}
                   {isIssue && onRetryOrder && (
                     <button
+                      type="button"
                       onClick={() => onRetryOrder(order)}
-                      title="Retry factory dispatch"
-                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition-colors shadow-xs"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition-colors"
                     >
-                      <RotateCcw className="w-3 h-3 text-amber-600" />
-                      Retry
+                      <RotateCcw className="w-3 h-3 text-amber-600" /> Retry
                     </button>
                   )}
                   {canSync && onSyncOrder && (
                     <button
+                      type="button"
                       onClick={() => handleSync(order)}
                       disabled={syncingId === order.id}
-                      title="Sync live status and tracking from CJ Dropshipping"
-                      className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-lg bg-slate-50 text-slate-700 border border-slate-200 hover:bg-slate-100 transition-colors"
+                      className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-lg bg-slate-50 text-slate-700 border border-slate-200 hover:border-[#0E8478] hover:text-[#0E8478] transition-colors"
                     >
-                      <RefreshCw className={`w-3 h-3 text-slate-500 ${syncingId === order.id ? 'animate-spin' : ''}`} />
-                      Sync CJ
+                      <RefreshCw className={`w-3 h-3 ${syncingId === order.id ? 'animate-spin' : ''}`} /> Sync CJ
                     </button>
                   )}
                   {onRetryOrder && (
                     <button
+                      type="button"
                       onClick={() => onRetryOrder(order)}
-                      title="Open order actions & fulfillment routing"
-                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 hover:text-slate-900 transition-colors shadow-xs"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg text-slate-700 bg-white border border-slate-200 hover:border-[#0E8478] hover:text-[#0E8478] transition-colors"
                     >
-                      <SlidersHorizontal className="w-3 h-3 text-slate-500" />
-                      Actions
+                      <SlidersHorizontal className="w-3 h-3" /> Actions
                     </button>
                   )}
                   <button
+                    type="button"
                     onClick={() => navigate(`/admin/orders/${order.id}`)}
-                    className="p-1 text-slate-400 hover:text-slate-800 rounded-lg hover:bg-slate-100 transition-colors"
-                    title="View order details"
+                    className="p-1 text-slate-400 hover:text-[#0E8478] rounded-lg hover:bg-slate-100 transition-colors"
+                    aria-label="View order details"
                   >
                     <ChevronRight className="w-4 h-4" />
                   </button>

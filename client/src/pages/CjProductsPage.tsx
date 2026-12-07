@@ -5,17 +5,20 @@ import { useNotification } from '../context/NotificationContext.js';
 import { useCatalogPagination } from '../hooks/useCatalogPagination.js';
 import { SearchFilterBar } from '../components/common/SearchFilterBar.js';
 import { CategoryPills } from '../components/common/CategoryPills.js';
+import { CjStatusBar } from '../components/modules/catalog/CjStatusBar.js';
 import { CatalogCountBanner } from '../components/modules/catalog/CatalogCountBanner.js';
 import { CjProductGridSection } from '../components/modules/catalog/CjProductGridSection.js';
 import { CjProductDetailDialog } from '../components/modules/catalog/CjProductDetailDialog.js';
 import { Pagination } from '../components/common/Pagination.js';
-import { CjCategory, CjProductListItem, CjProductDetail } from '../types/catalog.types.js';
-import { CheckCircle } from 'lucide-react';
+import { Button } from '../components/common/Button.js';
+import { CjAccountInfo, CjCategory, CjProductListItem, CjProductDetail } from '../types/catalog.types.js';
+import { RefreshCw } from 'lucide-react';
 
 export const CjProductsPage: React.FC = () => {
   const { showToast } = useNotification();
   const [products, setProducts] = useState<CjProductListItem[]>([]);
   const [categories, setCategories] = useState<CjCategory[]>([]);
+  const [cjAccount, setCjAccount] = useState<CjAccountInfo | null>(null);
   const [loading, setLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -32,9 +35,12 @@ export const CjProductsPage: React.FC = () => {
 
   useEffect(() => {
     let isMounted = true;
-    sourcingService.getCjCategories()
-      .then((cats) => { if (isMounted && cats?.length) setCategories(cats); })
-      .catch((e) => console.warn('Using fallback categories:', e));
+    sourcingService.getCjCategories().then((cats) => {
+      if (isMounted && cats?.length) setCategories(cats);
+    }).catch(() => {});
+    sourcingService.getCjAccountInfo().then((info) => {
+      if (isMounted && info) setCjAccount(info);
+    }).catch(() => {});
     return () => { isMounted = false; };
   }, []);
 
@@ -95,69 +101,37 @@ export const CjProductsPage: React.FC = () => {
 
   return (
     <PageContainer
-      title="CJ Products"
-      subtitle="Browse and explore all live products directly from CJ Dropshipping"
+      title="CJ Catalog"
+      subtitle="Browse live products directly from CJ Dropshipping and configure custom SKU pricing rules"
       action={
-        <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">
-          <CheckCircle className="w-3.5 h-3.5 text-emerald-600" />
-          All Products Live in Store
-        </span>
+        <Button variant="outline" size="sm" onClick={() => fetchProducts(true)} disabled={isRefreshing || loading}>
+          <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing || loading ? 'animate-spin' : ''}`} />
+          Sync Live Catalog
+        </Button>
       }
     >
+      <CjStatusBar accountInfo={cjAccount} />
+
       <div className="space-y-3">
         <SearchFilterBar
-          value={searchQuery}
-          onChange={setSearchQuery}
-          onSubmit={handleSearchSubmit}
-          onClear={() => setSearchQuery('')}
-          placeholder="Search products by title, SKU, or keyword..."
-          pageSize={pageSize}
-          pageSizeOptions={[16, 24, 48]}
-          onPageSizeChange={setPageSize}
-          selectedCategory={selectedCategory}
-          categories={categories}
-          onCategoryChange={handleCategorySelect}
+          value={searchQuery} onChange={setSearchQuery} onSubmit={handleSearchSubmit}
+          onClear={() => setSearchQuery('')} placeholder="Search products by title, SKU, or keyword..."
+          pageSize={pageSize} pageSizeOptions={[16, 24, 48]} onPageSizeChange={setPageSize}
+          selectedCategory={selectedCategory} categories={categories} onCategoryChange={handleCategorySelect}
         />
-
-        <CategoryPills
-          categories={categories}
-          selectedCategory={selectedCategory}
-          onSelectCategory={handleCategorySelect}
-        />
+        <CategoryPills categories={categories} selectedCategory={selectedCategory} onSelectCategory={handleCategorySelect} />
       </div>
 
-      <CatalogCountBanner
-        totalCount={totalCount}
-        page={page}
-        pageSize={pageSize}
-        totalPages={totalPages}
-      />
+      <CatalogCountBanner totalCount={totalCount} page={page} pageSize={pageSize} totalPages={totalPages} />
 
       <CjProductGridSection
-        products={products}
-        loading={loading}
-        isRefreshing={isRefreshing}
-        error={error}
-        pageSize={pageSize}
-        onOpenDetail={handleOpenDetail}
-        onRetry={() => fetchProducts(true)}
-        onResetFilters={resetFilters}
+        products={products} loading={loading} isRefreshing={isRefreshing} error={error}
+        pageSize={pageSize} onOpenDetail={handleOpenDetail} onRetry={() => fetchProducts(true)} onResetFilters={resetFilters}
       />
 
-      <Pagination
-        page={page}
-        totalPages={totalPages}
-        onPageChange={setPage}
-        totalCount={totalCount}
-        pageSize={pageSize}
-      />
+      <Pagination page={page} totalPages={totalPages} onPageChange={setPage} totalCount={totalCount} pageSize={pageSize} />
 
-      <CjProductDetailDialog
-        isOpen={detailModalOpen}
-        onClose={() => setDetailModalOpen(false)}
-        productDetail={selectedDetail}
-        isLoading={loadingDetail}
-      />
+      <CjProductDetailDialog isOpen={detailModalOpen} onClose={() => setDetailModalOpen(false)} productDetail={selectedDetail} isLoading={loadingDetail} />
     </PageContainer>
   );
 };

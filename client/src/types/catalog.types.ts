@@ -47,8 +47,12 @@ export interface PricingRulesDTO {
   lowBalanceThreshold?: number;
   currencySymbol?: string;
   cjApiKey?: string;
+  cjApiKeyConfigured?: boolean;
+  cjApiKeyMasked?: string;
   cjEmail?: string;
   zendropKey?: string;
+  zendropKeyConfigured?: boolean;
+  zendropKeyMasked?: string;
   applyToExistingMappings?: boolean;
 }
 

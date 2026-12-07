@@ -7,7 +7,6 @@ import { TwoFactorSetupStage } from '../components/auth/TwoFactorSetupStage.js';
 import { useAuth } from '../context/AuthContext.js';
 import { useNotification } from '../context/NotificationContext.js';
 import { authService, AdminProfile, LoginChallenge, LoginResult } from '../services/authService.js';
-import { ShieldCheck } from 'lucide-react';
 import { Card } from '../components/common/Card.js';
 import { Logo } from '../components/common/Logo.js';
 
@@ -55,7 +54,6 @@ export const LoginPage: React.FC = () => {
     navigate(redirectTo, { replace: true });
   };
 
-  // Password and Google sign-in both land here, so both get the same 2FA steps.
   const handleLoginResult = (result: LoginResult) => {
     setError('');
     if (result.status === 'authenticated') {
@@ -73,7 +71,6 @@ export const LoginPage: React.FC = () => {
     }
   };
 
-  // A Google sign-in started on the admin page hands its pending 2FA step over here.
   useEffect(() => {
     if (handoff.challenge) handleLoginResult(handoff.challenge);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -110,7 +107,7 @@ export const LoginPage: React.FC = () => {
     setError('');
     try {
       const session = await authService.enable2fa(setup.setupToken, otp);
-      showToast('success', 'Two-factor enabled', 'Scan-the-app protection is now on for your account.');
+      showToast('success', 'Two-factor enabled', 'Scan-the-app protection is now active.');
       completeLogin(session.token, session.user);
     } catch (err) {
       fail(err instanceof Error ? err.message : 'Invalid code');
@@ -138,16 +135,12 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F4EFE6] flex items-center justify-center p-4">
+    <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-4">
       <div className="w-full max-w-md space-y-6">
         <div className="text-center space-y-2">
           <Logo size="lg" variant="stacked" className="mb-2" />
-
-
-          <h1 className="text-2xl font-black text-slate-900 tracking-tight">
-            Admin Sign In
-          </h1>
-          <p className="text-sm text-slate-400">{STAGE_SUBTITLE[stage]}</p>
+          <h1 className="text-2xl font-black text-slate-900 tracking-tight">Admin Verification</h1>
+          <p className="text-sm text-slate-600">{STAGE_SUBTITLE[stage]}</p>
         </div>
 
         <Card className="space-y-5">
@@ -159,11 +152,7 @@ export const LoginPage: React.FC = () => {
                 defaultEmail={handoff.email || 'admin@retailer-system.com'}
                 onSubmit={handleCredentials}
                 onForgotPassword={() =>
-                  showToast(
-                    'info',
-                    'Password reset',
-                    'Password resets are handled by an administrator. Contact support to regain access.'
-                  )
+                  showToast('info', 'Password reset', 'Contact a superadmin to reset staff credentials.')
                 }
               />
               <GoogleLoginButton
@@ -181,23 +170,16 @@ export const LoginPage: React.FC = () => {
 
           {stage === 'setup' && setup && (
             <TwoFactorSetupStage
-              loading={loading}
-              error={error}
-              secret={setup.secret}
-              otpauthUri={setup.otpauthUri}
-              onSubmit={handleEnable2fa}
-              onRotate={rotateSecret}
+              loading={loading} error={error} secret={setup.secret} otpauthUri={setup.otpauthUri}
+              onSubmit={handleEnable2fa} onRotate={rotateSecret}
             />
           )}
         </Card>
 
-        <p className="text-center text-[11px] text-slate-600">
-          Secure login with two-factor authentication
-        </p>
-        <p className="text-center text-[11px] text-slate-500">
-          Need an account?{' '}
-          <Link className="font-semibold text-teal-600 hover:text-teal-700" to="/admin/login">
-            Create an admin account
+        <p className="text-center text-xs text-slate-500">
+          Need quick sign-in options?{' '}
+          <Link className="font-semibold text-[#0E8478] hover:underline" to="/admin/login">
+            Return to Admin Portal
           </Link>
         </p>
       </div>

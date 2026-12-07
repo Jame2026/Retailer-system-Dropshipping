@@ -38,26 +38,26 @@ export const TwoFactorSetupStage: React.FC<TwoFactorSetupStageProps> = ({
       }}
       className="space-y-4"
     >
-      <ol className="text-xs text-slate-400 space-y-1 list-decimal list-inside">
+      <ol className="text-xs text-slate-600 space-y-1 list-decimal list-inside">
         <li>Open Google Authenticator, Authy, 1Password or similar.</li>
         <li>Scan this QR code (or enter the key manually).</li>
         <li>Enter the 6-digit code it shows to activate.</li>
       </ol>
 
       <div className="flex justify-center py-2">
-        <div className="bg-white p-3 rounded-xl">
+        <div className="bg-white p-3 rounded-xl border border-slate-200">
           <QRCodeSVG value={otpauthUri} size={168} level="M" />
         </div>
       </div>
 
       <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-        <code className="flex-1 font-mono text-[11px] text-teal-300 break-all select-all">
+        <code className="flex-1 font-mono text-[11px] text-[#0E8478] font-semibold break-all select-all">
           {secret}
         </code>
         <button
           type="button"
           onClick={copySecret}
-          className="text-slate-400 hover:text-teal-300 transition-colors"
+          className="text-slate-500 hover:text-[#0E8478] transition-colors"
           title="Copy secret"
         >
           <Copy className="w-4 h-4" />
@@ -65,7 +65,7 @@ export const TwoFactorSetupStage: React.FC<TwoFactorSetupStageProps> = ({
         <button
           type="button"
           onClick={onRotate}
-          className="text-slate-400 hover:text-teal-300 transition-colors"
+          className="text-slate-500 hover:text-[#0E8478] transition-colors"
           title="Generate a new secret"
         >
           <RefreshCw className="w-4 h-4" />
@@ -85,7 +85,7 @@ export const TwoFactorSetupStage: React.FC<TwoFactorSetupStageProps> = ({
         className="text-center text-xl tracking-[0.4em] font-mono"
       />
 
-      {error && <p className="text-xs text-rose-400 font-medium">{error}</p>}
+      {error && <p className="text-xs text-rose-600 font-medium">{error}</p>}
 
       <Button
         type="submit"

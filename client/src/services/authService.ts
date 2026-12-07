@@ -159,6 +159,11 @@ export const authService = {
   async reset2fa(password: string): Promise<void> {
     await apiClient.post('/api/auth/2fa/reset', { password });
   },
+
+  async listStaffUsers(): Promise<Array<AdminProfile & { isActive?: boolean; createdAt?: string }>> {
+    const response = await apiClient.get('/api/auth/users');
+    return (response.data?.users ?? response.data?.data?.users ?? []) as Array<AdminProfile & { isActive?: boolean; createdAt?: string }>;
+  },
 };
 
 export default authService;

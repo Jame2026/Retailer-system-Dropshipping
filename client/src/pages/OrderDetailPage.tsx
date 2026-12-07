@@ -8,6 +8,7 @@ import { ManualRetryModal } from '../components/modules/orders/ManualRetryModal.
 import { CancelOrderModal } from '../components/modules/orders/CancelOrderModal.js';
 import { OrderItemsCard } from '../components/modules/orders/OrderItemsCard.js';
 import { OrderShippingAddressCard } from '../components/modules/orders/OrderShippingAddressCard.js';
+import { OrderFulfillmentCard } from '../components/modules/orders/OrderFulfillmentCard.js';
 import { Card } from '../components/common/Card.js';
 import { Badge } from '../components/common/Badge.js';
 import { Button } from '../components/common/Button.js';
@@ -75,6 +76,7 @@ export const OrderDetailPage: React.FC = () => {
   }
 
   const isHold = order.status === 'PENDING_HOLD';
+  const canEditAddress = !['CANCELLED', 'DELIVERED', 'REFUNDED'].includes(order.status);
   const canSync = ['DISPATCHED_TO_SUPPLIER', 'SUPPLIER_PROCESSING', 'SHIPPED'].includes(order.status);
   const canCancel = !['CANCELLED', 'DELIVERED'].includes(order.status);
 
@@ -125,11 +127,14 @@ export const OrderDetailPage: React.FC = () => {
             shippingAddress1={order.shippingAddress1} shippingAddress2={order.shippingAddress2} shippingCity={order.shippingCity}
             shippingProvince={order.shippingProvince} shippingZip={order.shippingZip}
             shippingCountry={order.shippingCountry} shippingCountryCode={order.shippingCountryCode}
+            canEdit={canEditAddress}
             onEdit={() => setIsAddressModalOpen(true)}
           />
         </div>
 
         <div className="space-y-6">
+          <OrderFulfillmentCard order={order} />
+
           <Card className="space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <h3 className="text-sm font-bold text-slate-900">Order Status</h3>

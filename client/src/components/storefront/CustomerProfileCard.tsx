@@ -1,13 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { NavLink } from 'react-router-dom';
-import { User, Lock, Save, CheckCircle2 } from 'lucide-react';
+import { User, Lock, Save, CheckCircle2, Eye, EyeOff, Check } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.js';
 import { useNotification } from '../../context/NotificationContext.js';
 import { authService } from '../../services/authService.js';
-import { Button } from '../common/Button.js';
 
 const INPUT_CLASS =
-  'w-full px-3.5 py-2.5 text-sm rounded-lg border border-zinc-300 bg-white text-zinc-900 focus:outline-none focus:border-zinc-900';
+  'w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#0E8478] focus:ring-2 focus:ring-[#0E8478]/10 transition-colors';
 
 export const CustomerProfileCard: React.FC = () => {
   const { isAuthenticated, user, token, setSession } = useAuth();
@@ -19,6 +18,7 @@ export const CustomerProfileCard: React.FC = () => {
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPasswords, setShowPasswords] = useState(false);
   const [savingPassword, setSavingPassword] = useState(false);
 
   useEffect(() => {
@@ -27,19 +27,24 @@ export const CustomerProfileCard: React.FC = () => {
 
   if (!isAuthenticated || !user) {
     return (
-      <div className="py-14 text-center rounded-xl border border-zinc-200 bg-white p-8 space-y-3">
-        <User className="w-8 h-8 text-zinc-700 mx-auto" />
-        <h3 className="text-sm font-bold text-zinc-900">Sign in to manage your account</h3>
+      <div className="py-14 text-center rounded-xl border border-slate-200 bg-white p-8 space-y-3">
+        <User className="w-8 h-8 text-[#0E8478] mx-auto" />
+        <h3 className="text-sm font-bold text-slate-900">Sign in to manage your account</h3>
         <NavLink
           to="/account/login"
           state={{ from: '/user?tab=profile' }}
-          className="inline-flex items-center px-4 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white font-semibold text-xs"
+          className="inline-flex items-center px-4 py-2 rounded-lg bg-[#0E8478] hover:bg-[#0a6b61] text-white font-semibold text-xs transition-colors"
         >
           Sign In
         </NavLink>
       </div>
     );
   }
+
+  const hasLen = newPassword.length >= 8;
+  const hasLetter = /[a-zA-Z]/.test(newPassword);
+  const hasNumber = /\d/.test(newPassword);
+  const passwordValid = hasLen && hasLetter && hasNumber && newPassword === confirmPassword;
 
   const handleSaveName = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -48,10 +53,7 @@ export const CustomerProfileCard: React.FC = () => {
     try {
       const updated = await authService.updateProfile(name.trim());
       if (token) {
-        setSession(updated.email, token, {
-          ...updated,
-          lastLoginAt: updated.lastLoginAt ?? undefined,
-        });
+        setSession(updated.email, token, { ...updated, lastLoginAt: updated.lastLoginAt ?? undefined });
       }
       showToast('success', 'Profile Updated', 'Your display name has been saved.');
     } catch (err: any) {
@@ -65,6 +67,10 @@ export const CustomerProfileCard: React.FC = () => {
     e.preventDefault();
     if (newPassword !== confirmPassword) {
       showToast('error', 'Password Mismatch', 'New password and confirmation do not match.');
+      return;
+    }
+    if (!hasLen || !hasLetter || !hasNumber) {
+      showToast('error', 'Weak Password', 'Password must be at least 8 characters with both letters and numbers.');
       return;
     }
     setSavingPassword(true);
@@ -81,76 +87,81 @@ export const CustomerProfileCard: React.FC = () => {
     }
   };
 
+  const pwdType = showPasswords ? 'text' : 'password';
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <form onSubmit={handleSaveName} className="bg-white rounded-xl border border-zinc-200 p-6 space-y-4">
+      <form onSubmit={handleSaveName} className="bg-white rounded-xl border border-slate-200 p-6 space-y-4">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-lg bg-zinc-100 text-zinc-800 flex items-center justify-center">
+          <div className="w-9 h-9 rounded-lg bg-[#f0faf9] text-[#0E8478] flex items-center justify-center">
             <User className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-zinc-900">Account</h3>
-            <p className="text-xs text-zinc-500">{user.email}</p>
+            <h3 className="text-sm font-bold text-slate-900">Account Details</h3>
+            <p className="text-xs text-slate-500">{user.email}</p>
           </div>
         </div>
 
         <div className="space-y-1.5">
-          <label className="block text-xs font-semibold text-zinc-700">Name</label>
-          <input
-            type="text"
-            required
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className={INPUT_CLASS}
-          />
+          <label className="block text-xs font-semibold text-slate-700">Display Name</label>
+          <input type="text" required value={name} onChange={(e) => setName(e.target.value)} className={INPUT_CLASS} />
         </div>
 
-        <Button type="submit" size="sm" isLoading={savingName} className="bg-zinc-900 hover:bg-zinc-800">
-          <Save className="w-3.5 h-3.5" /> Save
-        </Button>
+        <button
+          type="submit"
+          disabled={savingName}
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0E8478] hover:bg-[#0a6b61] text-white text-xs font-semibold disabled:opacity-60 transition-colors"
+        >
+          <Save className="w-3.5 h-3.5" /> {savingName ? 'Saving...' : 'Save Name'}
+        </button>
       </form>
 
-      <form onSubmit={handleChangePassword} className="bg-white rounded-xl border border-zinc-200 p-6 space-y-4">
-        <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-lg bg-zinc-100 text-zinc-800 flex items-center justify-center">
-            <Lock className="w-4 h-4" />
+      <form onSubmit={handleChangePassword} className="bg-white rounded-xl border border-slate-200 p-6 space-y-3.5">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-lg bg-[#f0faf9] text-[#0E8478] flex items-center justify-center">
+              <Lock className="w-4 h-4" />
+            </div>
+            <div>
+              <h3 className="text-sm font-bold text-slate-900">Change Password</h3>
+              <p className="text-xs text-slate-500">Min 8 chars, letters &amp; numbers</p>
+            </div>
           </div>
-          <div>
-            <h3 className="text-sm font-bold text-zinc-900">Password</h3>
-            <p className="text-xs text-zinc-500">Min 8 characters</p>
-          </div>
+          <button
+            type="button"
+            onClick={() => setShowPasswords((v) => !v)}
+            className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-[#0E8478]"
+          >
+            {showPasswords ? <><EyeOff className="w-3.5 h-3.5" /> Hide</> : <><Eye className="w-3.5 h-3.5" /> Show</>}
+          </button>
         </div>
 
-        <input
-          type="password"
-          required
-          placeholder="Current password"
-          value={currentPassword}
-          onChange={(e) => setCurrentPassword(e.target.value)}
-          className={INPUT_CLASS}
-        />
-        <input
-          type="password"
-          required
-          minLength={8}
-          placeholder="New password"
-          value={newPassword}
-          onChange={(e) => setNewPassword(e.target.value)}
-          className={INPUT_CLASS}
-        />
-        <input
-          type="password"
-          required
-          minLength={8}
-          placeholder="Confirm password"
-          value={confirmPassword}
-          onChange={(e) => setConfirmPassword(e.target.value)}
-          className={INPUT_CLASS}
-        />
+        <input type={pwdType} required placeholder="Current password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} className={INPUT_CLASS} />
+        <input type={pwdType} required minLength={8} placeholder="New password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className={INPUT_CLASS} />
+        <input type={pwdType} required minLength={8} placeholder="Confirm new password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className={INPUT_CLASS} />
 
-        <Button type="submit" size="sm" isLoading={savingPassword} className="bg-zinc-900 hover:bg-zinc-800">
-          <CheckCircle2 className="w-3.5 h-3.5" /> Update Password
-        </Button>
+        {newPassword && (
+          <div className="flex flex-wrap gap-3 text-[11px]">
+            {[
+              { ok: hasLen, label: '8+ chars' },
+              { ok: hasLetter, label: 'Letters' },
+              { ok: hasNumber, label: 'Numbers' },
+              { ok: Boolean(confirmPassword) && newPassword === confirmPassword, label: 'Matches' },
+            ].map((rule) => (
+              <span key={rule.label} className={`inline-flex items-center gap-1 font-medium ${rule.ok ? 'text-[#0E8478]' : 'text-slate-400'}`}>
+                <Check className="w-3 h-3" /> {rule.label}
+              </span>
+            ))}
+          </div>
+        )}
+
+        <button
+          type="submit"
+          disabled={savingPassword || (Boolean(newPassword) && !passwordValid)}
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0E8478] hover:bg-[#0a6b61] text-white text-xs font-semibold disabled:opacity-60 transition-colors"
+        >
+          <CheckCircle2 className="w-3.5 h-3.5" /> {savingPassword ? 'Updating...' : 'Update Password'}
+        </button>
       </form>
     </div>
   );

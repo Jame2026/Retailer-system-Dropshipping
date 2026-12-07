@@ -5,7 +5,7 @@ export const CatalogHowItWorks: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <div className="rounded-2xl border border-teal-200/80 bg-gradient-to-r from-teal-50/50 via-white to-sky-50/40 p-4 shadow-xs transition-all">
+    <div className="rounded-2xl border border-[#0E8478]/25 bg-gradient-to-r from-[#f0faf9] via-white to-slate-50 p-4 shadow-sm transition-all">
       <div className="flex items-center justify-between cursor-pointer select-none" onClick={() => setIsOpen(!isOpen)}>
         <div className="flex items-center gap-2.5">
           <div className="w-8 h-8 rounded-xl bg-teal-600 text-white flex items-center justify-center shadow-xs">

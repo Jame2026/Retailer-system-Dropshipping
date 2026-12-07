@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Heart } from 'lucide-react';
 import { Logo } from '../../components/common/Logo.js';
 import { GoogleLoginButton } from '../../components/auth/GoogleLoginButton.js';
@@ -8,24 +8,31 @@ import { useAuth } from '../../context/AuthContext.js';
 import { useNotification } from '../../context/NotificationContext.js';
 import { authService, AdminProfile } from '../../services/authService.js';
 import { savedProductService } from '../../services/savedProductService.js';
+import { env } from '../../config/env.js';
 
 export const CustomerAuthPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const [searchParams] = useSearchParams();
   const { setSession } = useAuth();
   const { showToast } = useNotification();
 
-  const handoff = (location.state ?? {}) as { from?: string };
+  const handoff = (location.state ?? {}) as { from?: string; mode?: 'login' | 'register' };
   const redirectTo = handoff.from && !handoff.from.startsWith('/admin') ? handoff.from : '/user';
   const hasPendingSave = typeof window !== 'undefined' && Boolean(localStorage.getItem('voisen_pending_save'));
+  const urlMode = searchParams.get('mode') === 'register' || handoff.mode === 'register' ? 'register' : 'login';
 
-  const [mode, setMode] = useState<'login' | 'register'>('login');
+  const [mode, setMode] = useState<'login' | 'register'>(urlMode);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [touched, setTouched] = useState({ name: false, email: false, password: false });
+
+  useEffect(() => {
+    setMode(urlMode);
+  }, [urlMode]);
 
   const touch = (field: keyof typeof touched) => setTouched((prev) => ({ ...prev, [field]: true }));
 
@@ -58,12 +65,14 @@ export const CustomerAuthPage: React.FC = () => {
         finishAuth(session.token, session.user);
         return;
       }
-      const res = await authService.login(email, password);
+      const res = await authService.login(email, password, 'storefront');
       if (res.status === 'authenticated') {
         finishAuth(res.token, res.user);
+      } else if (env.VITE_APP_MODE === 'all') {
+        showToast('info', 'Two-factor required', 'Complete staff verification to continue.');
+        navigate('/login', { state: { from: redirectTo, challenge: res } });
       } else {
-        showToast('info', 'Two-factor required', 'Complete sign-in on the verification screen.');
-        navigate('/login', { state: { from: redirectTo, email } });
+        setError('Staff accounts with two-factor authentication must sign in on the Admin Portal.');
       }
     } catch (err: any) {
       setError(err?.response?.data?.error || err?.message || 'Authentication failed');
@@ -73,7 +82,7 @@ export const CustomerAuthPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4">
+    <div className="min-h-screen bg-[#F8FAFC] flex flex-col items-center justify-center p-4">
       <div className="w-full max-w-sm bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div className="px-7 pt-8 pb-5 text-center space-y-3 border-b border-slate-100">
           <Link to="/" className="inline-flex justify-center">
@@ -86,8 +95,8 @@ export const CustomerAuthPage: React.FC = () => {
 
         <div className="px-7 py-6 space-y-5">
           {hasPendingSave && (
-            <div className="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium">
-              <Heart className="w-4 h-4 fill-red-400 text-red-400 shrink-0" />
+            <div className="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-[#f0faf9] border border-[#0E8478]/25 text-[#0E8478] text-xs font-medium">
+              <Heart className="w-4 h-4 fill-[#0E8478] text-[#0E8478] shrink-0" />
               Sign in to finish saving your selected product.
             </div>
           )}
@@ -108,18 +117,9 @@ export const CustomerAuthPage: React.FC = () => {
           </div>
 
           <CustomerAuthForm
-            mode={mode}
-            name={name}
-            email={email}
-            password={password}
-            loading={loading}
-            error={error}
-            touched={touched}
-            onChangeName={setName}
-            onChangeEmail={setEmail}
-            onChangePassword={setPassword}
-            onTouch={touch}
-            onSubmit={handleSubmit}
+            mode={mode} name={name} email={email} password={password} loading={loading} error={error}
+            touched={touched} onChangeName={setName} onChangeEmail={setEmail} onChangePassword={setPassword}
+            onTouch={touch} onSubmit={handleSubmit}
           />
 
           <GoogleLoginButton onSession={finishAuth} onError={setError} />

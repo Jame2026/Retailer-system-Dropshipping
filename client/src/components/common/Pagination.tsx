@@ -59,7 +59,7 @@ export const Pagination: React.FC<PaginationProps> = ({
             <select
               value={pageSize}
               onChange={(e) => onPageSizeChange(Number(e.target.value))}
-              className="bg-white border border-slate-300 rounded-lg px-2 py-1 text-slate-800 text-xs font-semibold focus:outline-none focus:border-teal-600"
+              className="bg-white border border-slate-300 rounded-lg px-2 py-1 text-slate-800 text-xs font-semibold focus:outline-none focus:border-[#0E8478]"
             >
               {pageSizeOptions.map((opt) => (
                 <option key={opt} value={opt}>
@@ -110,7 +110,7 @@ export const Pagination: React.FC<PaginationProps> = ({
                 }}
                 className={`w-8 h-8 rounded-lg font-bold text-xs transition-colors ${
                   page === pNum
-                    ? 'bg-teal-700 text-white shadow-sm'
+                    ? 'bg-[#0E8478] text-white shadow-sm'
                     : 'text-slate-700 hover:bg-slate-100 border border-slate-200'
                 }`}
               >

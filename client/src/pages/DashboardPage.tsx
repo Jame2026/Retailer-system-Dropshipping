@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { Upload } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { AlertTriangle, Clock, DollarSign, RefreshCw, ShoppingBag, Upload } from 'lucide-react';
 import { useOrders } from '../hooks/useOrders.js';
 import { useNotification } from '../context/NotificationContext.js';
+import { PageContainer } from '../components/layout/PageContainer.js';
 import { ManualRetryModal } from '../components/modules/orders/ManualRetryModal.js';
 import { sourcingService } from '../services/sourcingService.js';
 import { orderService } from '../services/orderService.js';
@@ -9,16 +11,18 @@ import { Order } from '../types/order.types.js';
 import { DashboardRow } from '../components/modules/dashboard/dashboard.types.js';
 import { mapOrderToDashboardRow, exportOrdersToCsv } from '../components/modules/dashboard/dashboard.utils.js';
 import { PlatformHealthCard } from '../components/modules/dashboard/PlatformHealthCard.js';
+import { StatsCard } from '../components/modules/dashboard/StatsCard.js';
 import { OverviewSplineChart } from '../components/modules/dashboard/OverviewSplineChart.js';
 import { AlertsCard } from '../components/modules/dashboard/AlertsCard.js';
 import { RecentOrdersTable } from '../components/modules/dashboard/RecentOrdersTable.js';
 import { DashboardFooter } from '../components/modules/dashboard/DashboardFooter.js';
 
 export const DashboardPage: React.FC = () => {
+  const navigate = useNavigate();
   const { showToast } = useNotification();
   const [searchQuery, setSearchQuery] = useState('');
-  const { orders, refresh, counts, totalRevenue, avgFulfillmentHours, total } = useOrders({
-    limit: 10,
+  const { orders, refresh, counts, totalRevenue, avgFulfillmentHours, total, loading } = useOrders({
+    limit: 25,
     search: searchQuery,
   });
 
@@ -28,14 +32,14 @@ export const DashboardPage: React.FC = () => {
   const [isSyncingCj, setIsSyncingCj] = useState(false);
   const [isLoadingCj, setIsLoadingCj] = useState(true);
   const [filterOnlyIssues, setFilterOnlyIssues] = useState(false);
-  const [cjAccount, setCjAccount] = useState({ connected: true, openId: '59360', balance: { amount: 0.0 } });
+  const [cjAccount, setCjAccount] = useState({ connected: false, openId: '', balance: { amount: 0.0 } });
 
   useEffect(() => {
     sourcingService.getCjAccountInfo().then((data) => {
       if (data) {
         setCjAccount({
-          connected: data.connected ?? true,
-          openId: String(data.openId ?? '59360'),
+          connected: Boolean(data.connected),
+          openId: String(data.openId ?? ''),
           balance: { amount: data.balance?.amount ?? 0.0 },
         });
       }
@@ -48,11 +52,11 @@ export const DashboardPage: React.FC = () => {
       const data = await sourcingService.getCjAccountInfo(true);
       if (data) {
         setCjAccount({
-          connected: data.connected ?? true,
-          openId: String(data.openId ?? '59360'),
+          connected: Boolean(data.connected),
+          openId: String(data.openId ?? ''),
           balance: { amount: data.balance?.amount ?? 0.0 },
         });
-        showToast('success', 'CJ Health Verified', `Ping 200 OK — Supplier ID #${data.openId ?? '59360'}`);
+        showToast('success', 'CJ Health Verified', `Supplier ID #${data.openId ?? '—'} reachable.`);
       }
     } catch {
       showToast('error', 'CJ Ping Failed', 'Could not reach CJ Dropshipping API.');
@@ -68,24 +72,14 @@ export const DashboardPage: React.FC = () => {
       const names = ['Michael Scott', 'Jessica Davis', 'David Miller', 'Alex Smith', 'Emma Watson'];
       const randomName = names[Math.floor(Math.random() * names.length)];
       await orderService.simulateOrder({
-        id: Date.now().toString(),
-        order_number: num,
-        name: `#${num}`,
-        created_at: new Date().toISOString(),
-        financial_status: 'paid',
-        currency: 'USD',
-        total_price: (35 + Math.random() * 80).toFixed(2),
-        subtotal_price: '30.00',
+        id: Date.now().toString(), order_number: num, name: `#${num}`,
+        created_at: new Date().toISOString(), financial_status: 'paid', currency: 'USD',
+        total_price: (35 + Math.random() * 80).toFixed(2), subtotal_price: '30.00',
         email: `${randomName.toLowerCase().replace(' ', '.')}@example.com`,
         shipping_address: {
-          name: randomName,
-          address1: '123 Market Street',
-          city: 'San Francisco',
-          province: 'California',
-          province_code: 'CA',
-          zip: '94105',
-          country: 'United States',
-          country_code: 'US',
+          name: randomName, address1: '123 Market Street', city: 'San Francisco',
+          province: 'California', province_code: 'CA', zip: '94105',
+          country: 'United States', country_code: 'US',
         },
       });
       showToast('success', 'Order Simulated', `New order #${num} created in database.`);
@@ -99,11 +93,15 @@ export const DashboardPage: React.FC = () => {
 
   const orderRows: DashboardRow[] = orders.map(mapOrderToDashboardRow);
   const displayRows = filterOnlyIssues
-    ? orderRows.filter((r) => ['Issue', 'Failed', 'Hold', 'Cancelled'].includes(r.status))
+    ? orderRows.filter((r) => ['Issue', 'Failed', 'Hold'].includes(r.status))
     : orderRows;
 
   const handleActionClick = async (row: DashboardRow) => {
     if (!row.rawOrder) return;
+    if (row.action === 'View') {
+      navigate(`/admin/orders/${row.rawOrder.id}`);
+      return;
+    }
     if (row.action === 'Retry') {
       setSelectedRetryOrder(row.rawOrder);
       return;
@@ -125,60 +123,52 @@ export const DashboardPage: React.FC = () => {
     }
   };
 
-  const handleExport = () => {
-    exportOrdersToCsv(displayRows);
-    showToast('success', 'Exported', 'Downloaded live CSV orders report.');
-  };
-
-  const issuesCount = (counts['FAILED_BILLING'] ?? 0) + (counts['MANUAL_REVIEW'] ?? 0) + (counts['CANCELLED'] ?? 0);
+  const holdCount = (counts['PENDING_HOLD'] ?? 0) + (counts['HOLD_EXPIRED'] ?? 0);
+  const issuesCount = (counts['FAILED_BILLING'] ?? 0) + (counts['MANUAL_REVIEW'] ?? 0);
 
   return (
-    <div className="p-6 md:p-8 w-full flex-1 flex flex-col justify-between space-y-6 text-[#111827]">
-      <div className="flex items-start justify-between">
-        <div>
-          <h1 className="text-2xl md:text-3xl font-extrabold text-[#111827] tracking-tight">Dashboard</h1>
-          <p className="text-sm text-[#6B7280] mt-1 font-medium">Store overview and real-time order automation</p>
-        </div>
-        <button
-          type="button"
-          onClick={handleExport}
-          className="w-9 h-9 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 flex items-center justify-center text-[#4B5563] shadow-2xs transition-all cursor-pointer"
-          title="Export Orders CSV"
-        >
-          <Upload className="w-4 h-4" />
-        </button>
-      </div>
-
+    <PageContainer
+      title="Dashboard"
+      subtitle="Store overview and real-time order automation"
+      action={
+        <>
+          <button
+            type="button"
+            onClick={() => refresh()}
+            disabled={loading}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:border-[#0E8478] hover:text-[#0E8478] text-xs font-semibold text-slate-700 transition-colors"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} /> Refresh
+          </button>
+          <button
+            type="button"
+            onClick={() => { exportOrdersToCsv(displayRows); showToast('success', 'Exported', 'Downloaded live CSV orders report.'); }}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#0E8478] hover:bg-[#0a6b61] text-white text-xs font-semibold transition-colors"
+          >
+            <Upload className="w-3.5 h-3.5" /> Export CSV
+          </button>
+        </>
+      }
+    >
       <PlatformHealthCard
-        balanceAmount={cjAccount.balance?.amount}
-        openId={cjAccount.openId}
-        isSyncing={isSyncingCj}
-        isLoadingBalance={isLoadingCj}
-        onRefresh={handleRefreshCj}
+        connected={cjAccount.connected} balanceAmount={cjAccount.balance?.amount}
+        openId={cjAccount.openId} isSyncing={isSyncingCj} isLoadingBalance={isLoadingCj} onRefresh={handleRefreshCj}
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch flex-1">
-        <div className="lg:col-span-5 flex flex-col gap-5 justify-between">
-          <OverviewSplineChart
-            totalRevenue={totalRevenue}
-            ordersCount={total}
-            avgFulfillmentHours={avgFulfillmentHours}
-          />
-          <AlertsCard
-            countText={`${issuesCount} Alert${issuesCount === 1 ? '' : 's'}`}
-            isActiveFilter={filterOnlyIssues}
-            onToggleFilter={() => setFilterOnlyIssues(!filterOnlyIssues)}
-          />
-        </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <StatsCard title="Total Orders" numericValue={total} icon={<ShoppingBag className="w-5 h-5" />} subtitle="All tracked orders" />
+        <StatsCard title="Gross Revenue" numericValue={totalRevenue} prefix="$" decimals={2} icon={<DollarSign className="w-5 h-5" />} subtitle="Paid store value" />
+        <StatsCard title="Hold Queue" numericValue={holdCount} icon={<Clock className="w-5 h-5" />} subtitle="Inside 6h cancel protection" />
+        <StatsCard title="Needs Review" numericValue={issuesCount} icon={<AlertTriangle className="w-5 h-5" />} subtitle="Failed billing or unmapped SKU" />
+      </div>
 
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <div className="lg:col-span-5 flex flex-col gap-5">
+          <OverviewSplineChart orders={orders} totalRevenue={totalRevenue} ordersCount={total} avgFulfillmentHours={avgFulfillmentHours} />
+          <AlertsCard countText={`${issuesCount + holdCount} Alert${issuesCount + holdCount === 1 ? '' : 's'}`} isActiveFilter={filterOnlyIssues} onToggleFilter={() => setFilterOnlyIssues(!filterOnlyIssues)} />
+        </div>
         <div className="lg:col-span-7 flex flex-col">
-          <RecentOrdersTable
-            rows={displayRows}
-            onActionClick={handleActionClick}
-            onSimulateOrder={handleSimulateOrder}
-            isSimulating={isSimulating}
-            actionLoadingId={actionLoadingId}
-          />
+          <RecentOrdersTable rows={displayRows} onActionClick={handleActionClick} onSimulateOrder={handleSimulateOrder} isSimulating={isSimulating} actionLoadingId={actionLoadingId} />
         </div>
       </div>
 
@@ -186,16 +176,12 @@ export const DashboardPage: React.FC = () => {
 
       {selectedRetryOrder && (
         <ManualRetryModal
-          isOpen={!!selectedRetryOrder}
-          onClose={() => setSelectedRetryOrder(null)}
-          orderId={selectedRetryOrder.id}
-          orderNumber={selectedRetryOrder.shopifyOrderNumber || selectedRetryOrder.orderNumber}
-          orderStatus={selectedRetryOrder.status}
-          holdExpiresAt={selectedRetryOrder.holdExpiresAt}
-          currentSupplier={selectedRetryOrder.supplierType}
-          onSuccess={refresh}
+          isOpen={!!selectedRetryOrder} onClose={() => setSelectedRetryOrder(null)}
+          orderId={selectedRetryOrder.id} orderNumber={selectedRetryOrder.shopifyOrderNumber || selectedRetryOrder.orderNumber}
+          orderStatus={selectedRetryOrder.status} holdExpiresAt={selectedRetryOrder.holdExpiresAt}
+          currentSupplier={selectedRetryOrder.supplierType} onSuccess={refresh}
         />
       )}
-    </div>
+    </PageContainer>
   );
 };

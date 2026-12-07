@@ -19,7 +19,7 @@ export const SourcingHistoryList: React.FC<SourcingHistoryListProps> = ({ reques
     }
     if (s === 'SOURCING') {
       return (
-        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 flex items-center gap-1">
+        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#f0faf9] text-[#0E8478] border border-[#0E8478]/25 flex items-center gap-1">
           <Factory className="w-3 h-3" /> Factory Negotiation
         </span>
       );
@@ -83,7 +83,7 @@ export const SourcingHistoryList: React.FC<SourcingHistoryListProps> = ({ reques
                   {getStatusBadge(req.status)}
                   {(req.status === 'SOURCED' || req.status === 'SUCCESS') && (
                     <NavLink
-                      to={`/admin/catalog?newSku=${req.suggestedSku || req.id}&name=${encodeURIComponent(title)}&cost=${req.targetPrice || 5}`}
+                      to={`/admin/catalog?newSku=${req.suggestedSku || req.id}&name=${encodeURIComponent(title)}&cost=${req.targetPrice || 5}&image=${encodeURIComponent(req.productImage || '')}`}
                       className="inline-flex items-center gap-1 text-[10px] font-bold text-teal-700 hover:text-teal-900 bg-teal-50 px-2 py-0.5 rounded-full border border-teal-200 transition-colors"
                     >
                       Add to Store <ArrowRight className="w-2.5 h-2.5" />

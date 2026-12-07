@@ -10,7 +10,7 @@ const ITEMS = [
 
 export const HomeTrustBar: React.FC = () => (
   <div className="w-full border-b border-slate-200 bg-white">
-    <div className="max-w-[1440px] mx-auto px-4 sm:px-8 py-3">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5">
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {ITEMS.map(({ icon: Icon, title, desc }) => (
           <div key={title} className="flex items-center gap-3">

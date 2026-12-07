@@ -33,12 +33,12 @@ export const ShippingSummaryStats: React.FC<ShippingSummaryStatsProps> = ({ rate
         </span>
       </div>
 
-      <div className="bg-white border border-blue-100 rounded-2xl p-3.5 shadow-2xs">
+      <div className="bg-white border border-[#0E8478]/20 rounded-2xl p-3.5 shadow-sm">
         <div className="flex items-center gap-1.5 text-slate-500 mb-1">
-          <Zap className="w-3.5 h-3.5 text-blue-600" />
+          <Zap className="w-3.5 h-3.5 text-[#0E8478]" />
           <span className="text-[11px] font-semibold">Fastest Delivery</span>
         </div>
-        <p className="text-base font-extrabold text-blue-700 font-mono">{fastestRate.logisticAging} Days</p>
+        <p className="text-base font-extrabold text-[#0E8478] font-mono">{fastestRate.logisticAging} Days</p>
         <span className="text-[10px] text-slate-400 truncate block mt-0.5" title={fastestRate.logisticName}>
           {fastestRate.logisticName} (${fastestRate.totalFee.toFixed(2)})
         </span>

@@ -1,38 +1,76 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { Menu, X } from 'lucide-react';
 import { HeaderUserMenu } from './HeaderUserMenu.js';
 import { HeaderNotifications } from './HeaderNotifications.js';
 import { NavLink } from 'react-router-dom';
 import { Logo } from '../common/Logo.js';
+import { sourcingService } from '../../services/sourcingService.js';
 
 export interface HeaderProps {
   onSyncAll?: () => void;
   isSyncing?: boolean;
+  mobileMenuOpen?: boolean;
+  onToggleMenu?: () => void;
 }
 
-export const Header: React.FC<HeaderProps> = () => {
+export const Header: React.FC<HeaderProps> = ({ mobileMenuOpen = false, onToggleMenu }) => {
+  const [cjConnected, setCjConnected] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    sourcingService
+      .getCjAccountInfo()
+      .then((info) => {
+        if (mounted) setCjConnected(Boolean(info?.connected));
+      })
+      .catch(() => {
+        if (mounted) setCjConnected(false);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
   return (
-    <header className="sticky top-0 z-30 h-16 w-full bg-white/95 backdrop-blur-md px-6 flex items-center justify-between border-b border-[#E5E7EB] transition-all">
+    <header className="sticky top-0 z-40 h-16 w-full bg-white/95 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between border-b border-slate-200 transition-all">
       <div className="flex items-center gap-3">
+        {onToggleMenu && (
+          <button
+            type="button"
+            onClick={onToggleMenu}
+            aria-label="Toggle admin sidebar"
+            className="md:hidden p-2 rounded-lg text-slate-600 hover:text-[#0E8478] hover:bg-slate-100 transition-colors"
+          >
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        )}
         <NavLink to="/admin" className="flex items-center group">
           <Logo size="md" variant="horizontal" />
         </NavLink>
 
-        <div className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#EBF6F0] border border-[#D1EADC] text-xs ml-3">
-          <span className="px-2 py-0.5 rounded-full bg-[#8AD1B2] text-[#064E3B] font-black text-[10px] tracking-wide">
-            ONLINE
+        <NavLink
+          to="/admin/settings#credentials"
+          className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs ml-2 transition-colors ${
+            cjConnected === false
+              ? 'bg-amber-50 border-amber-200 text-amber-800 hover:border-amber-300'
+              : 'bg-[#f0faf9] border-[#0E8478]/25 text-[#0E8478] hover:border-[#0E8478]/50'
+          }`}
+          title="Inspect supplier API credentials and connection status"
+        >
+          <span
+            className={`w-2 h-2 rounded-full ${
+              cjConnected === false ? 'bg-amber-500' : cjConnected === true ? 'bg-[#0E8478] animate-pulse' : 'bg-slate-400'
+            }`}
+          />
+          <span className="text-[11px] font-semibold">
+            {cjConnected === null ? 'Checking CJ...' : cjConnected ? 'CJ Connected' : 'CJ Attention Needed'}
           </span>
-          <span className="text-[11px] text-[#6B7280] font-medium">Connected:</span>
-          <span className="px-2 py-0.5 rounded-full bg-[#D7EFE4] text-[#064E3B] font-black text-[10px] tracking-wide">
-            LIVE
-          </span>
-        </div>
+        </NavLink>
       </div>
 
       <div className="flex items-center gap-2">
         <HeaderNotifications />
-
-        <div className="h-4 w-px bg-slate-200 mx-1 hidden sm:block"></div>
-
+        <div className="h-4 w-px bg-slate-200 mx-1 hidden sm:block" />
         <HeaderUserMenu />
       </div>
     </header>

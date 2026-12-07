@@ -157,7 +157,7 @@ export const TrendingSection: React.FC = () => {
       {loading && <ProductGridSkeleton count={4} className="grid grid-cols-2 sm:grid-cols-4 gap-4" />}
 
       {data?.fetchedAt && (
-        <p className="text-[10px] text-slate-300 text-right">
+        <p className="text-[11px] text-slate-500 text-right">
           Updated {new Date(data.fetchedAt).toLocaleTimeString()}
         </p>
       )}

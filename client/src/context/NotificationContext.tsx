@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, ReactNode } from 'react';
+import { AlertCircle, AlertTriangle, CheckCircle2, Info, X } from 'lucide-react';
 
 export interface ToastMessage {
   id: string;
@@ -15,18 +16,32 @@ interface NotificationContextValue {
 
 const NotificationContext = createContext<NotificationContextValue | undefined>(undefined);
 
+const TOAST_STYLES: Record<ToastMessage['type'], { box: string; icon: ReactNode }> = {
+  success: {
+    box: 'bg-white border-emerald-200 text-slate-800',
+    icon: <CheckCircle2 className="w-4 h-4 text-[#0E8478] shrink-0 mt-0.5" />,
+  },
+  error: {
+    box: 'bg-white border-rose-200 text-slate-800',
+    icon: <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />,
+  },
+  warning: {
+    box: 'bg-white border-amber-200 text-slate-800',
+    icon: <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />,
+  },
+  info: {
+    box: 'bg-white border-slate-200 text-slate-800',
+    icon: <Info className="w-4 h-4 text-[#0E8478] shrink-0 mt-0.5" />,
+  },
+};
+
 export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
   const showToast = (type: ToastMessage['type'], title: string, description?: string) => {
     const id = Math.random().toString(36).substring(2, 9);
-    const newToast: ToastMessage = { id, type, title, description };
-
-    setToasts((prev) => [...prev, newToast]);
-
-    setTimeout(() => {
-      removeToast(id);
-    }, 4500);
+    setToasts((prev) => [...prev, { id, type, title, description }]);
+    setTimeout(() => removeToast(id), 4500);
   };
 
   const removeToast = (id: string) => {
@@ -36,32 +51,31 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
   return (
     <NotificationContext.Provider value={{ toasts, showToast, removeToast }}>
       {children}
-      <div className="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none">
-        {toasts.map((toast) => (
-          <div
-            key={toast.id}
-            className={`pointer-events-auto flex items-start gap-3 p-4 rounded-xl shadow-2xl border text-sm max-w-md transition-all duration-300 animate-slide-up ${
-              toast.type === 'success'
-                ? 'bg-teal-950/90 border-teal-500/40 text-teal-200'
-                : toast.type === 'error'
-                ? 'bg-rose-950/90 border-rose-500/40 text-rose-200'
-                : toast.type === 'warning'
-                ? 'bg-amber-950/90 border-amber-500/40 text-amber-200'
-                : 'bg-white/95 border-slate-200 text-slate-700'
-            }`}
-          >
-            <div className="flex-1">
-              <p className="font-semibold">{toast.title}</p>
-              {toast.description && <p className="text-xs mt-1 opacity-80">{toast.description}</p>}
-            </div>
-            <button
-              onClick={() => removeToast(toast.id)}
-              className="opacity-70 hover:opacity-100 text-xs px-1"
+      <div className="fixed top-20 right-5 z-[80] flex flex-col gap-2 pointer-events-none max-w-[calc(100vw-2.5rem)]">
+        {toasts.map((toast) => {
+          const style = TOAST_STYLES[toast.type];
+          return (
+            <div
+              key={toast.id}
+              role="status"
+              className={`pointer-events-auto flex items-start gap-3 p-3.5 rounded-xl shadow-lg border text-sm max-w-md transition-all duration-300 animate-slide-up ${style.box}`}
             >
-              ✕
-            </button>
-          </div>
-        ))}
+              {style.icon}
+              <div className="flex-1 min-w-0">
+                <p className="font-semibold text-slate-900">{toast.title}</p>
+                {toast.description && <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">{toast.description}</p>}
+              </div>
+              <button
+                type="button"
+                onClick={() => removeToast(toast.id)}
+                aria-label="Dismiss notification"
+                className="text-slate-400 hover:text-slate-700 p-0.5 rounded transition-colors shrink-0"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          );
+        })}
       </div>
     </NotificationContext.Provider>
   );

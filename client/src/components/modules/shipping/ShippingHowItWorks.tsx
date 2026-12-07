@@ -36,12 +36,12 @@ export const ShippingHowItWorks: React.FC = () => {
 
       {isOpen && (
         <div className="mt-3 pt-3 border-t border-teal-100/80 grid grid-cols-1 md:grid-cols-3 gap-3">
-          <div className="p-3 bg-white rounded-xl border border-slate-200/80 shadow-2xs flex items-start gap-2.5">
-            <div className="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 mt-0.5">
+          <div className="p-3 bg-white rounded-xl border border-slate-200/80 shadow-sm flex items-start gap-2.5">
+            <div className="w-7 h-7 rounded-lg bg-[#f0faf9] text-[#0E8478] flex items-center justify-center shrink-0 mt-0.5">
               <Package className="w-3.5 h-3.5" />
             </div>
             <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-blue-600 block">Step 1</span>
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#0E8478] block">Step 1</span>
               <span className="text-xs font-bold text-slate-900 block">Warehouse Packaging</span>
               <p className="text-[11px] text-slate-500 mt-0.5">Supplier inspects, weighs, and boxes order (24h).</p>
             </div>

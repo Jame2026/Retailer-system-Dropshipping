@@ -18,8 +18,8 @@ export const AdminLoginPage: React.FC = () => {
 
   const from = (location.state as any)?.from || '/admin';
 
-  const [email, setEmail] = useState('battambangprogrammer@gmail.com');
-  const [password, setPassword] = useState('admin123');
+  const [email, setEmail] = useState(import.meta.env.DEV ? 'battambangprogrammer@gmail.com' : '');
+  const [password, setPassword] = useState(import.meta.env.DEV ? 'admin123' : '');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -35,8 +35,8 @@ export const AdminLoginPage: React.FC = () => {
       navigate(from, { replace: true });
     } catch (err: any) {
       if (err?.code === 'otp_required' || err?.code === '2fa_setup_required') {
-        showToast('info', 'Two-factor step required', 'Finish signing in on the secure login page.');
-        navigate('/login', { state: { from, email } });
+        showToast('info', 'Two-factor verification', 'Enter your authenticator code to continue.');
+        navigate('/login', { state: { from, email, challenge: err.challenge } });
         return;
       }
       setErrorMessage(err.message || 'Login failed');
@@ -67,46 +67,38 @@ export const AdminLoginPage: React.FC = () => {
     [from, navigate, setSession, showToast]
   );
 
-  // Staff signing in with Google still owe a 2FA step; the secure login page runs it.
   const handleGoogleChallenge = useCallback(
     (challenge: LoginChallenge) => {
-      showToast('info', 'Two-factor step required', 'Finish signing in on the secure login page.');
+      showToast('info', 'Two-factor step required', 'Finish signing in on the verification screen.');
       navigate('/login', { state: { from, email: challenge.user.email, challenge } });
     },
     [from, navigate, showToast]
   );
 
   return (
-    <div className="min-h-screen bg-[#F4EFE6] flex flex-col justify-between font-['Plus_Jakarta_Sans',sans-serif] text-[#1F1C18]">
+    <div className="min-h-screen bg-[#F8FAFC] flex flex-col justify-between font-['Plus_Jakarta_Sans',sans-serif] text-slate-900">
       <AdminAuthHeader />
 
       <main className="flex-1 flex items-center justify-center p-4 sm:p-6 my-8">
-        <div className="w-full max-w-lg bg-white rounded-3xl border border-slate-200 shadow-xl p-8 sm:p-10 space-y-6">
+        <div className="w-full max-w-lg bg-white rounded-2xl border border-slate-200 shadow-sm p-8 sm:p-10 space-y-6">
           <div className="text-center space-y-2">
             <Logo size="lg" variant="stacked" showText={false} className="mx-auto mb-2" />
-
-
-            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-              Admin Sign In
-            </h1>
+            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Admin Sign In</h1>
             <p className="text-xs sm:text-sm text-slate-500">
-              Sign in to manage products, orders, and pricing
+              Sign in to manage orders, supplier catalog, and pricing automation
             </p>
           </div>
 
-          {isAuthenticated && user && (
-            <ActiveSessionBanner user={user} onLogout={logout} />
-          )}
+          {isAuthenticated && user && <ActiveSessionBanner user={user} onLogout={logout} />}
 
           {errorMessage && (
             <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-start gap-2.5 animate-scale-up">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600" />
               <div className="flex-1 font-medium">{errorMessage}</div>
             </div>
-
           )}
 
-          <DemoAccountsPicker onSelectAccount={handleQuickFill} />
+          {import.meta.env.DEV && <DemoAccountsPicker onSelectAccount={handleQuickFill} />}
 
           <AdminAuthForm
             email={email}
@@ -128,8 +120,8 @@ export const AdminLoginPage: React.FC = () => {
         </div>
       </main>
 
-      <footer className="py-6 text-center text-xs text-slate-400 border-t border-slate-200 bg-white">
-        <p>© 2026 VOISEN. All rights reserved.</p>
+      <footer className="py-5 text-center text-xs text-slate-500 border-t border-slate-200 bg-white">
+        <p>© 2026 Dropship Core · Store Operations</p>
       </footer>
     </div>
   );

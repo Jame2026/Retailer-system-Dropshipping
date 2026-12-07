@@ -56,11 +56,25 @@ body {
 
 .animate-backdrop-in { animation: backdropFadeIn 200ms cubic-bezier(0.16,1,0.3,1) forwards; }
 .animate-card-modal  { animation: modalCardOpen 240ms cubic-bezier(0.16,1,0.3,1) forwards; }
+.animate-scale-up    { animation: modalCardOpen 220ms cubic-bezier(0.16,1,0.3,1) forwards; }
 .animate-drawer-in   { animation: drawerSlideIn 260ms cubic-bezier(0.16,1,0.3,1) forwards; }
 .animate-page-in     { animation: pageEnter 260ms cubic-bezier(0.16,1,0.3,1) forwards; }
 .animate-fade-up     { animation: fadeUp 320ms cubic-bezier(0.16,1,0.3,1) forwards; }
+.animate-slide-up    { animation: fadeUp 240ms cubic-bezier(0.16,1,0.3,1) forwards; }
+.animate-fade-in     { animation: backdropFadeIn 240ms ease-out forwards; }
+.animate-in          { animation: backdropFadeIn 200ms ease-out forwards; }
+
+.scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+.scrollbar-hide::-webkit-scrollbar { display: none; }
+
+@layer utilities {
+  .shadow-xs { box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.04); }
+  .shadow-2xs { box-shadow: 0 1px 1px 0 rgb(0 0 0 / 0.03); }
+  .py-0\.2 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-shimmer,.animate-backdrop-in,.animate-card-modal,
-  .animate-drawer-in,.animate-page-in,.animate-fade-up { animation: none; }
+  .animate-shimmer,.animate-backdrop-in,.animate-card-modal,.animate-scale-up,
+  .animate-drawer-in,.animate-page-in,.animate-fade-up,.animate-slide-up,
+  .animate-fade-in { animation: none; }
 }

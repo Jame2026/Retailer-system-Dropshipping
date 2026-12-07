@@ -140,9 +140,9 @@ export const PricingCalculator: React.FC<PricingCalculatorProps> = ({
         <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
           <div className="flex items-center justify-between text-slate-600 text-xs font-bold uppercase">
             <span>Profit Margin</span>
-            <Percent className="w-4 h-4 text-indigo-600" />
+            <Percent className="w-4 h-4 text-[#0E8478]" />
           </div>
-          <div className="text-2xl font-black text-indigo-700 mt-1 font-mono">
+          <div className="text-2xl font-black text-[#0E8478] mt-1 font-mono">
             {result.marginPercent.toFixed(1)}%
           </div>
           <p className="text-[11px] text-slate-500 mt-1">Margin percentage</p>

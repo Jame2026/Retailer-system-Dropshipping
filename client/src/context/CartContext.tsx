@@ -66,8 +66,11 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     if (openDrawer) setIsCartOpen(true);
   };
 
+  const isExactItem = (i: CartItem, id: string, variantId?: string) =>
+    i.id === id && (i.variantId || undefined) === (variantId || undefined);
+
   const removeFromCart = (id: string, variantId?: string) => {
-    setCart((prev) => prev.filter((i) => !(i.id === id && (!variantId || i.variantId === variantId))));
+    setCart((prev) => prev.filter((i) => !isExactItem(i, id, variantId)));
   };
 
   const updateQuantity = (id: string, qty: number, variantId?: string) => {
@@ -76,7 +79,7 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       return;
     }
     setCart((prev) =>
-      prev.map((i) => (i.id === id && (!variantId || i.variantId === variantId) ? { ...i, quantity: qty } : i))
+      prev.map((i) => (isExactItem(i, id, variantId) ? { ...i, quantity: qty } : i))
     );
   };
 
