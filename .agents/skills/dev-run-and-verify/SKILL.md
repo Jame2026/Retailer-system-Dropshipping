@@ -32,10 +32,10 @@ npm run dev
 This launches four concurrent processes:
 - `DB`: Embedded PostgreSQL on `localhost:5432` (`server/scripts/devDatabase.mjs`, data in `server/.pgdata/`)
 - `SERVER`: Express API on `http://localhost:4000` (`server/server.ts`)
-- `CLIENT`: Vite dashboard & storefront on `http://localhost:3000` (`client/vite.config.ts`)
+- `CLIENT`: Vite dashboard & storefront on `http://localhost:5173` (`client/vite.config.ts`)
 - `WORKER`: Background cron jobs (`server/worker.ts`)
 
-> Note: On Windows, if the user needs to open `http://localhost:3000` in their browser, run `npm run dev` outside any restricted sandbox.
+> Note: On Windows, if the user needs to open `http://localhost:5173` in their browser, run `npm run dev` outside any restricted sandbox.
 
 ## 3. Verification Commands
 

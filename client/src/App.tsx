@@ -38,7 +38,7 @@ export const App: React.FC = () => {
     const isAdmin = mode === 'admin';
     document.title = isAdmin ? 'Dropship Core | Store Manager' : 'VOISEN | Direct Store';
     const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
-    if (icon) icon.href = isAdmin ? '/dropship-logo-emblem.png' : '/voisen-logo-emblem.jpg';
+    if (icon) icon.href = isAdmin ? '/dropship-logo-emblem.png' : '/voisen-logo-emblem.png';
   }, [mode]);
 
   return (

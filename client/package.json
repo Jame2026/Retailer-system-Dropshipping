@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "dev:store": "node scripts/devMode.mjs storefront 3000",
+    "dev:store": "node scripts/devMode.mjs storefront 5173",
     "dev:admin": "node scripts/devMode.mjs admin 3001",
     "build": "tsc && vite build",
     "preview": "vite preview",

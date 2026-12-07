@@ -8,7 +8,7 @@
 - **Docker**: stack verified from a clean volume on host ports `db:5435`, `api:4100`, `web:8081` (`DOCKER.md`). Local `.env` has `RUN_SEED=false`; the volume is already seeded.
 - **Prisma Client**: Generated and in sync with `server/prisma/schema.prisma` (`npm run type-check` passes for both `server` and `client`).
 - **CJ Dropshipping Integration**: Active with live API key (`openId: 69141`, ~1.72M live products verified via `GET /api/catalog/products`).
-- **Dev Stack**: Configured to run via `npm run dev` (`DB:5434`, `SERVER:4000`, `STORE:3000`, `ADMIN:3001`, `WORKER`).
+- **Dev Stack**: Configured to run via `npm run dev` (`DB:5434`, `SERVER:4000`, `STORE:5173`, `ADMIN:3001`, `WORKER`).
 
 ## Completed Recently
 
@@ -21,7 +21,7 @@
 - [x] Added DB-persisted `SavedProduct` feature + customer login/signup with pending-save sync on login.
 - [x] Added `StoreProductModal` quick-view with variants/gallery/quantity selector.
 - [x] Added 2-step `CheckoutForm` in `CartDrawer` with order submission to backend.
-- [x] **CORS hardened** — `server/app.ts` now uses origin whitelist (dev: localhost:3000/3001; prod: `CORS_ORIGINS` env var). Added `CORS_ORIGINS` to `server/config/env.ts` and `.env.example`.
+- [x] **CORS hardened** — `server/app.ts` now uses origin whitelist (dev: localhost:5173/3001; prod: `CORS_ORIGINS` env var). Added `CORS_ORIGINS` to `server/config/env.ts` and `.env.example`.
 - [x] **Route ordering fixed** — `server/routes/api/order.routes.ts` static routes (`/my`, `/simulate`, `/override`) now declared before `/:id` patterns so Express resolves them correctly.
 - [x] **Orders linked to users** — `client/src/utils/storeOrders.ts` now passes `customerId` in order payload; `CartDrawer` passes `user.id`; localStorage order-saving removed.
 - [x] **CustomerOrdersList rewritten** — fetches live orders from `GET /api/orders/my` (DB-backed, auth-required); supports cancel within hold window via `POST /api/orders/:id/cancel`; shows status badges, tracking, loading skeletons.

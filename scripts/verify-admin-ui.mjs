@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 const token = process.argv[2];
-const origin = process.argv[3] || 'http://localhost:3000';
+const origin = process.argv[3] || 'http://localhost:5173';
 const apiOrigin = process.env.API_ORIGIN || 'http://localhost:4000';
 const routes = (process.argv[4] || '/admin,/profile,/settings,/login').split(',');
 

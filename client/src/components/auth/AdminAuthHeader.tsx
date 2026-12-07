@@ -20,7 +20,7 @@ export const AdminAuthHeader: React.FC = () => {
         </div>
         {isSeparateAdmin ? (
           <a
-            href="http://localhost:3000/"
+            href="http://localhost:5173/"
             target="_blank"
             rel="noreferrer"
             className="flex items-center gap-1.5 text-xs font-bold text-[#554E46] hover:text-[#1F1C18] bg-[#EBE5DB]/70 hover:bg-[#E2DBCF] px-3.5 py-1.5 rounded-full border border-[#D5CDC0] transition-colors"

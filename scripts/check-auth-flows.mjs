@@ -4,7 +4,7 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 
-const origin = process.argv[2] || 'http://localhost:3000';
+const origin = process.argv[2] || 'http://localhost:5173';
 const stamp = Date.now().toString(36);
 const account = {
   email: `flow.${stamp}@example.com`,

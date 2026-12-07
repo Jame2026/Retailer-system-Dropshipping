@@ -64,12 +64,14 @@ export const Logo: React.FC<LogoProps> = ({
         } ${className}`}
       >
         <div
-          className={`${storeSizes.box} overflow-hidden flex items-center justify-center shrink-0`}
+          className={`${storeSizes.box} overflow-hidden flex items-center justify-center shrink-0 ${
+            inverted ? 'bg-slate-700/60' : 'bg-zinc-900'
+          }`}
         >
           <img
-            src="/voisen-logo-emblem.jpg"
+            src="/voisen-logo-emblem.png"
             alt="VOISEN Direct Store Logo"
-            className="w-full h-full object-contain rounded-lg"
+            className="w-full h-full object-contain p-0.5"
           />
         </div>
         {showText && (

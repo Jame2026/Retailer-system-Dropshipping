@@ -12,7 +12,7 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 
-const origin = process.argv[2] || 'http://localhost:3000';
+const origin = process.argv[2] || 'http://localhost:5173';
 
 const CHROME =
   process.env.CHROME_PATH ||

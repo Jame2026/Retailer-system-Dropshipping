@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import path from 'path';
 
 const appMode = process.env.VITE_APP_MODE || 'all';
-const port = Number(process.env.VITE_PORT || (appMode === 'admin' ? 3001 : 3000));
+const port = Number(process.env.VITE_PORT || 5173);
 
 export default defineConfig({
   plugins: [react()],

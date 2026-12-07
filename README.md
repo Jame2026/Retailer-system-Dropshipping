@@ -20,7 +20,7 @@ npm run dev
 
 | Command | Action |
 | :--- | :--- |
-| `npm run dev` | **Runs Server (`:4000`), Client (`:3000`), & Background Worker concurrently** |
+| `npm run dev` | **Runs Server (`:4000`), Client (`:5173`), & Background Worker concurrently** |
 | `npm run dev:app` | Runs Server and Client only (without the worker process) |
 | `npm run build` | Compiles and builds production bundles for both Backend and Frontend |
 | `npm run test` | Runs the backend unit test suite (Pricing formulas, HMAC signatures) |
@@ -31,7 +31,7 @@ npm run dev
 
 ## 🌐 Ports & Services
 
-- **Frontend Client Dashboard**: `http://localhost:3000`
+- **Frontend Client Dashboard**: `http://localhost:5173`
 - **Backend API & Webhooks**: `http://localhost:4000`
 - **Health Check**: `http://localhost:4000/health`
 - **API Documentation**: `server/docs/api-spec.yaml`

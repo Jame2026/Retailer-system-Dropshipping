@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { MoreHorizontal } from 'lucide-react';
 
 export interface OverviewSplineChartProps {
   totalRevenue?: number;
@@ -20,18 +21,19 @@ export const OverviewSplineChart: React.FC<OverviewSplineChartProps> = ({
   ];
 
   return (
-    <div className="bg-white border border-[#E5E7EB] rounded-3xl p-5 shadow-xs">
+    <div className="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-xs h-full flex flex-col">
       <div className="flex items-center justify-between mb-2">
-        <h3 className="text-sm font-bold text-[#111827]">Overview</h3>
-        {hoveredPoint ? (
-          <span className="text-xs font-semibold text-[#15803D] bg-emerald-50 px-2 py-0.5 rounded-md animate-fade-in">
-            {hoveredPoint.day}: {hoveredPoint.value}
-          </span>
-        ) : (
-          <span className="text-[11px] font-medium text-[#6B7280]">
-            {ordersCount} Orders Processed
-          </span>
-        )}
+        <h3 className="text-sm font-bold text-slate-900">Sales Funnel Overview</h3>
+        <div className="flex items-center gap-2">
+          {hoveredPoint && (
+            <span className="text-xs font-semibold text-[#15803D] bg-emerald-50 px-2 py-0.5 rounded-md">
+              {hoveredPoint.day}: {hoveredPoint.value}
+            </span>
+          )}
+          <button type="button" className="text-slate-300 hover:text-slate-500 cursor-pointer">
+            <MoreHorizontal className="w-5 h-5" />
+          </button>
+        </div>
       </div>
 
       <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1 mb-3">

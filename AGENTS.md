@@ -32,7 +32,7 @@ Keep `.agents/MEMORY.md` and `.agents/TASKS.md` updated when completing signific
 ## Commands
 
 ```bash
-npm run dev              # start DB (5432), API server (4000), Vite client (3000), and worker
+npm run dev              # start DB (5432), API server (4000), Vite client (5173), and worker
 npm run dev:app          # start server and client only
 npm run build            # build server and client production bundles (dist/ is gitignored)
 npm run type-check       # tsc --noEmit on server and client

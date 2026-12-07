@@ -17,8 +17,8 @@ Fullstack automated dropshipping platform with **CJ Dropshipping API 2.0** as th
 | :--- | :--- | :--- |
 | Embedded PostgreSQL | `5434` | `npm run db:start --prefix server` (`server/scripts/devDatabase.mjs`, port from `PG_PORT`, data in `server/.pgdata/`) |
 | Backend API Server | `4000` | `npm run dev --prefix server` (`server/server.ts`), health at `GET /health` |
-| Storefront Website (Customer) | `3000` | `npm run dev:store --prefix client` (`VITE_APP_MODE=storefront`, routes `/`, `/shop`, `/user`, `/account/login`) |
-| Admin Dashboard (Staff) | `3001` | `npm run dev:admin --prefix client` (`VITE_APP_MODE=admin`, routes `/admin/login`, `/login`, `/admin/*`, `/profile`) |
+| Storefront Website (Customer) | `5173` | `npm run dev:store --prefix client` (`VITE_APP_MODE=storefront`, routes `/`, `/shop`, `/user`, `/account/login`) |
+| Admin Dashboard (Staff) | `5173` | `npm run dev:admin --prefix client` (`VITE_APP_MODE=admin`, routes `/admin/login`, `/login`, `/admin/*`, `/profile`) |
 | Background Worker | — | `npm run worker --prefix server` (`server/worker.ts`) |
 | **Docker stack (production-like)** | `db:5435`, `api:4100`, `web:8081` | `docker compose up -d --build` — see `DOCKER.md` |
 | **All 5 Concurrently** | — | `npm run dev` (from repo root) |

@@ -1,3 +1,21 @@
+import dotenv from 'dotenv';
+import path from 'node:path';
+
+dotenv.config({ path: path.resolve(__dirname, '../.env') });
+
+function ensureDatabaseUrl() {
+  if ((process.env.DATABASE_URL || '').trim()) return;
+  const user = encodeURIComponent(process.env.DB_USER || 'postgres');
+  const pass = process.env.DB_PASSWORD ? `:${encodeURIComponent(process.env.DB_PASSWORD)}` : '';
+  const host = process.env.DB_HOST || 'localhost';
+  const port = process.env.DB_PORT || '5432';
+  const name = process.env.DB_NAME || 'retailer_dropshipping';
+  process.env.DATABASE_URL = `postgresql://${user}${pass}@${host}:${port}/${name}?schema=public`;
+  if (!process.env.DIRECT_URL) process.env.DIRECT_URL = process.env.DATABASE_URL;
+}
+
+ensureDatabaseUrl();
+
 import { PrismaClient, SupplierType, OrderStatus } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 
@@ -12,7 +30,7 @@ async function main() {
 
   const primaryAdmin = await (prisma as any).adminUser.upsert({
     where: { email: 'battambangprogrammer@gmail.com' },
-    update: { role: 'superadmin', isActive: true },
+    update: { passwordHash: defaultAdminPass, role: 'superadmin', isActive: true },
     create: {
       email: 'battambangprogrammer@gmail.com',
       passwordHash: defaultAdminPass,
