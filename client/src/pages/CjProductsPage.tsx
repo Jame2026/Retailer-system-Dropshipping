@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { PageContainer } from '../components/layout/PageContainer.js';
 import { sourcingService } from '../services/sourcingService.js';
 import { useNotification } from '../context/NotificationContext.js';
@@ -44,9 +44,14 @@ export const CjProductsPage: React.FC = () => {
     return () => { isMounted = false; };
   }, []);
 
-  const fetchProducts = async (forceRefresh = false) => {
+  const reqSeqRef = useRef(0);
+  const hasProductsRef = useRef(false);
+  hasProductsRef.current = products.length > 0;
+
+  const fetchProducts = useCallback(async (forceRefresh = false) => {
+    const seq = ++reqSeqRef.current;
     try {
-      if (products.length === 0) setLoading(true);
+      if (!hasProductsRef.current) setLoading(true);
       else setIsRefreshing(true);
       setError(null);
 
@@ -55,6 +60,7 @@ export const CjProductsPage: React.FC = () => {
         categoryId: selectedCategory || undefined,
         page, pageSize,
       }, forceRefresh);
+      if (reqSeqRef.current !== seq) return;
 
       if (data?.items?.length) {
         setProducts(data.items);
@@ -67,6 +73,7 @@ export const CjProductsPage: React.FC = () => {
         setTotalPages(1);
       }
     } catch (err: any) {
+      if (reqSeqRef.current !== seq) return;
       if (err?.name === 'CanceledError' || err?.message === 'canceled' || err?.code === 'ERR_CANCELED' || err?.isCanceled) {
         return;
       }
@@ -75,14 +82,16 @@ export const CjProductsPage: React.FC = () => {
         : (err?.message || 'Unable to connect to CJ API. Showing cached products.');
       setError(msg);
     } finally {
-      setLoading(false);
-      setIsRefreshing(false);
+      if (reqSeqRef.current === seq) {
+        setLoading(false);
+        setIsRefreshing(false);
+      }
     }
-  };
+  }, [page, selectedCategory, debouncedSearch, pageSize, setTotalCount, setTotalPages]);
 
   useEffect(() => {
     fetchProducts();
-  }, [page, selectedCategory, debouncedSearch, pageSize]);
+  }, [fetchProducts]);
 
   const handleOpenDetail = async (pid: string) => {
     try {
@@ -129,7 +138,7 @@ export const CjProductsPage: React.FC = () => {
         pageSize={pageSize} onOpenDetail={handleOpenDetail} onRetry={() => fetchProducts(true)} onResetFilters={resetFilters}
       />
 
-      <Pagination page={page} totalPages={totalPages} onPageChange={setPage} totalCount={totalCount} pageSize={pageSize} />
+      <Pagination page={page} totalPages={totalPages} onPageChange={setPage} totalCount={totalCount} pageSize={pageSize} pageSizeOptions={[16, 24, 48]} onPageSizeChange={(size) => { setPageSize(size); setPage(1); }} />
 
       <CjProductDetailDialog isOpen={detailModalOpen} onClose={() => setDetailModalOpen(false)} productDetail={selectedDetail} isLoading={loadingDetail} />
     </PageContainer>

@@ -73,6 +73,7 @@ export const StorefrontHomePage: React.FC = () => {
     <main className="flex-1 bg-white">
       <HeroBanner
         featuredProducts={heroProducts.length > 0 ? heroProducts : products.slice(0, 3)}
+        loadingFeatured={loading}
         selectedCategory={selectedCategory}
         onSelectCategory={setSelectedCategory}
         onExploreDeals={scrollToProducts}

@@ -75,25 +75,26 @@ export const StoreUserMenu: React.FC = () => {
             <p className="text-xs font-semibold text-slate-900 truncate">{user.name || 'Account'}</p>
             <p className="text-[11px] text-slate-500 truncate">{user.email}</p>
           </div>
-          <Link to="/user?tab=orders" onClick={() => setOpen(false)} className="flex items-center gap-2.5 px-3.5 py-2 text-xs text-slate-700 hover:bg-[#f0faf9] hover:text-[#0E8478]">
+          <Link role="menuitem" to="/user?tab=orders" onClick={() => setOpen(false)} className="flex items-center gap-2.5 px-3.5 py-2 text-xs text-slate-700 hover:bg-[#f0faf9] hover:text-[#0E8478]">
             <Package className="w-3.5 h-3.5" /> My Orders
           </Link>
-          <Link to="/user?tab=saved" onClick={() => setOpen(false)} className="flex items-center gap-2.5 px-3.5 py-2 text-xs text-slate-700 hover:bg-[#f0faf9] hover:text-[#0E8478]">
+          <Link role="menuitem" to="/user?tab=saved" onClick={() => setOpen(false)} className="flex items-center gap-2.5 px-3.5 py-2 text-xs text-slate-700 hover:bg-[#f0faf9] hover:text-[#0E8478]">
             <Heart className="w-3.5 h-3.5" /> Saved Items
           </Link>
-          <Link to="/user?tab=buy-again" onClick={() => setOpen(false)} className="flex items-center gap-2.5 px-3.5 py-2 text-xs text-slate-700 hover:bg-[#f0faf9] hover:text-[#0E8478]">
+          <Link role="menuitem" to="/user?tab=buy-again" onClick={() => setOpen(false)} className="flex items-center gap-2.5 px-3.5 py-2 text-xs text-slate-700 hover:bg-[#f0faf9] hover:text-[#0E8478]">
             <RefreshCw className="w-3.5 h-3.5" /> Buy Again
           </Link>
-          <Link to="/user?tab=profile" onClick={() => setOpen(false)} className="flex items-center gap-2.5 px-3.5 py-2 text-xs text-slate-700 hover:bg-[#f0faf9] hover:text-[#0E8478]">
+          <Link role="menuitem" to="/user?tab=profile" onClick={() => setOpen(false)} className="flex items-center gap-2.5 px-3.5 py-2 text-xs text-slate-700 hover:bg-[#f0faf9] hover:text-[#0E8478]">
             <User className="w-3.5 h-3.5" /> Account Settings
           </Link>
           {env.VITE_APP_MODE === 'all' && user.role !== 'customer' && (
-            <Link to="/admin" onClick={() => setOpen(false)} className="flex items-center gap-2.5 px-3.5 py-2 text-xs font-semibold text-[#0E8478] hover:bg-[#f0faf9]">
+            <Link role="menuitem" to="/admin" onClick={() => setOpen(false)} className="flex items-center gap-2.5 px-3.5 py-2 text-xs font-semibold text-[#0E8478] hover:bg-[#f0faf9]">
               <Shield className="w-3.5 h-3.5" /> Admin Portal
             </Link>
           )}
           <div className="my-1 border-t border-slate-100" />
           <button
+            role="menuitem"
             type="button"
             onClick={() => { setOpen(false); logout(); navigate('/'); }}
             className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50"

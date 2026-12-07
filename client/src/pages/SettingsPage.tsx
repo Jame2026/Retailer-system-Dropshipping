@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { PageContainer } from '../components/layout/PageContainer.js';
 import { Button } from '../components/common/Button.js';
 import { ConfirmDialog } from '../components/common/ConfirmDialog.js';
+import { ErrorState } from '../components/common/ErrorState.js';
 import { useNotification } from '../context/NotificationContext.js';
 import { useAuth } from '../context/AuthContext.js';
 import { authService, DynamicSettings } from '../services/authService.js';
@@ -43,6 +44,7 @@ export const SettingsPage: React.FC = () => {
   const [security, setSecurity] = useState<DynamicSettings | null>(null);
   const [securityForm, setSecurityForm] = useState<DynamicSettings | null>(null);
   const [savingSecurity, setSavingSecurity] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const isSuperadmin = user?.role === 'superadmin';
 
   useEffect(() => {
@@ -52,8 +54,11 @@ export const SettingsPage: React.FC = () => {
     }
   }, [location.hash]);
 
-  useEffect(() => {
-    authService.getSettings().then((s) => { setSecurity(s); setSecurityForm(s); }).catch(() => {});
+  const loadSettings = useCallback(() => {
+    setLoadError(null);
+    authService.getSettings().then((s) => { setSecurity(s); setSecurityForm(s); }).catch((err: any) => {
+      setLoadError(err?.message || 'Unable to load settings from server.');
+    });
     catalogService.getPricingRules().then((r) => {
       if (!r) return;
       setPricingRules(r);
@@ -63,9 +68,15 @@ export const SettingsPage: React.FC = () => {
       setCjKeyMasked(r.cjApiKeyMasked || '');
       setZendropConfigured(Boolean(r.zendropKeyConfigured));
       setZendropMasked(r.zendropKeyMasked || '');
-    }).catch(() => {});
+    }).catch((err: any) => {
+      setLoadError((prev) => prev || err?.message || 'Unable to load pricing configuration.');
+    });
     catalogService.getMappings(1, 1).then((res) => { if (res?.total) setTotalProducts(res.total); }).catch(() => {});
   }, []);
+
+  useEffect(() => {
+    loadSettings();
+  }, [loadSettings]);
 
   const setField = <K extends keyof DynamicSettings>(key: K, value: DynamicSettings[K]) => {
     setSecurityForm((prev) => (prev ? { ...prev, [key]: value } : prev));
@@ -111,6 +122,7 @@ export const SettingsPage: React.FC = () => {
       if (isSuperadmin) await applySecurityChanges();
       if (cjKey.trim()) { setCjKeyConfigured(true); setCjKeyMasked(`••••${cjKey.trim().slice(-4)}`); setCjKey(''); }
       if (zendropKey.trim()) { setZendropConfigured(true); setZendropMasked(`••••${zendropKey.trim().slice(-4)}`); setZendropKey(''); }
+      window.dispatchEvent(new Event('voisen_cj_updated'));
       showToast('success', 'Settings Saved', 'All changes applied successfully.');
     } catch (err: any) {
       showToast('error', 'Save Failed', err.message || 'Unable to save settings');
@@ -141,7 +153,11 @@ export const SettingsPage: React.FC = () => {
         </Button>
       }
     >
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="space-y-6">
+        {loadError && (
+          <ErrorState variant="banner" title="Settings Load Issue" message={loadError} onRetry={loadSettings} />
+        )}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div id="automation">
           <PricingAutomationCard rules={pricingRules} onChangeRules={setPricingRules} onApplyToAll={handleApplyToAll} applyingToAll={applyingPricing} totalProducts={totalProducts} />
         </div>
@@ -163,13 +179,14 @@ export const SettingsPage: React.FC = () => {
         <BackgroundWorkersCard />
 
         <TeamManagementCard isSuperadmin={isSuperadmin} />
+        </div>
       </div>
 
       <ConfirmDialog
         open={confirmOut} title="Sign out?" message="Your session will be cleared from this browser."
         confirmLabel="Sign out" cancelLabel="Cancel" destructive
         onCancel={() => setConfirmOut(false)}
-        onConfirm={() => { setConfirmOut(false); logout(); navigate('/', { replace: true }); }}
+        onConfirm={() => { setConfirmOut(false); logout(); navigate('/admin/login', { replace: true }); }}
       />
     </PageContainer>
   );

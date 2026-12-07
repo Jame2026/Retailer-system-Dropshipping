@@ -1,8 +1,9 @@
 import React from 'react';
 import { Truck, ShieldCheck, Award, Clock } from 'lucide-react';
+import { FREE_SHIPPING_THRESHOLD } from '../../utils/storeOrders.js';
 
 const ITEMS = [
-  { icon: Truck, title: 'Free Shipping', desc: 'On orders $75+' },
+  { icon: Truck, title: 'Free Shipping', desc: `On orders $${FREE_SHIPPING_THRESHOLD}+` },
   { icon: ShieldCheck, title: '6h Protection', desc: 'Cancel anytime in hold' },
   { icon: Award, title: 'Quality Checked', desc: 'Inspected before ship' },
   { icon: Clock, title: 'Live Tracking', desc: 'Real-time updates' },

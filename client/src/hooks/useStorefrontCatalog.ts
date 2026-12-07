@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ProductItem } from '../components/storefront/ProductCard.js';
 import { catalogService, StorefrontMeta } from '../services/catalogService.js';
@@ -12,14 +12,17 @@ export function useStorefrontCatalog() {
   const sortParam = searchParams.get('sortBy') || 'featured';
   const maxPriceParam = Number(searchParams.get('maxPrice')) || 300;
   const pageParam = Math.max(1, Number(searchParams.get('page')) || 1);
+  const parsedLimit = Number(searchParams.get('limit'));
+  const pageSize = [12, 24, 48].includes(parsedLimit) ? parsedLimit : 12;
 
   const [maxPriceSlider, setMaxPriceSlider] = useState<number>(maxPriceParam);
-  const [pageSize, setPageSize] = useState<number>(12);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [totalPages, setTotalPages] = useState<number>(1);
   const [totalCount, setTotalCount] = useState<number>(0);
 
   const [products, setProducts] = useState<ProductItem[]>([]);
+  const hasProductsRef = useRef(false);
+  hasProductsRef.current = products.length > 0;
   const [meta, setMeta] = useState<StorefrontMeta>({ categories: [], brands: [], totalProducts: 0 });
   const [loading, setLoading] = useState<boolean>(true);
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
@@ -54,7 +57,7 @@ export function useStorefrontCatalog() {
 
   const fetchProducts = useCallback(async (forceRefresh = false) => {
     try {
-      if (products.length === 0) setLoading(true);
+      if (!hasProductsRef.current) setLoading(true);
       else setIsRefreshing(true);
       setError(null);
 
@@ -137,10 +140,10 @@ export function useStorefrontCatalog() {
       if (p > 1) next.set('page', String(p));
       else next.delete('page');
     }, false),
-    setPageSize: (size: number) => {
-      setPageSize(size);
-      updateParams(() => {}, true);
-    },
+    setPageSize: (size: number) => updateParams((next) => {
+      if (size !== 12) next.set('limit', String(size));
+      else next.delete('limit');
+    }, true),
     resetFilters: () => {
       setMaxPriceSlider(300);
       setSearchParams({});

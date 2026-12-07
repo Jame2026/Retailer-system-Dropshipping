@@ -26,6 +26,9 @@ export interface StoredCustomerOrder {
   items: Array<{ title: string; sku: string; quantity: number; price: number }>;
 }
 
+export const FREE_SHIPPING_THRESHOLD = 75;
+export const STANDARD_SHIPPING_FEE = 4.99;
+
 const SHIPPING_KEY = 'voisen_shipping_info';
 
 export const EMPTY_SHIPPING_INFO: CustomerShippingInfo = {
@@ -65,8 +68,8 @@ export function validateShippingInfo(shipping: CustomerShippingInfo): string | n
   if (!shipping.city.trim() || !shipping.province.trim()) {
     return 'Please complete city and state/province.';
   }
-  if (shipping.zip.trim().length < 5) {
-    return 'Please enter a valid ZIP/postal code (at least 5 characters).';
+  if (shipping.zip.trim().length < 3) {
+    return 'Please enter a valid ZIP/postal code (at least 3 characters).';
   }
   return null;
 }
@@ -149,5 +152,22 @@ export async function submitCustomerOrder(params: {
   return {
     orderNumber: saved?.orderNumber || generatedOrderNum,
     orderId: saved?.id || orderId,
+  };
+}
+
+export function buildCartPayload(
+  product: { id: string; sku: string; title: string; price: number; originalPrice?: number; image: string; category?: string; variants?: Array<{ vid: string; name: string; sku: string; price: number; image?: string }> },
+  variant = product.variants?.[0]
+): Omit<CartItem, 'quantity'> {
+  return {
+    id: product.id,
+    sku: variant?.sku || product.sku,
+    variantId: variant?.vid,
+    variantName: variant?.name,
+    title: product.title,
+    price: variant?.price || product.price,
+    originalPrice: product.originalPrice,
+    image: variant?.image || product.image,
+    category: product.category,
   };
 }

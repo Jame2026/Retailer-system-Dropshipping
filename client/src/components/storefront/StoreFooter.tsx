@@ -1,6 +1,7 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { useCart } from '../../context/CartContext.js';
+import { FREE_SHIPPING_THRESHOLD } from '../../utils/storeOrders.js';
 
 export const StoreFooter: React.FC = () => {
   const { setIsCartOpen, totalItems } = useCart();
@@ -12,7 +13,7 @@ export const StoreFooter: React.FC = () => {
           <div>
             <h3 className="text-lg font-bold text-slate-900">Fast, tracked direct shipping</h3>
             <p className="text-xs text-slate-500 mt-0.5">
-              Free delivery on orders $75+ with 6-hour order protection.
+              Free delivery on orders ${FREE_SHIPPING_THRESHOLD}+ with 6-hour order protection.
             </p>
           </div>
           <div className="flex items-center gap-2.5 shrink-0">
@@ -51,7 +52,7 @@ export const StoreFooter: React.FC = () => {
               <li><NavLink to="/shop?category=B8302697-CF47-4211-9BD0-DFE8995AEB30" className="hover:text-[#0E8478]">Men&apos;s Clothing</NavLink></li>
               <li><NavLink to="/shop?category=2837816E-2FEA-4455-845C-6F40C6D70D1E" className="hover:text-[#0E8478]">Jewelry &amp; Watches</NavLink></li>
               <li><NavLink to="/shop?category=2415A90C-5D7B-4CC7-BA8C-C0949F9FF5D8" className="hover:text-[#0E8478]">Bags &amp; Shoes</NavLink></li>
-              <li><NavLink to="/shop?category=D9E66BF8-4E81-4CAB-A425-AEDEC5FBFBF2" className="hover:text-[#0E8478]">Electronics</NavLink></li>
+              <li><NavLink to="/shop?category=D9E66BF8-4E81-4CAB-A425-AEDEC5FBFBF2" className="hover:text-[#0E8478]">Consumer Electronics</NavLink></li>
               <li><NavLink to="/shop?category=52FC6CA5-669B-4D0B-B1AC-415675931399" className="hover:text-[#0E8478]">Home &amp; Garden</NavLink></li>
             </ul>
           </div>
@@ -61,7 +62,7 @@ export const StoreFooter: React.FC = () => {
             <ul className="space-y-1.5 text-slate-500">
               <li><NavLink to="/user?tab=orders" className="hover:text-[#0E8478]">Order Status</NavLink></li>
               <li><NavLink to="/user?tab=buy-again" className="hover:text-[#0E8478]">Buy Again</NavLink></li>
-              <li><NavLink to="/user" className="hover:text-[#0E8478]">Saved Items</NavLink></li>
+              <li><NavLink to="/user?tab=saved" className="hover:text-[#0E8478]">Saved Items</NavLink></li>
             </ul>
           </div>
 
@@ -70,7 +71,7 @@ export const StoreFooter: React.FC = () => {
             <ul className="space-y-1.5 text-slate-500">
               <li><NavLink to="/account/login" className="hover:text-[#0E8478]">User Login</NavLink></li>
               <li><NavLink to="/account/login?mode=register" className="hover:text-[#0E8478]">User Register</NavLink></li>
-              <li><NavLink to="/user?tab=profile" className="hover:text-[#0E8478]">Account Setting</NavLink></li>
+              <li><NavLink to="/user?tab=profile" className="hover:text-[#0E8478]">Account Settings</NavLink></li>
               <li>
                 <button type="button" onClick={() => setIsCartOpen(true)} className="hover:text-[#0E8478] cursor-pointer">
                   Cart ({totalItems})
@@ -82,7 +83,7 @@ export const StoreFooter: React.FC = () => {
 
         <div className="border-t border-slate-200">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3 text-[11px] text-slate-400">
-            <span>© 2026 VOISEN Direct Store</span>
+            <span>© {new Date().getFullYear()} VOISEN Direct Store</span>
             <span>support@voisen-store.com</span>
           </div>
         </div>

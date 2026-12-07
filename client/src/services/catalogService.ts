@@ -45,7 +45,7 @@ export const catalogService = {
             throw err;
           }
           console.error('Failed to fetch storefront products from backend', err);
-          return { items: [], total: 0, page: 1, limit: 12, totalPages: 1 };
+          throw err;
         }
       },
       { ttlMs: 180_000, forceRefresh, group: 'storefront_products' }
@@ -67,7 +67,9 @@ export const catalogService = {
           }
         } catch (err: any) {
           if (err.name === 'CanceledError' || err.message === 'canceled') throw err;
+          if (err?.response?.status === 404) return null;
           console.error(`Failed to fetch product ${id}`, err);
+          throw err;
         }
         return null;
       },
@@ -101,9 +103,14 @@ export const catalogService = {
     );
   },
 
-  async getMappings(page = 1, limit = 50): Promise<PaginatedData<SkuMapping>> {
+  async getMappings(page = 1, limit = 50, search?: string, filter?: string): Promise<PaginatedData<SkuMapping>> {
     const response = await apiClient.get<ApiResponse<PaginatedData<SkuMapping>>>('/api/catalog/mappings', {
-      params: { page, limit },
+      params: {
+        page,
+        limit,
+        ...(search?.trim() ? { search: search.trim() } : {}),
+        ...(filter && filter !== 'ALL' ? { filter } : {}),
+      },
     });
     return response.data.data || { items: [], total: 0, page: 1, limit: 50, totalPages: 1 };
   },
@@ -132,7 +139,7 @@ export const catalogService = {
       charmPricingEnabled: true,
       charmCents: 0.99,
       minMarginPercent: 40.0,
-      holdDurationMinutes: 30,
+      holdDurationMinutes: 360,
       autoDispatchEnabled: true,
       maxAutoFulfillAmount: 300.0,
       lowBalanceThreshold: 100.0,

@@ -34,14 +34,31 @@ export const TableBody: React.FC<{ children: ReactNode; className?: string }> = 
   return <tbody className={clsx('divide-y divide-slate-100', className)}>{children}</tbody>;
 };
 
-export const TableRow: React.FC<{ children: ReactNode; className?: string; onClick?: () => void }> = ({
+export const TableRow: React.FC<{
+  children: ReactNode;
+  className?: string;
+  onClick?: () => void;
+  tabIndex?: number;
+  onKeyDown?: (e: React.KeyboardEvent<HTMLTableRowElement>) => void;
+}> = ({
   children,
   className,
   onClick,
+  tabIndex,
+  onKeyDown,
 }) => {
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTableRowElement>) => {
+    onKeyDown?.(e);
+    if (!e.defaultPrevented && onClick && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      onClick();
+    }
+  };
   return (
     <tr
+      tabIndex={tabIndex ?? (onClick ? 0 : undefined)}
       onClick={onClick}
+      onKeyDown={onClick || onKeyDown ? handleKeyDown : undefined}
       className={clsx(
         'transition-colors duration-150 hover:bg-slate-50',
         onClick && 'cursor-pointer',

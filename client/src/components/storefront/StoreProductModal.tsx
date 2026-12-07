@@ -4,7 +4,8 @@ import { X, Heart, ShieldCheck, Truck, ExternalLink, Star } from 'lucide-react';
 import { catalogService } from '../../services/catalogService.js';
 import { useCart } from '../../context/CartContext.js';
 import { useSavedProducts } from '../../context/SavedProductsContext.js';
-import { formatCurrency } from '../../utils/formatCurrency.js';
+import { formatCurrency, formatCategoryLabel } from '../../utils/formatCurrency.js';
+import { FREE_SHIPPING_THRESHOLD } from '../../utils/storeOrders.js';
 import { ProductItem, ProductVariantOption } from './ProductCard.js';
 import { ProductPurchaseOptions } from './ProductPurchaseOptions.js';
 import { StoreProductGallery } from './StoreProductGallery.js';
@@ -129,7 +130,7 @@ export const StoreProductModal: React.FC<StoreProductModalProps> = ({ product, i
           <div className="space-y-3">
             <div className="flex items-center justify-between pr-8">
               <span className="text-[11px] font-semibold uppercase tracking-widest text-[#0E8478]">
-                {detail.category || 'General'}
+                {formatCategoryLabel(detail.category, 'General')}
               </span>
               <span className="text-[11px] font-mono text-slate-400">SKU: {activeSku}</span>
             </div>
@@ -188,7 +189,7 @@ export const StoreProductModal: React.FC<StoreProductModalProps> = ({ product, i
               <span>{isSaved ? 'Saved in Wishlist' : 'Save to Wishlist'}</span>
             </button>
             <div className="flex items-center justify-between text-[11px] text-slate-500 pt-1">
-              <span className="flex items-center gap-1"><Truck className="w-3.5 h-3.5 text-[#0E8478]" /> Free shipping $75+</span>
+              <span className="flex items-center gap-1"><Truck className="w-3.5 h-3.5 text-[#0E8478]" /> Free shipping ${FREE_SHIPPING_THRESHOLD}+</span>
               <Link
                 to={`/shop/${detail.id}`}
                 onClick={onClose}

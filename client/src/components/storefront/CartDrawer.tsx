@@ -10,7 +10,8 @@ import { CartFooter } from './CartFooter.js';
 import { CheckoutForm } from './CheckoutForm.js';
 import { CartConfirmedView } from './CartConfirmedView.js';
 import {
-  CustomerShippingInfo, EMPTY_SHIPPING_INFO, loadSavedShippingInfo, validateShippingInfo, submitCustomerOrder,
+  CustomerShippingInfo, EMPTY_SHIPPING_INFO, FREE_SHIPPING_THRESHOLD, STANDARD_SHIPPING_FEE,
+  loadSavedShippingInfo, validateShippingInfo, submitCustomerOrder,
 } from '../../utils/storeOrders.js';
 
 export const CartDrawer: React.FC = () => {
@@ -50,9 +51,11 @@ export const CartDrawer: React.FC = () => {
   const handleClose = useCallback(() => {
     setIsCartOpen(false);
     setCreatedOrder(null);
-    setStep('cart');
     setFormError(null);
-  }, [setIsCartOpen]);
+    if (createdOrder || cart.length === 0) {
+      setStep('cart');
+    }
+  }, [setIsCartOpen, createdOrder, cart.length]);
 
   useEffect(() => {
     if (!isCartOpen) return;
@@ -70,10 +73,9 @@ export const CartDrawer: React.FC = () => {
 
   if (!isCartOpen) return null;
 
-  const FREE_THRESHOLD = 75;
-  const shippingFee = subtotal >= FREE_THRESHOLD || subtotal === 0 ? 0 : 4.99;
-  const remainingForFree = Math.max(0, FREE_THRESHOLD - subtotal);
-  const progressPct = Math.min(100, Math.round((subtotal / FREE_THRESHOLD) * 100));
+  const shippingFee = subtotal >= FREE_SHIPPING_THRESHOLD || subtotal === 0 ? 0 : STANDARD_SHIPPING_FEE;
+  const remainingForFree = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
+  const progressPct = Math.min(100, Math.round((subtotal / FREE_SHIPPING_THRESHOLD) * 100));
 
   const handlePlaceOrder = async () => {
     if (cart.length === 0) return;
@@ -170,7 +172,7 @@ export const CartDrawer: React.FC = () => {
               </button>
             </div>
           ) : step === 'checkout' ? (
-            <CheckoutForm shipping={shipping} cart={cart} onChange={setShipping} error={formError} />
+            <CheckoutForm shipping={shipping} cart={cart} onChange={setShipping} onSubmit={handlePlaceOrder} error={formError} />
           ) : (
             cart.map((item) => (
               <CartItemRow

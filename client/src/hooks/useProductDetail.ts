@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { catalogService } from '../services/catalogService.js';
 import { ProductItem, ProductVariantOption } from '../components/storefront/ProductCard.js';
 
@@ -10,15 +10,18 @@ export function useProductDetail(id?: string) {
   const [selectedVariant, setSelectedVariant] = useState<ProductVariantOption | null>(null);
   const [activeImage, setActiveImage] = useState('');
   const [quantity, setQuantity] = useState(1);
+  const reqIdRef = useRef(0);
 
   const loadProduct = useCallback(async (forceRefresh = false) => {
     if (!id) return;
+    const currentReq = ++reqIdRef.current;
     setLoading(true);
     setError(null);
     setSelectedVariant(null);
     setQuantity(1);
     try {
       const res = await catalogService.getStorefrontProductById(id, forceRefresh);
+      if (reqIdRef.current !== currentReq) return;
       setProduct(res);
       if (!res) return;
 
@@ -33,17 +36,20 @@ export function useProductDetail(id?: string) {
         category: res.category || undefined,
         limit: 5,
       });
+      if (reqIdRef.current !== currentReq) return;
       const sameCategory = (relRes.items || []).filter((p) => p.id !== id).slice(0, 4);
       if (sameCategory.length > 0) {
         setRelated(sameCategory);
       } else {
         const fallbackRes = await catalogService.getStorefrontProducts({ limit: 5 });
+        if (reqIdRef.current !== currentReq) return;
         setRelated((fallbackRes.items || []).filter((p) => p.id !== id).slice(0, 4));
       }
     } catch (err: any) {
+      if (reqIdRef.current !== currentReq) return;
       setError(err?.message || 'Unable to load product details right now.');
     } finally {
-      setLoading(false);
+      if (reqIdRef.current === currentReq) setLoading(false);
     }
   }, [id]);
 

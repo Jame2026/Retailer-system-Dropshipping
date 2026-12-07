@@ -25,13 +25,15 @@ export const CatalogToolbar: React.FC<CatalogToolbarProps> = ({
   onSortByChange,
 }) => {
   const effectiveCount = displayedCount === 0 ? 0 : totalCount;
-  const startItem = (page - 1) * pageSize + 1;
+  const startItem = effectiveCount > 0 ? Math.min((page - 1) * pageSize + 1, effectiveCount) : 0;
   const endItem = Math.min(page * pageSize, totalCount);
 
   return (
     <div className="bg-white p-3.5 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-4 text-xs font-semibold text-slate-700">
       <div className="flex items-center gap-2">
         <button
+          type="button"
+          aria-pressed={viewMode === 'grid'}
           onClick={() => onViewModeChange('grid')}
           className={`p-1.5 rounded border transition-colors ${
             viewMode === 'grid'
@@ -44,6 +46,8 @@ export const CatalogToolbar: React.FC<CatalogToolbarProps> = ({
           <LayoutGrid className="w-4 h-4" />
         </button>
         <button
+          type="button"
+          aria-pressed={viewMode === 'list'}
           onClick={() => onViewModeChange('list')}
           className={`p-1.5 rounded border transition-colors ${
             viewMode === 'list'
@@ -70,8 +74,9 @@ export const CatalogToolbar: React.FC<CatalogToolbarProps> = ({
 
       <div className="flex items-center gap-4">
         <div className="flex items-center gap-2">
-          <span className="text-slate-500">Show:</span>
+          <label htmlFor="catalog-page-size" className="text-slate-500">Show:</label>
           <select
+            id="catalog-page-size"
             value={pageSize}
             onChange={(e) => onPageSizeChange(Number(e.target.value))}
             className="bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1 text-slate-800 focus:outline-none focus:border-[#0E8478] cursor-pointer"
@@ -83,8 +88,9 @@ export const CatalogToolbar: React.FC<CatalogToolbarProps> = ({
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-slate-500">Sort By:</span>
+          <label htmlFor="catalog-sort-by" className="text-slate-500">Sort By:</label>
           <select
+            id="catalog-sort-by"
             value={sortBy}
             onChange={(e) => onSortByChange(e.target.value)}
             className="bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1 text-slate-800 focus:outline-none focus:border-[#0E8478] cursor-pointer"

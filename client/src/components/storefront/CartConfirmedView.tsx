@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { CheckCircle2, Mail, MapPin } from 'lucide-react';
 import { formatCurrency } from '../../utils/formatCurrency.js';
 
@@ -65,9 +66,19 @@ export const CartConfirmedView: React.FC<CartConfirmedViewProps> = ({
             Track My Order →
           </button>
         ) : (
-          <p className="text-[11px] text-slate-500">
-            Sign in with your checkout email anytime to track or manage your order.
-          </p>
+          <div className="space-y-2">
+            <Link
+              to="/account/login"
+              state={{ from: '/user?tab=orders' }}
+              onClick={onContinue}
+              className="block w-full py-2.5 bg-[#0E8478] hover:bg-[#0a6b61] text-white font-semibold text-xs rounded-lg shadow-sm transition-colors"
+            >
+              Sign In to Track Order →
+            </Link>
+            <p className="text-[11px] text-slate-500">
+              Sign in with your checkout email anytime to manage your order.
+            </p>
+          </div>
         )}
         {isAdmin && (
           <button

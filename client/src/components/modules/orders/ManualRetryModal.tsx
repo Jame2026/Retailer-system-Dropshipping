@@ -111,10 +111,12 @@ export const ManualRetryModal: React.FC<ManualRetryModalProps> = ({
               const Icon = act.icon;
               const isSelected = actionType === act.id;
               return (
-                <div
+                <button
+                  type="button"
                   key={act.id}
                   onClick={() => setActionType(act.id)}
-                  className={`p-3 rounded-xl border-2 transition-all cursor-pointer flex items-start justify-between gap-3 ${
+                  aria-pressed={isSelected}
+                  className={`w-full text-left p-3 rounded-xl border-2 transition-all cursor-pointer flex items-start justify-between gap-3 ${
                     isSelected ? act.border : 'border-slate-200 bg-white hover:border-slate-300'
                   }`}
                 >
@@ -139,7 +141,7 @@ export const ManualRetryModal: React.FC<ManualRetryModalProps> = ({
                   }`}>
                     {isSelected && <Check className="w-2.5 h-2.5 text-white stroke-[3]" />}
                   </div>
-                </div>
+                </button>
               );
             })}
           </div>

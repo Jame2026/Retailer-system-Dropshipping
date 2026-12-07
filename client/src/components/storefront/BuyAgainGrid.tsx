@@ -5,7 +5,7 @@ import { reorderService, PreviouslyOrderedProduct } from '../../services/reorder
 import { isRequestCanceled } from '../../services/api.client.js';
 import { useCart } from '../../context/CartContext.js';
 import { useNotification } from '../../context/NotificationContext.js';
-import { formatCurrency } from '../../utils/formatCurrency.js';
+import { formatCurrency, formatCategoryLabel } from '../../utils/formatCurrency.js';
 import { ErrorState } from '../common/ErrorState.js';
 
 const FALLBACK_IMG = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&q=80';
@@ -63,7 +63,7 @@ export const BuyAgainGrid: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
         {Array.from({ length: 4 }).map((_, i) => (
           <div key={i} className="h-72 rounded-xl bg-slate-100 animate-pulse border border-slate-200" />
         ))}
@@ -91,7 +91,7 @@ export const BuyAgainGrid: React.FC = () => {
   }
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
       {products.map((item) => {
         const key = `${item.id}:${item.variantId || item.sku}`;
         const isAdded = addedKey === key;
@@ -123,7 +123,7 @@ export const BuyAgainGrid: React.FC = () => {
               <div>
                 <div className="flex items-center justify-between gap-2 mb-1">
                   <span className="text-[10px] uppercase tracking-wider text-[#0E8478] font-semibold truncate">
-                    {item.category}
+                    {formatCategoryLabel(item.category, 'General')}
                   </span>
                   <span className="text-[10px] text-slate-400 shrink-0">
                     {new Date(item.lastOrderedAt).toLocaleDateString()}

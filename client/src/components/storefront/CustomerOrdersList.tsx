@@ -162,6 +162,7 @@ export const CustomerOrdersList: React.FC = () => {
             <input
               type="text"
               placeholder="Search order or item..."
+              aria-label="Search orders"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white focus:outline-none focus:border-[#0E8478]"

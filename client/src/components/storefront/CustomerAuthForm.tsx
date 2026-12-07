@@ -33,14 +33,19 @@ export const CustomerAuthForm: React.FC<CustomerAuthFormProps> = ({
 
   const validName = name.trim().length >= 2;
   const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-  const validPassword = password.length >= 6;
+  const validPassword =
+    mode === 'register'
+      ? password.length >= 8 && /[a-zA-Z]/.test(password) && /\d/.test(password)
+      : password.length >= 6;
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-3">
       {mode === 'register' && (
         <div className="space-y-1">
+          <label htmlFor="customer-auth-name" className="sr-only">Full Name</label>
           <div className="relative">
             <input
+              id="customer-auth-name"
               type="text" placeholder="Full Name" value={name}
               onChange={(e) => onChangeName(e.target.value)} onBlur={() => onTouch('name')}
               className={fieldClass(touched.name, validName)} autoComplete="name"
@@ -56,8 +61,10 @@ export const CustomerAuthForm: React.FC<CustomerAuthFormProps> = ({
       )}
 
       <div className="space-y-1">
+        <label htmlFor="customer-auth-email" className="sr-only">Email address</label>
         <div className="relative">
           <input
+            id="customer-auth-email"
             type="email" placeholder="Email address" value={email}
             onChange={(e) => onChangeEmail(e.target.value)} onBlur={() => onTouch('email')}
             className={fieldClass(touched.email, validEmail)} autoComplete="email"
@@ -72,22 +79,30 @@ export const CustomerAuthForm: React.FC<CustomerAuthFormProps> = ({
       </div>
 
       <div className="space-y-1">
+        <label htmlFor="customer-auth-password" className="sr-only">Password</label>
         <div className="relative">
           <input
+            id="customer-auth-password"
             type={showPass ? 'text' : 'password'}
-            placeholder={mode === 'register' ? 'Password (min 6 characters)' : 'Password'}
+            placeholder={mode === 'register' ? 'Password (8+ chars, letters & numbers)' : 'Password'}
             value={password} onChange={(e) => onChangePassword(e.target.value)} onBlur={() => onTouch('password')}
             className={`${fieldClass(touched.password, validPassword)} pr-10`}
             autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
           />
           <button
-            type="button" onClick={() => setShowPass((v) => !v)} aria-label="Toggle password visibility"
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 transition-colors" tabIndex={-1}
+            type="button" onClick={() => setShowPass((v) => !v)}
+            aria-label={showPass ? 'Hide password' : 'Show password'}
+            aria-pressed={showPass}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 transition-colors"
           >
             {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
           </button>
         </div>
-        {touched.password && !validPassword && <p className="text-[11px] text-rose-500 pl-1">Password must be at least 6 characters</p>}
+        {touched.password && !validPassword && (
+          <p className="text-[11px] text-rose-500 pl-1">
+            {mode === 'register' ? 'Use at least 8 characters with letters and numbers' : 'Password must be at least 6 characters'}
+          </p>
+        )}
         {mode === 'register' && touched.password && validPassword && (
           <div className="flex items-center gap-1 pl-1 pt-0.5">
             {[1, 2, 3].map((n) => (

@@ -104,7 +104,12 @@ export const ShippingProductPicker: React.FC<ShippingProductPickerProps> = ({
 
       <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl flex items-center gap-3">
         {selectedProduct.image ? (
-          <img src={selectedProduct.image} alt={selectedProduct.name} className="w-11 h-11 object-contain p-0.5 rounded-lg border border-slate-200 shrink-0 bg-white" />
+          <img
+            src={selectedProduct.image}
+            alt={selectedProduct.name}
+            onError={(e) => { e.currentTarget.style.display = 'none'; }}
+            className="w-11 h-11 object-contain p-0.5 rounded-lg border border-slate-200 shrink-0 bg-white"
+          />
         ) : (
           <div className="w-11 h-11 rounded-lg bg-[#f0faf9] text-[#0E8478] flex items-center justify-center shrink-0">
             <Package className="w-5 h-5" />

@@ -7,6 +7,7 @@ import { ProductItem } from './ProductCard.js';
 
 export interface HeroBannerProps {
   featuredProducts?: ProductItem[];
+  loadingFeatured?: boolean;
   selectedCategory?: string;
   onSelectCategory?: (id: string) => void;
   onExploreDeals?: () => void;
@@ -14,6 +15,7 @@ export interface HeroBannerProps {
 
 export const HeroBanner: React.FC<HeroBannerProps> = ({
   featuredProducts = [],
+  loadingFeatured = false,
   selectedCategory = '',
   onSelectCategory,
   onExploreDeals,
@@ -82,7 +84,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
         </div>
 
         <div className="lg:col-span-7">
-          <HeroSpotlightGrid featuredProducts={featuredProducts} />
+          <HeroSpotlightGrid featuredProducts={featuredProducts} loading={loadingFeatured} />
         </div>
       </div>
     </div>

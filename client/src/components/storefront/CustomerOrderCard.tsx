@@ -123,11 +123,11 @@ export const CustomerOrderCard: React.FC<CustomerOrderCardProps> = ({
       <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
         <span className="text-slate-500 flex items-center gap-1.5">
           <Clock className="w-3.5 h-3.5 text-[#0E8478]" />
-          Ship to: {order.shippingName} ({order.shippingCity})
+          Ship to: {order.shippingName}{order.shippingCity ? ` (${order.shippingCity})` : ''}
         </span>
         <div className="flex items-center gap-3">
           {tracking && (
-            <a href={trackingHref} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[#0E8478] hover:underline font-mono font-semibold">
+            <a href={trackingHref} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[#0E8478] hover:underline font-mono font-semibold">
               <Truck className="w-3.5 h-3.5" /> {tracking.trackingNumber} <ExternalLink className="w-3 h-3" />
             </a>
           )}

@@ -9,11 +9,13 @@ export interface RecentOrdersTableProps {
   onSimulateOrder?: () => void;
   isSimulating?: boolean;
   actionLoadingId?: string | null;
+  activeFilterLabel?: string;
+  onClearFilter?: () => void;
 }
 
 const STATUS_BADGE: Record<DashboardRow['status'], string> = {
   Shipped: 'bg-[#0E8478] text-white',
-  Processing: 'bg-teal-600 text-white',
+  Processing: 'bg-emerald-700 text-white',
   Hold: 'bg-amber-600 text-white',
   Cancelled: 'bg-slate-600 text-white',
   Failed: 'bg-rose-600 text-white',
@@ -26,36 +28,55 @@ export const RecentOrdersTable: React.FC<RecentOrdersTableProps> = ({
   onSimulateOrder,
   isSimulating = false,
   actionLoadingId,
+  activeFilterLabel,
+  onClearFilter,
 }) => {
   const [sortAsc, setSortAsc] = useState(false);
 
   const sortedRows = [...rows].sort((a, b) =>
-    sortAsc ? a.orderNumber.localeCompare(b.orderNumber) : b.orderNumber.localeCompare(a.orderNumber)
+    sortAsc
+      ? a.orderNumber.localeCompare(b.orderNumber, undefined, { numeric: true })
+      : b.orderNumber.localeCompare(a.orderNumber, undefined, { numeric: true })
   );
+  const visibleRows = sortedRows.slice(0, 8);
 
   return (
     <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm h-full flex flex-col justify-between">
       <div>
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-sm font-bold text-slate-900">Recent Orders</h3>
             <span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-mono font-semibold">
-              {rows.length} shown
+              {visibleRows.length}{rows.length > visibleRows.length ? ` of ${rows.length}` : ' shown'}
             </span>
+            {activeFilterLabel && onClearFilter && (
+              <button
+                type="button"
+                onClick={onClearFilter}
+                className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#f0faf9] text-[#0E8478] border border-[#0E8478]/25 hover:bg-[#0E8478] hover:text-white transition-colors"
+              >
+                {activeFilterLabel} ×
+              </button>
+            )}
           </div>
 
-          {onSimulateOrder && (
-            <button
-              type="button"
-              onClick={onSimulateOrder}
-              disabled={isSimulating}
-              className="text-xs font-semibold text-[#0E8478] hover:text-white bg-[#f0faf9] hover:bg-[#0E8478] border border-[#0E8478]/25 px-3 py-1.5 rounded-lg transition-all flex items-center gap-1 cursor-pointer disabled:opacity-50"
-              title="Inject a simulated store order to test automated dropship dispatch"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>{isSimulating ? 'Adding...' : 'Simulate Order'}</span>
-            </button>
-          )}
+          <div className="flex items-center gap-2">
+            <Link to="/admin/orders" className="text-xs font-semibold text-slate-500 hover:text-[#0E8478] transition-colors">
+              View all →
+            </Link>
+            {onSimulateOrder && (
+              <button
+                type="button"
+                onClick={onSimulateOrder}
+                disabled={isSimulating}
+                className="text-xs font-semibold text-[#0E8478] hover:text-white bg-[#f0faf9] hover:bg-[#0E8478] border border-[#0E8478]/25 px-3 py-1.5 rounded-lg transition-all flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                title="Inject a simulated store order to test automated dropship dispatch"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>{isSimulating ? 'Adding...' : 'Simulate Order'}</span>
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="overflow-x-auto">
@@ -82,7 +103,7 @@ export const RecentOrdersTable: React.FC<RecentOrdersTableProps> = ({
                   </td>
                 </tr>
               ) : (
-                sortedRows.slice(0, 8).map((row) => (
+                visibleRows.map((row) => (
                   <tr key={row.id} className="hover:bg-slate-50/80 transition-colors">
                     <td className="py-3 pr-2 font-semibold text-xs font-mono">
                       <Link to={`/admin/orders/${row.id}`} className="text-[#0E8478] hover:underline">

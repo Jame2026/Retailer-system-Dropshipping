@@ -73,7 +73,9 @@ export const CatalogSummaryCards: React.FC<CatalogSummaryCardsProps> = ({
             <h3 className="text-2xl font-black text-slate-900 mt-1 font-mono tracking-tight">
               {avgMarkup}x
             </h3>
-            <p className="text-xs text-teal-600 font-semibold mt-0.5">~55-60% Gross Margin</p>
+            <p className="text-xs text-[#0E8478] font-semibold mt-0.5">
+              ~{avgMarkup > 1 ? Math.round(((avgMarkup - 1) / avgMarkup) * 100) : 0}% Est. Gross Margin
+            </p>
           </div>
           <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-600">
             <TrendingUp className="w-5 h-5" />

@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Heart, Package, Search, User } from 'lucide-react';
+import { Heart, Package, Search, User, X } from 'lucide-react';
 
 export interface StoreNavLink {
   label: string;
@@ -55,10 +55,21 @@ export const StoreMobileNav: React.FC<StoreMobileNavProps> = ({
         <input
           type="text"
           placeholder="Search products..."
+          aria-label="Search products"
           value={searchTerm}
           onChange={(e) => onSearchChange(e.target.value)}
-          className="w-full bg-slate-50 border border-slate-200 focus:border-[#0E8478] focus:bg-white rounded-lg py-2 pl-3.5 pr-10 text-sm text-slate-900 focus:outline-none"
+          className="w-full bg-slate-50 border border-slate-200 focus:border-[#0E8478] focus:bg-white rounded-lg py-2 pl-3.5 pr-16 text-sm text-slate-900 focus:outline-none"
         />
+        {searchTerm && (
+          <button
+            type="button"
+            onClick={() => onSearchChange('')}
+            aria-label="Clear search"
+            className="absolute right-9 top-2.5 text-slate-400 hover:text-slate-700"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        )}
         <button type="submit" aria-label="Search" className="absolute right-3 top-2.5 text-[#0E8478]">
           <Search className="w-4 h-4" />
         </button>

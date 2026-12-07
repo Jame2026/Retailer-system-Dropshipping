@@ -31,6 +31,7 @@ export const NotFoundPage: React.FC = () => {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search products instead..."
+            aria-label="Search products"
             className="flex-1 px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none"
           />
           <button

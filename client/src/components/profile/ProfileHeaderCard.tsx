@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Card } from '../common/Card.js';
 import { Button } from '../common/Button.js';
+import { ErrorState } from '../common/ErrorState.js';
 import { useNotification } from '../../context/NotificationContext.js';
 import { authService } from '../../services/authService.js';
 import { CachedProfile, resizeImageToDataUrl } from '../../utils/profileCache.js';
@@ -91,7 +92,7 @@ export const ProfileHeaderCard: React.FC<ProfileHeaderCardProps> = ({
         </div>
 
         <div className="px-5 sm:px-6 pb-6">
-          {loadError ? <p className="text-xs text-rose-500 mt-4">{loadError}</p> : null}
+          {loadError ? <div className="pt-4"><ErrorState variant="banner" title="Profile Sync Issue" message={loadError} /></div> : null}
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 -mt-12 sm:-mt-14">
             <div className="flex flex-col sm:flex-row sm:items-end gap-4">
               <ProfileAvatarUploader avatarUrl={avatarUrl} displayName={displayName} uploading={uploading} onFilePicked={handleFilePicked} />

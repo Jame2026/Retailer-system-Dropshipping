@@ -13,10 +13,13 @@ export const AlertsCard: React.FC<AlertsCardProps> = ({
   onToggleFilter,
 }) => {
   return (
-    <div
+    <button
+      type="button"
       onClick={onToggleFilter}
-      className={`bg-white border rounded-2xl p-5 shadow-sm transition-all ${
-        onToggleFilter ? 'cursor-pointer hover:border-[#0E8478] hover:shadow-md' : ''
+      aria-pressed={onToggleFilter ? isActiveFilter : undefined}
+      disabled={!onToggleFilter}
+      className={`w-full text-left bg-white border rounded-2xl p-5 shadow-sm transition-all ${
+        onToggleFilter ? 'cursor-pointer hover:border-[#0E8478] hover:shadow-md' : 'cursor-default'
       } ${isActiveFilter ? 'border-[#0E8478] bg-[#f0faf9]/50 ring-2 ring-[#0E8478]/15' : 'border-slate-200'}`}
       title={onToggleFilter ? 'Click to toggle filtering issue orders' : undefined}
     >
@@ -39,6 +42,6 @@ export const AlertsCard: React.FC<AlertsCardProps> = ({
           </p>
         </div>
       </div>
-    </div>
+    </button>
   );
 };

@@ -13,7 +13,11 @@ export const OrderTimeline: React.FC<OrderTimelineProps> = ({ order }) => {
 
   useEffect(() => {
     if (order.status !== 'PENDING_HOLD') return;
-    const timer = setInterval(() => setCountdown(formatTimeRemaining(order.holdExpiresAt)), 1000);
+    const timer = setInterval(() => {
+      const next = formatTimeRemaining(order.holdExpiresAt);
+      setCountdown(next);
+      if (next.isExpired) clearInterval(timer);
+    }, 1000);
     return () => clearInterval(timer);
   }, [order.holdExpiresAt, order.status]);
 

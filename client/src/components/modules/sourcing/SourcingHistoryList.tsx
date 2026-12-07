@@ -51,6 +51,14 @@ export const SourcingHistoryList: React.FC<SourcingHistoryListProps> = ({ reques
     }
   };
 
+  if (loading && requests.length === 0) {
+    return (
+      <div className="space-y-3 animate-pulse">
+        {[1, 2, 3].map((n) => <div key={n} className="h-20 rounded-xl bg-slate-100 border border-slate-200" />)}
+      </div>
+    );
+  }
+
   if (requests.length === 0 && !loading) {
     return (
       <div className="py-16 text-center border-2 border-dashed border-slate-200 rounded-2xl bg-slate-50/50">

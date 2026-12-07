@@ -74,7 +74,7 @@ export const CjProductDetailInfo: React.FC<CjProductDetailInfoProps> = ({
 
       <div className="space-y-2">
         <NavLink
-          to={`/admin/catalog?newSku=${mainSku}&name=${encodeURIComponent(productDetail.productName)}&cost=${sellPrice}&image=${encodeURIComponent(productDetail.productImage || '')}`}
+          to={`/admin/catalog?newSku=${encodeURIComponent(mainSku)}&name=${encodeURIComponent(productDetail.productName)}&cost=${sellPrice}&image=${encodeURIComponent(productDetail.productImage || '')}`}
           className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-[#f0faf9] hover:bg-[#0E8478] text-[#0E8478] hover:text-white border border-[#0E8478]/25 text-xs font-semibold transition-all"
         >
           <Tag className="w-3.5 h-3.5" />

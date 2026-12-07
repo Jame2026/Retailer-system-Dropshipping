@@ -36,7 +36,7 @@ export const SkuMappingTable: React.FC<SkuMappingTableProps> = ({
         <p className="text-xs text-slate-500 max-w-md mx-auto">
           All CJ Dropshipping products automatically sync to your store. Browse CJ marketplace or add custom product rules.
         </p>
-        <NavLink to="/admin/cj-products">
+        <NavLink to="/admin/products">
           <Button variant="primary" size="sm" className="mt-2 text-xs">
             Browse CJ Products <ExternalLink className="w-3.5 h-3.5 ml-1" />
           </Button>
@@ -70,7 +70,12 @@ export const SkuMappingTable: React.FC<SkuMappingTableProps> = ({
                   <div className="flex items-center gap-2.5">
                     <div className="w-9 h-9 rounded-lg bg-slate-50 border border-slate-200 overflow-hidden shrink-0 flex items-center justify-center">
                       {mapping.productImage ? (
-                        <img src={mapping.productImage} alt={mapping.productName} className="w-full h-full object-contain p-0.5" />
+                        <img
+                          src={mapping.productImage}
+                          alt={mapping.productName}
+                          onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                          className="w-full h-full object-contain p-0.5"
+                        />
                       ) : (
                         <Package className="w-4 h-4 text-slate-400" />
                       )}

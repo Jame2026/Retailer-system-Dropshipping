@@ -161,29 +161,24 @@ export class CatalogService {
   async getStorefrontMeta() {
     return cjMemoryCache.fetchOrDedupe('sf_storefront_meta', 1800_000, async () => {
       try {
-        const cats = await cjProductService.getCategories();
+        const [cats, countRes] = await Promise.all([
+          cjProductService.getCategories(),
+          cjProductService.listProducts({ pageNum: 1, pageSize: 1 }).catch(() => ({ total: 0 })),
+        ]);
+        const totalProducts = countRes.total || 0;
         const categories = [
-          { name: 'All Categories', count: 4000, id: '' },
+          { name: 'All Categories', count: totalProducts, id: '' },
           ...cats.map((c) => ({
             name: c.categoryName,
-            count: (c.children?.length || 0) + 120,
+            count: c.children?.length || 0,
             id: c.categoryId,
           })),
         ];
 
         const brands = [
-          { name: 'All Brands', count: 6000 },
-          { name: 'CJ Factory Wholesale', count: 4200 },
-          { name: 'Global Direct Hub', count: 1800 },
+          { name: 'All Brands', count: totalProducts },
+          { name: 'CJ Factory Wholesale', count: totalProducts },
         ];
-
-        let totalProducts = 0;
-        try {
-          const countRes = await cjProductService.listProducts({ pageNum: 1, pageSize: 1 });
-          totalProducts = countRes.total || 0;
-        } catch {
-          totalProducts = 0;
-        }
 
         return {
           categories,

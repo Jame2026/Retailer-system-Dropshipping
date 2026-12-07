@@ -38,7 +38,10 @@ export const CustomerAuthPage: React.FC = () => {
 
   const validName = name.trim().length >= 2;
   const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-  const validPassword = password.length >= 6;
+  const validPassword =
+    mode === 'register'
+      ? password.length >= 8 && /[a-zA-Z]/.test(password) && /\d/.test(password)
+      : password.length >= 6;
 
   const switchMode = (next: 'login' | 'register') => {
     setMode(next);
@@ -70,7 +73,7 @@ export const CustomerAuthPage: React.FC = () => {
         finishAuth(res.token, res.user);
       } else if (env.VITE_APP_MODE === 'all') {
         showToast('info', 'Two-factor required', 'Complete staff verification to continue.');
-        navigate('/login', { state: { from: redirectTo, challenge: res } });
+        navigate('/admin/login', { state: { from: redirectTo, challenge: res } });
       } else {
         setError('Staff accounts with two-factor authentication must sign in on the Admin Portal.');
       }
@@ -84,10 +87,13 @@ export const CustomerAuthPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-[#F8FAFC] flex flex-col items-center justify-center p-4">
       <div className="w-full max-w-sm bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div className="px-7 pt-8 pb-5 text-center space-y-3 border-b border-slate-100">
+        <div className="px-7 pt-8 pb-5 text-center space-y-2 border-b border-slate-100">
           <Link to="/" className="inline-flex justify-center">
             <Logo size="lg" variant="stacked" mode="storefront" />
           </Link>
+          <h1 className="text-lg font-bold text-slate-900">
+            {mode === 'login' ? 'Sign In' : 'Create Account'}
+          </h1>
           <p className="text-xs text-slate-500">
             {mode === 'login' ? 'Sign in to track orders & save favourites' : 'Create your free account in seconds'}
           </p>

@@ -3,6 +3,7 @@ import { Card } from '../../common/Card.js';
 import { Input } from '../../common/Input.js';
 import { Select } from '../../common/Select.js';
 import { Button } from '../../common/Button.js';
+import { ErrorState } from '../../common/ErrorState.js';
 import { useAuth } from '../../../context/AuthContext.js';
 import { useNotification } from '../../../context/NotificationContext.js';
 import { authService, AdminProfile } from '../../../services/authService.js';
@@ -17,6 +18,7 @@ export const TeamManagementCard: React.FC<TeamManagementCardProps> = ({ isSupera
   const { showToast } = useNotification();
   const [users, setUsers] = useState<Array<AdminProfile & { isActive?: boolean }>>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -25,10 +27,11 @@ export const TeamManagementCard: React.FC<TeamManagementCardProps> = ({ isSupera
 
   const loadUsers = useCallback(async () => {
     setLoading(true);
+    setLoadError(null);
     try {
       setUsers(await authService.listStaffUsers());
-    } catch {
-      // Non-blocking if unreachable
+    } catch (err: any) {
+      setLoadError(err?.message || 'Unable to load staff accounts.');
     } finally {
       setLoading(false);
     }
@@ -78,23 +81,33 @@ export const TeamManagementCard: React.FC<TeamManagementCardProps> = ({ isSupera
         </button>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-        {users.map((u) => (
-          <div key={u.id} className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2 text-xs">
-            <div className="min-w-0">
-              <p className="font-bold text-slate-900 truncate">{u.name}</p>
-              <p className="text-[11px] text-slate-500 truncate">{u.email}</p>
+      {loadError ? (
+        <ErrorState variant="banner" title="Team Load Issue" message={loadError} onRetry={loadUsers} isRetrying={loading} />
+      ) : loading && users.length === 0 ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 animate-pulse">
+          {[1, 2, 3].map((n) => <div key={n} className="h-14 rounded-xl bg-slate-100 border border-slate-200" />)}
+        </div>
+      ) : users.length === 0 ? (
+        <p className="text-xs text-slate-500 py-4 text-center">No staff accounts found.</p>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+          {users.map((u) => (
+            <div key={u.id} className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2 text-xs">
+              <div className="min-w-0">
+                <p className="font-bold text-slate-900 truncate">{u.name}</p>
+                <p className="text-[11px] text-slate-500 truncate">{u.email}</p>
+              </div>
+              <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase shrink-0 border ${
+                u.role === 'superadmin'
+                  ? 'bg-[#f0faf9] text-[#0E8478] border-[#0E8478]/25'
+                  : 'bg-white text-slate-700 border-slate-200'
+              }`}>
+                {u.role}
+              </span>
             </div>
-            <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase shrink-0 border ${
-              u.role === 'superadmin'
-                ? 'bg-[#f0faf9] text-[#0E8478] border-[#0E8478]/25'
-                : 'bg-white text-slate-700 border-slate-200'
-            }`}>
-              {u.role}
-            </span>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
 
       {isSuperadmin && (
         <form onSubmit={handleCreate} className="pt-3 border-t border-slate-100 space-y-3">

@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ProductItem } from './ProductCard.js';
 import { useCart } from '../../context/CartContext.js';
 import { useSavedProducts } from '../../context/SavedProductsContext.js';
-import { formatCurrency } from '../../utils/formatCurrency.js';
+import { formatCurrency, formatCategoryLabel } from '../../utils/formatCurrency.js';
+import { buildCartPayload } from '../../utils/storeOrders.js';
 import { ShoppingBag, Trash2, Check } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 
@@ -18,8 +19,12 @@ export const SavedProductCard: React.FC<SavedProductCardProps> = ({ product }) =
   const [added, setAdded] = useState(false);
   const [imgSrc, setImgSrc] = useState(product.image || FALLBACK_IMG);
 
+  useEffect(() => {
+    setImgSrc(product.image || FALLBACK_IMG);
+  }, [product.image]);
+
   const handleAdd = () => {
-    addToCart(product, 1);
+    addToCart(buildCartPayload(product), 1);
     setAdded(true);
     setTimeout(() => setAdded(false), 1500);
   };
@@ -59,7 +64,7 @@ export const SavedProductCard: React.FC<SavedProductCardProps> = ({ product }) =
       <div className="p-4 flex flex-col justify-between flex-1 space-y-3">
         <div>
           <span className="text-[10px] uppercase tracking-wider text-[#0E8478] font-semibold block mb-1 truncate">
-            {product.category || 'General'}
+            {formatCategoryLabel(product.category, 'General')}
           </span>
           <NavLink to={productUrl} className="text-xs font-semibold text-slate-900 line-clamp-2 leading-relaxed hover:text-[#0E8478] transition-colors" title={product.title}>
             {product.title}

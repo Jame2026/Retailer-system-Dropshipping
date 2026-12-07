@@ -29,10 +29,7 @@ const CART_STORAGE_KEY = 'voisen_cart';
 const CartContext = createContext<CartContextValue | undefined>(undefined);
 
 function isSameLine(a: { id: string; sku: string; variantId?: string }, b: { id: string; sku: string; variantId?: string }) {
-  if (a.variantId || b.variantId) {
-    return a.id === b.id && a.variantId === b.variantId;
-  }
-  return a.id === b.id || a.sku === b.sku;
+  return a.id === b.id && (a.variantId || undefined) === (b.variantId || undefined);
 }
 
 export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) => {

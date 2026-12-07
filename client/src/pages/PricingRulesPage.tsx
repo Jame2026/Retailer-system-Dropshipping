@@ -117,21 +117,29 @@ export const PricingRulesPage: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-4">
-          <PricingSimulatorCard
-            multiplier={globalMultiplier} buffer={shippingBuffer}
-            charmPricing={charmPricingEnabled} minMarginPercent={minMarginPercent}
-          />
+          {loading ? (
+            <div className="h-72 rounded-2xl bg-white border border-slate-200 animate-pulse" />
+          ) : (
+            <PricingSimulatorCard
+              multiplier={globalMultiplier} buffer={shippingBuffer}
+              charmPricing={charmPricingEnabled} minMarginPercent={minMarginPercent}
+            />
+          )}
         </div>
 
         <div>
-          <PricingSettingsForm
-            multiplier={globalMultiplier} onMultiplierChange={setGlobalMultiplier}
-            buffer={shippingBuffer} onBufferChange={setShippingBuffer}
-            charmPricing={charmPricingEnabled} onCharmPricingChange={setCharmPricingEnabled}
-            minMargin={minMarginPercent} onMinMarginChange={setMinMarginPercent}
-            applyToExisting={applyToExisting} onApplyToExistingChange={setApplyToExisting}
-            totalProducts={totalProducts} onSave={handleSaveRules} isSaving={isSaving}
-          />
+          {loading ? (
+            <div className="h-72 rounded-2xl bg-white border border-slate-200 animate-pulse" />
+          ) : (
+            <PricingSettingsForm
+              multiplier={globalMultiplier} onMultiplierChange={setGlobalMultiplier}
+              buffer={shippingBuffer} onBufferChange={setShippingBuffer}
+              charmPricing={charmPricingEnabled} onCharmPricingChange={setCharmPricingEnabled}
+              minMargin={minMarginPercent} onMinMarginChange={setMinMarginPercent}
+              applyToExisting={applyToExisting} onApplyToExistingChange={setApplyToExisting}
+              totalProducts={totalProducts} onSave={handleSaveRules} isSaving={isSaving}
+            />
+          )}
         </div>
       </div>
     </PageContainer>

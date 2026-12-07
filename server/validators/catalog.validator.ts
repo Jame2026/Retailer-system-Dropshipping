@@ -39,7 +39,7 @@ export const savePricingRulesSchema = z.object({
   charmPricingEnabled: z.boolean().default(true),
   charmCents: z.number().min(0).max(0.99).optional().default(0.99),
   minMarginPercent: z.number().min(0).max(100).default(40.0),
-  holdDurationMinutes: z.number().int().min(0).max(1440).optional().default(30),
+  holdDurationMinutes: z.number().int().min(0).max(1440).optional().default(360),
   autoDispatchEnabled: z.boolean().optional().default(true),
   maxAutoFulfillAmount: z.number().min(0).optional().default(300.0),
   lowBalanceThreshold: z.number().min(0).optional().default(100.0),

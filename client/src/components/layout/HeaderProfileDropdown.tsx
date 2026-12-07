@@ -32,7 +32,12 @@ export const HeaderProfileDropdown: React.FC<HeaderProfileDropdownProps> = ({
       <div className="flex items-center gap-3">
         <div className="w-11 h-11 rounded-xl overflow-hidden bg-slate-200 flex items-center justify-center text-slate-600 font-bold shadow-sm">
           {profile?.avatarUrl ? (
-            <img src={profile.avatarUrl} alt={displayName} className="w-full h-full object-cover" />
+            <img
+              src={profile.avatarUrl}
+              alt={displayName}
+              onError={(e) => { e.currentTarget.style.display = 'none'; }}
+              className="w-full h-full object-cover"
+            />
           ) : (
             displayName[0]?.toUpperCase() || 'A'
           )}

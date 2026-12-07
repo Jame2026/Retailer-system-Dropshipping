@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { PageContainer } from '../components/layout/PageContainer.js';
 import { shippingService, ShippingOption } from '../services/shippingService.js';
+import { useDebounce } from '../hooks/useDebounce.js';
 import { Card } from '../components/common/Card.js';
 import { Button } from '../components/common/Button.js';
 import { ErrorState } from '../components/common/ErrorState.js';
@@ -42,6 +43,13 @@ export const ShippingPage: React.FC = () => {
   const [filter, setFilter] = useState<ShippingFilterType>('all');
   const [sortBy, setSortBy] = useState<'cheapest' | 'fastest'>('cheapest');
 
+  const debouncedVid = useDebounce(selectedProduct.vid, 450);
+
+  const countryOptions = useMemo(() => {
+    if (!country || COUNTRIES.some((c) => c.code === country)) return COUNTRIES;
+    return [{ code: country, name: country }, ...COUNTRIES];
+  }, [country]);
+
   const handleCalculate = async () => {
     try {
       setLoading(true);
@@ -65,7 +73,8 @@ export const ShippingPage: React.FC = () => {
 
   useEffect(() => {
     handleCalculate();
-  }, [country, selectedProduct.vid, selectedProduct.pid]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [country, debouncedVid, selectedProduct.pid]);
 
   const filteredRates = useMemo(() => {
     const base = rates.filter((r) => {
@@ -101,12 +110,13 @@ export const ShippingPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Destination Country</label>
+              <label htmlFor="shipping-country" className="block text-xs font-semibold text-slate-700 mb-1">Destination Country</label>
               <select
+                id="shipping-country"
                 value={country} onChange={(e) => setCountry(e.target.value)}
                 className="w-full bg-white border border-slate-300 rounded-xl p-2.5 text-xs text-slate-800 focus:outline-none focus:border-[#0E8478] font-medium"
               >
-                {COUNTRIES.map((c) => <option key={c.code} value={c.code}>{c.name} ({c.code})</option>)}
+                {countryOptions.map((c) => <option key={c.code} value={c.code}>{c.name} ({c.code})</option>)}
               </select>
             </div>
 
@@ -116,8 +126,9 @@ export const ShippingPage: React.FC = () => {
             />
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Order Quantity</label>
+              <label htmlFor="shipping-qty" className="block text-xs font-semibold text-slate-700 mb-1">Order Quantity</label>
               <input
+                id="shipping-qty"
                 type="number" min="1" max="100" value={quantity}
                 onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value, 10) || 1))}
                 className="w-full bg-white border border-slate-300 rounded-xl p-2.5 text-xs text-slate-900 focus:outline-none focus:border-[#0E8478]"

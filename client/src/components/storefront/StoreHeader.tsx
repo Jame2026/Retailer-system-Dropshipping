@@ -50,7 +50,10 @@ export const StoreHeader: React.FC = () => {
   const isLinkActive = (path: string) => {
     const params = new URLSearchParams(location.search);
     if (path === '/') return location.pathname === '/';
-    if (path.startsWith('/user')) return location.pathname === '/user' || location.pathname === '/client';
+    if (path.startsWith('/user')) {
+      const tab = params.get('tab');
+      return location.pathname === '/user' && tab === 'orders';
+    }
     if (path === '/shop?sortBy=newest') return location.pathname === '/shop' && params.get('sortBy') === 'newest';
     if (path === '/shop?tag=Trending') return location.pathname === '/shop' && params.get('tag') === 'Trending';
     if (path === '/shop?tag=Popular') return location.pathname === '/shop' && params.get('tag') === 'Popular';
@@ -73,6 +76,7 @@ export const StoreHeader: React.FC = () => {
             <input
               type="text"
               placeholder="Search electronics, apparel, accessories..."
+              aria-label="Search products"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="flex-1 py-2 px-3.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none"
@@ -131,6 +135,7 @@ export const StoreHeader: React.FC = () => {
             type="button"
             onClick={() => setMobileMenuOpen((v) => !v)}
             aria-label="Toggle navigation menu"
+            aria-expanded={mobileMenuOpen}
             className="md:hidden p-2 text-slate-600 hover:text-[#0E8478] rounded-lg hover:bg-slate-100 transition-colors"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}

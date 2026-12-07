@@ -7,8 +7,6 @@ import { Logo } from '../common/Logo.js';
 import { sourcingService } from '../../services/sourcingService.js';
 
 export interface HeaderProps {
-  onSyncAll?: () => void;
-  isSyncing?: boolean;
   mobileMenuOpen?: boolean;
   onToggleMenu?: () => void;
 }
@@ -18,16 +16,21 @@ export const Header: React.FC<HeaderProps> = ({ mobileMenuOpen = false, onToggle
 
   useEffect(() => {
     let mounted = true;
-    sourcingService
-      .getCjAccountInfo()
-      .then((info) => {
-        if (mounted) setCjConnected(Boolean(info?.connected));
-      })
-      .catch(() => {
-        if (mounted) setCjConnected(false);
-      });
+    const fetchStatus = () => {
+      sourcingService
+        .getCjAccountInfo()
+        .then((info) => {
+          if (mounted) setCjConnected(Boolean(info?.connected));
+        })
+        .catch(() => {
+          if (mounted) setCjConnected(false);
+        });
+    };
+    fetchStatus();
+    window.addEventListener('voisen_cj_updated', fetchStatus);
     return () => {
       mounted = false;
+      window.removeEventListener('voisen_cj_updated', fetchStatus);
     };
   }, []);
 
@@ -39,6 +42,7 @@ export const Header: React.FC<HeaderProps> = ({ mobileMenuOpen = false, onToggle
             type="button"
             onClick={onToggleMenu}
             aria-label="Toggle admin sidebar"
+            aria-expanded={mobileMenuOpen}
             className="md:hidden p-2 rounded-lg text-slate-600 hover:text-[#0E8478] hover:bg-slate-100 transition-colors"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}

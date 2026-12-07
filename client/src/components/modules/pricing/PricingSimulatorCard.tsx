@@ -32,21 +32,28 @@ export const PricingSimulatorCard: React.FC<PricingSimulatorCardProps> = ({
   });
 
   useEffect(() => {
-    catalogService.calculatePricePreview({
-      baseCost,
-      shippingCost,
-      multiplier,
-      buffer,
-      charmPricing,
-    }).then(setResult).catch(() => {
-      const totalCost = baseCost + shippingCost;
-      let rawSellingPrice = totalCost * multiplier + buffer;
-      if (charmPricing) rawSellingPrice = Math.floor(rawSellingPrice) + 0.99;
-      const sellingPrice = Math.round(rawSellingPrice * 100) / 100;
-      const profitMarginUsd = Math.round((sellingPrice - totalCost) * 100) / 100;
-      const marginPercent = sellingPrice > 0 ? Math.round((profitMarginUsd / sellingPrice) * 10000) / 100 : 0;
-      setResult({ sellingPrice, baseCost, shippingCost, multiplier, buffer, profitMarginUsd, marginPercent });
-    });
+    let active = true;
+    const timer = setTimeout(() => {
+      catalogService.calculatePricePreview({
+        baseCost,
+        shippingCost,
+        multiplier,
+        buffer,
+        charmPricing,
+      }).then((res) => {
+        if (active) setResult(res);
+      }).catch(() => {
+        if (!active) return;
+        const totalCost = baseCost + shippingCost;
+        let rawSellingPrice = totalCost * multiplier + buffer;
+        if (charmPricing) rawSellingPrice = Math.floor(rawSellingPrice) + 0.99;
+        const sellingPrice = Math.round(rawSellingPrice * 100) / 100;
+        const profitMarginUsd = Math.round((sellingPrice - totalCost) * 100) / 100;
+        const marginPercent = sellingPrice > 0 ? Math.round((profitMarginUsd / sellingPrice) * 10000) / 100 : 0;
+        setResult({ sellingPrice, baseCost, shippingCost, multiplier, buffer, profitMarginUsd, marginPercent });
+      });
+    }, 300);
+    return () => { active = false; clearTimeout(timer); };
   }, [baseCost, shippingCost, multiplier, buffer, charmPricing]);
 
   const isHealthyMargin = result.marginPercent >= minMarginPercent;

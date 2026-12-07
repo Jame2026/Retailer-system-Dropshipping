@@ -4,7 +4,8 @@ import { ArrowLeft, Heart, Share2, ShieldCheck, Star, Truck } from 'lucide-react
 import { useCart } from '../../context/CartContext.js';
 import { useSavedProducts } from '../../context/SavedProductsContext.js';
 import { useNotification } from '../../context/NotificationContext.js';
-import { formatCurrency } from '../../utils/formatCurrency.js';
+import { formatCurrency, formatCategoryLabel } from '../../utils/formatCurrency.js';
+import { FREE_SHIPPING_THRESHOLD } from '../../utils/storeOrders.js';
 import { useProductDetail } from '../../hooks/useProductDetail.js';
 import { ProductCard } from '../../components/storefront/ProductCard.js';
 import { ProductPurchaseOptions } from '../../components/storefront/ProductPurchaseOptions.js';
@@ -104,7 +105,7 @@ export const StoreProductDetailPage: React.FC = () => {
             <>
               <span>/</span>
               <NavLink to={`/shop?category=${encodeURIComponent(product.category)}`} className="hover:text-[#0E8478] truncate max-w-[140px]">
-                {product.category}
+                {formatCategoryLabel(product.category, 'Store')}
               </NavLink>
             </>
           )}
@@ -123,7 +124,7 @@ export const StoreProductDetailPage: React.FC = () => {
           <div className="space-y-3.5">
             <div className="flex items-center justify-between text-[11px]">
               <NavLink to={`/shop?category=${encodeURIComponent(product.category)}`} className="font-semibold uppercase tracking-widest text-[#0E8478] hover:underline">
-                {product.category}
+                {formatCategoryLabel(product.category, 'Store')}
               </NavLink>
               <span className="font-mono text-slate-400">SKU: {activeSku}</span>
             </div>
@@ -172,7 +173,7 @@ export const StoreProductDetailPage: React.FC = () => {
               <span>{isSaved ? 'Saved in Wishlist' : 'Save to Wishlist'}</span>
             </button>
             <div className="flex items-center justify-between text-[11px] text-slate-500 pt-1">
-              <span className="flex items-center gap-1"><Truck className="w-3.5 h-3.5 text-[#0E8478]" /> Free shipping $75+</span>
+              <span className="flex items-center gap-1"><Truck className="w-3.5 h-3.5 text-[#0E8478]" /> Free shipping ${FREE_SHIPPING_THRESHOLD}+</span>
               <span className="flex items-center gap-1"><ShieldCheck className="w-3.5 h-3.5 text-[#0E8478]" /> 6-hour order protection</span>
             </div>
           </div>

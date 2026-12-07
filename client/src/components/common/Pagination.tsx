@@ -103,7 +103,9 @@ export const Pagination: React.FC<PaginationProps> = ({
           {pageNumbers.map((pNum, idx) =>
             typeof pNum === 'number' ? (
               <button
+                type="button"
                 key={idx}
+                aria-current={page === pNum ? 'page' : undefined}
                 onClick={() => {
                   onPageChange(pNum);
                   window.scrollTo({ top: 0, behavior: 'smooth' });

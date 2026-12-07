@@ -44,7 +44,12 @@ export const OrderItemsCard: React.FC<OrderItemsCardProps> = ({
             <div className="flex items-center gap-3 min-w-0">
               <div className="w-14 h-14 rounded-xl bg-slate-100 border border-slate-200 overflow-hidden shrink-0 flex items-center justify-center shadow-xs">
                 {item.imageUrl ? (
-                  <img src={item.imageUrl} alt={item.title} className="w-full h-full object-cover" />
+                  <img
+                    src={item.imageUrl}
+                    alt={item.title}
+                    onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                    className="w-full h-full object-cover"
+                  />
                 ) : (
                   <Package className="w-6 h-6 text-slate-400" />
                 )}

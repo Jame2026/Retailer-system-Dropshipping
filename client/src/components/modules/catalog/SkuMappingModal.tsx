@@ -71,8 +71,23 @@ export const SkuMappingModal: React.FC<SkuMappingModalProps> = ({
               onChange={(e) => onChangeMapping({ ...mapping, primarySupplier: e.target.value as any })}
             />
             <Input label="Supplier SKU / VID" value={mapping.primarySupplierSku || ''} onChange={(e) => onChangeMapping({ ...mapping, primarySupplierSku: e.target.value })} placeholder="e.g. CJ-WATCH-01" required />
-            <Input label="Wholesale ($)" type="number" step="0.01" value={mapping.primaryCostPrice ?? ''} onChange={(e) => onChangeMapping({ ...mapping, primaryCostPrice: Number(e.target.value) })} required />
-            <Input label="Shipping ($)" type="number" step="0.01" value={mapping.primaryShippingCost ?? ''} onChange={(e) => onChangeMapping({ ...mapping, primaryShippingCost: Number(e.target.value) })} />
+            <Input
+              label="Wholesale ($)" type="number" step="0.01" value={mapping.primaryCostPrice ?? ''}
+              onChange={(e) => {
+                const c = Number(e.target.value);
+                const p = Math.floor((c + shippingCost) * multiplier + buffer) + 0.99;
+                onChangeMapping({ ...mapping, primaryCostPrice: c, calculatedSellingPrice: p });
+              }}
+              required
+            />
+            <Input
+              label="Shipping ($)" type="number" step="0.01" value={mapping.primaryShippingCost ?? ''}
+              onChange={(e) => {
+                const s = Number(e.target.value);
+                const p = Math.floor((baseCost + s) * multiplier + buffer) + 0.99;
+                onChangeMapping({ ...mapping, primaryShippingCost: s, calculatedSellingPrice: p });
+              }}
+            />
           </div>
         </div>
 
@@ -92,7 +107,7 @@ export const SkuMappingModal: React.FC<SkuMappingModalProps> = ({
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <Input
             label="Markup Multiplier" type="number" step="0.1" value={mapping.markupMultiplier ?? 2.5}
             onChange={(e) => {

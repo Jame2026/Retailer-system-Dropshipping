@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { ChevronDown, ChevronUp, ShieldCheck, Truck, PackageCheck } from 'lucide-react';
+import { formatCurrency } from '../../utils/formatCurrency.js';
+import { FREE_SHIPPING_THRESHOLD, STANDARD_SHIPPING_FEE } from '../../utils/storeOrders.js';
 
 export interface StoreProductInfoPanelsProps {
   description?: string;
@@ -66,7 +68,7 @@ export const StoreProductInfoPanels: React.FC<StoreProductInfoPanelsProps> = ({ 
         <div className="text-xs text-slate-600 space-y-2">
           <p className="flex items-center gap-2 font-medium text-slate-800">
             <Truck className="w-4 h-4 text-[#0E8478] shrink-0" />
-            Free tracked delivery on orders $75+ ($4.99 flat rate under $75)
+            Free tracked delivery on orders ${FREE_SHIPPING_THRESHOLD}+ (${formatCurrency(STANDARD_SHIPPING_FEE)} flat rate under ${FREE_SHIPPING_THRESHOLD})
           </p>
           <p className="flex items-center gap-2">
             <PackageCheck className="w-4 h-4 text-[#0E8478] shrink-0" />

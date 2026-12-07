@@ -4,15 +4,18 @@ import { AlertTriangle, Clock, DollarSign, RefreshCw, ShoppingBag, Upload } from
 import { useOrders } from '../hooks/useOrders.js';
 import { useNotification } from '../context/NotificationContext.js';
 import { PageContainer } from '../components/layout/PageContainer.js';
+import { ErrorState } from '../components/common/ErrorState.js';
 import { ManualRetryModal } from '../components/modules/orders/ManualRetryModal.js';
 import { sourcingService } from '../services/sourcingService.js';
 import { orderService } from '../services/orderService.js';
 import { Order } from '../types/order.types.js';
 import { DashboardRow } from '../components/modules/dashboard/dashboard.types.js';
-import { mapOrderToDashboardRow, exportOrdersToCsv } from '../components/modules/dashboard/dashboard.utils.js';
+import { buildSimulatedOrderPayload, mapOrderToDashboardRow, exportOrdersToCsv } from '../components/modules/dashboard/dashboard.utils.js';
 import { PlatformHealthCard } from '../components/modules/dashboard/PlatformHealthCard.js';
 import { StatsCard } from '../components/modules/dashboard/StatsCard.js';
 import { OverviewSplineChart } from '../components/modules/dashboard/OverviewSplineChart.js';
+import { OrderStatusDonutChart } from '../components/modules/dashboard/OrderStatusDonutChart.js';
+import { OrderDestinationsBarCard } from '../components/modules/dashboard/OrderDestinationsBarCard.js';
 import { AlertsCard } from '../components/modules/dashboard/AlertsCard.js';
 import { RecentOrdersTable } from '../components/modules/dashboard/RecentOrdersTable.js';
 import { DashboardFooter } from '../components/modules/dashboard/DashboardFooter.js';
@@ -21,8 +24,14 @@ export const DashboardPage: React.FC = () => {
   const navigate = useNavigate();
   const { showToast } = useNotification();
   const [searchQuery, setSearchQuery] = useState('');
-  const { orders, refresh, counts, totalRevenue, avgFulfillmentHours, total, loading } = useOrders({
+  const [statusFilter, setStatusFilter] = useState('');
+  const [countryFilter, setCountryFilter] = useState('');
+  const {
+    orders, refresh, counts, totalRevenue, avgFulfillmentHours,
+    dailyOrderEvents, countryStats, total, loading, error: ordersError,
+  } = useOrders({
     limit: 25,
+    status: statusFilter as any,
     search: searchQuery,
   });
 
@@ -31,19 +40,16 @@ export const DashboardPage: React.FC = () => {
   const [isSimulating, setIsSimulating] = useState(false);
   const [isSyncingCj, setIsSyncingCj] = useState(false);
   const [isLoadingCj, setIsLoadingCj] = useState(true);
-  const [filterOnlyIssues, setFilterOnlyIssues] = useState(false);
   const [cjAccount, setCjAccount] = useState({ connected: false, openId: '', balance: { amount: 0.0 } });
 
   useEffect(() => {
     sourcingService.getCjAccountInfo().then((data) => {
       if (data) {
-        setCjAccount({
-          connected: Boolean(data.connected),
-          openId: String(data.openId ?? ''),
-          balance: { amount: data.balance?.amount ?? 0.0 },
-        });
+        setCjAccount({ connected: Boolean(data.connected), openId: String(data.openId ?? ''), balance: { amount: data.balance?.amount ?? 0.0 } });
       }
-    }).catch(() => {}).finally(() => setIsLoadingCj(false));
+    }).catch(() => {
+      setCjAccount((prev) => ({ ...prev, connected: false }));
+    }).finally(() => setIsLoadingCj(false));
   }, []);
 
   const handleRefreshCj = async () => {
@@ -68,20 +74,8 @@ export const DashboardPage: React.FC = () => {
   const handleSimulateOrder = async () => {
     try {
       setIsSimulating(true);
-      const num = Math.floor(1000 + Math.random() * 9000);
-      const names = ['Michael Scott', 'Jessica Davis', 'David Miller', 'Alex Smith', 'Emma Watson'];
-      const randomName = names[Math.floor(Math.random() * names.length)];
-      await orderService.simulateOrder({
-        id: Date.now().toString(), order_number: num, name: `#${num}`,
-        created_at: new Date().toISOString(), financial_status: 'paid', currency: 'USD',
-        total_price: (35 + Math.random() * 80).toFixed(2), subtotal_price: '30.00',
-        email: `${randomName.toLowerCase().replace(' ', '.')}@example.com`,
-        shipping_address: {
-          name: randomName, address1: '123 Market Street', city: 'San Francisco',
-          province: 'California', province_code: 'CA', zip: '94105',
-          country: 'United States', country_code: 'US',
-        },
-      });
+      const { num, payload } = buildSimulatedOrderPayload();
+      await orderService.simulateOrder(payload);
       showToast('success', 'Order Simulated', `New order #${num} created in database.`);
       refresh();
     } catch (err: any) {
@@ -92,9 +86,11 @@ export const DashboardPage: React.FC = () => {
   };
 
   const orderRows: DashboardRow[] = orders.map(mapOrderToDashboardRow);
-  const displayRows = filterOnlyIssues
-    ? orderRows.filter((r) => ['Issue', 'Failed', 'Hold'].includes(r.status))
-    : orderRows;
+  const displayRows = countryFilter ? orderRows.filter((r) => r.countryCode === countryFilter) : orderRows;
+  const allOrdersCount = counts['ALL'] ?? total;
+  const activeFilterLabel = [statusFilter ? `Status: ${statusFilter}` : '', countryFilter ? `Region: ${countryFilter}` : '']
+    .filter(Boolean)
+    .join(' · ');
 
   const handleActionClick = async (row: DashboardRow) => {
     if (!row.rawOrder) return;
@@ -155,20 +151,38 @@ export const DashboardPage: React.FC = () => {
         openId={cjAccount.openId} isSyncing={isSyncingCj} isLoadingBalance={isLoadingCj} onRefresh={handleRefreshCj}
       />
 
+      {ordersError && (
+        <ErrorState variant="banner" title="Orders Sync Warning" message={ordersError} onRetry={() => refresh()} isRetrying={loading} />
+      )}
+
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatsCard title="Total Orders" numericValue={total} icon={<ShoppingBag className="w-5 h-5" />} subtitle="All tracked orders" />
+        <StatsCard title="Total Orders" numericValue={allOrdersCount} icon={<ShoppingBag className="w-5 h-5" />} subtitle="All tracked orders" />
         <StatsCard title="Gross Revenue" numericValue={totalRevenue} prefix="$" decimals={2} icon={<DollarSign className="w-5 h-5" />} subtitle="Paid store value" />
         <StatsCard title="Hold Queue" numericValue={holdCount} icon={<Clock className="w-5 h-5" />} subtitle="Inside 6h cancel protection" />
         <StatsCard title="Needs Review" numericValue={issuesCount} icon={<AlertTriangle className="w-5 h-5" />} subtitle="Failed billing or unmapped SKU" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        <div className="lg:col-span-5 flex flex-col gap-5">
-          <OverviewSplineChart orders={orders} totalRevenue={totalRevenue} ordersCount={total} avgFulfillmentHours={avgFulfillmentHours} />
-          <AlertsCard countText={`${issuesCount + holdCount} Alert${issuesCount + holdCount === 1 ? '' : 's'}`} isActiveFilter={filterOnlyIssues} onToggleFilter={() => setFilterOnlyIssues(!filterOnlyIssues)} />
+        <div className="lg:col-span-7">
+          <OverviewSplineChart events={dailyOrderEvents} orders={orders} totalRevenue={totalRevenue} ordersCount={allOrdersCount} avgFulfillmentHours={avgFulfillmentHours} />
         </div>
-        <div className="lg:col-span-7 flex flex-col">
-          <RecentOrdersTable rows={displayRows} onActionClick={handleActionClick} onSimulateOrder={handleSimulateOrder} isSimulating={isSimulating} actionLoadingId={actionLoadingId} />
+        <div className="lg:col-span-5">
+          <OrderStatusDonutChart counts={counts} activeFilter={statusFilter} onSelectFilter={setStatusFilter} />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div className="lg:col-span-4 space-y-5">
+          <AlertsCard countText={`${issuesCount + holdCount} Alert${issuesCount + holdCount === 1 ? '' : 's'}`} isActiveFilter={statusFilter === 'ISSUES'} onToggleFilter={() => setStatusFilter((prev) => (prev === 'ISSUES' ? '' : 'ISSUES'))} />
+          <OrderDestinationsBarCard countryStats={countryStats} selectedCountry={countryFilter} onSelectCountry={setCountryFilter} />
+        </div>
+        <div className="lg:col-span-8">
+          <RecentOrdersTable
+            rows={displayRows} onActionClick={handleActionClick} onSimulateOrder={handleSimulateOrder}
+            isSimulating={isSimulating} actionLoadingId={actionLoadingId}
+            activeFilterLabel={activeFilterLabel}
+            onClearFilter={() => { setStatusFilter(''); setCountryFilter(''); }}
+          />
         </div>
       </div>
 

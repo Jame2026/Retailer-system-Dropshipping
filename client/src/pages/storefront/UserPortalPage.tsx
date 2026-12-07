@@ -143,7 +143,7 @@ export const UserPortalPage: React.FC = () => {
               </NavLink>
             </div>
           ) : filteredSaved.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
               {filteredSaved.map((product) => <SavedProductCard key={product.id || product.sku} product={product} />)}
             </div>
           ) : (
@@ -168,9 +168,9 @@ export const UserPortalPage: React.FC = () => {
             </div>
             {exploreError && <ErrorState variant="banner" title="Catalog Issue" message={exploreError} onRetry={() => loadExplore(true)} isRetrying={loadingExplore} />}
             {loadingExplore && exploreProducts.length === 0 ? (
-              <ProductGridSkeleton count={8} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5" />
+              <ProductGridSkeleton count={8} className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5" />
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
                 {exploreProducts.map((product) => <ProductCard key={product.id} product={product} />)}
               </div>
             )}

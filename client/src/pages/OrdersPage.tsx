@@ -23,7 +23,7 @@ export const OrdersPage: React.FC = () => {
   const [bulkBusy, setBulkBusy] = useState(false);
   const debouncedSearch = useDebounce(searchInput, 400);
 
-  const { orders, total, page, setPage, totalPages, loading, error, refresh, setStatus, setSearch, counts } =
+  const { orders, total, page, setPage, totalPages, loading, error, refresh, setStatus, counts } =
     useOrders({ status: activeTab as any, search: debouncedSearch, limit: 20 });
 
   const [selectedRetryOrder, setSelectedRetryOrder] = useState<Order | null>(null);
@@ -40,7 +40,7 @@ export const OrdersPage: React.FC = () => {
   ];
 
   const handleTabChange = (tabId: string) => { setActiveTab(tabId); setStatus(tabId); setPage(1); setSelectedIds([]); };
-  const handleSearchChange = (val: string) => { setSearchInput(val); setSearch(val); setPage(1); };
+  const handleSearchChange = (val: string) => { setSearchInput(val); setPage(1); };
 
   const handleSyncOrder = async (order: Order) => {
     try {
@@ -63,9 +63,9 @@ export const OrdersPage: React.FC = () => {
   };
 
   const handleBulkRelease = async () => {
-    const holdTargets = orders.filter((o) => selectedIds.includes(o.id) && o.status === 'PENDING_HOLD');
+    const holdTargets = orders.filter((o) => selectedIds.includes(o.id) && ['PENDING_HOLD', 'HOLD_EXPIRED'].includes(o.status));
     if (holdTargets.length === 0) {
-      showToast('warning', 'No Hold Orders', 'Select orders in PENDING_HOLD status to release.');
+      showToast('warning', 'No Hold Orders', 'Select orders in hold status to release.');
       return;
     }
     setBulkBusy(true);
@@ -85,8 +85,14 @@ export const OrdersPage: React.FC = () => {
     if (selectedIds.length === 0) return;
     setBulkBusy(true);
     try {
-      await Promise.all(selectedIds.map((id) => orderService.syncCjStatus(id).catch(() => null)));
-      showToast('success', 'Sync Complete', `Requested status sync for ${selectedIds.length} order(s).`);
+      const results = await Promise.allSettled(selectedIds.map((id) => orderService.syncCjStatus(id)));
+      const ok = results.filter((r) => r.status === 'fulfilled').length;
+      const failed = results.length - ok;
+      if (failed > 0) {
+        showToast('warning', 'Partial Sync Complete', `Synced ${ok} of ${results.length} order(s); ${failed} could not be synced.`);
+      } else {
+        showToast('success', 'Sync Complete', `Synced status for ${ok} order(s).`);
+      }
       setSelectedIds([]);
       refresh();
     } finally {

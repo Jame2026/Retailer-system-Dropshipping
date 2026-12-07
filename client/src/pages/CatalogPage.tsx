@@ -9,6 +9,7 @@ import { ConfirmDialog } from '../components/common/ConfirmDialog.js';
 import { ErrorState } from '../components/common/ErrorState.js';
 import { Pagination } from '../components/common/Pagination.js';
 import { useSkuMappings } from '../hooks/useSkuMappings.js';
+import { useDebounce } from '../hooks/useDebounce.js';
 import { catalogService } from '../services/catalogService.js';
 import { useNotification } from '../context/NotificationContext.js';
 import { Button } from '../components/common/Button.js';
@@ -17,15 +18,16 @@ import { Plus, Search, ExternalLink, RefreshCw } from 'lucide-react';
 
 export const CatalogPage: React.FC = () => {
   const { showToast } = useNotification();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [page, setPage] = useState(1);
-  const { mappings, total, loading, error, refresh } = useSkuMappings(page, 25);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [activeFilter, setActiveFilter] = useState<'ALL' | 'CJ' | 'BACKUP' | 'PAUSED'>('ALL');
+  const debouncedSearch = useDebounce(searchQuery, 350);
+  const { mappings, total, loading, error, refresh } = useSkuMappings(page, 25, debouncedSearch, activeFilter);
   const [isMappingModalOpen, setIsMappingModalOpen] = useState(false);
   const [editingMapping, setEditingMapping] = useState<Partial<SkuMapping> | null>(null);
   const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [activeFilter, setActiveFilter] = useState<'ALL' | 'CJ' | 'BACKUP' | 'PAUSED'>('ALL');
   const [defaultPricing, setDefaultPricing] = useState({ multiplier: 2.5, buffer: 3.0 });
 
   useEffect(() => {
@@ -34,19 +36,21 @@ export const CatalogPage: React.FC = () => {
     }).catch(() => {});
   }, []);
 
+  const newSkuParam = searchParams.get('newSku');
   useEffect(() => {
-    const newSku = searchParams.get('newSku');
-    if (!newSku) return;
+    if (!newSkuParam) return;
     setEditingMapping({
-      storeSku: newSku, productName: searchParams.get('name') || '', primarySupplier: 'CJ',
-      primarySupplierSku: newSku, primaryCostPrice: Number(searchParams.get('cost')) || 10.0,
+      storeSku: newSkuParam, productName: searchParams.get('name') || '', primarySupplier: 'CJ',
+      primarySupplierSku: newSkuParam, primaryCostPrice: Number(searchParams.get('cost')) || 10.0,
       primaryShippingCost: 3.5, backupSupplier: 'ZENDROP', backupSupplierSku: '',
       backupCostPrice: (Number(searchParams.get('cost')) || 10.0) + 1.0,
       markupMultiplier: defaultPricing.multiplier, shippingBufferUsd: defaultPricing.buffer,
       productImage: searchParams.get('image') || '', isActive: true,
     });
     setIsMappingModalOpen(true);
-  }, [searchParams, defaultPricing]);
+    setSearchParams({}, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [newSkuParam]);
 
   const filteredMappings = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
@@ -139,7 +143,7 @@ export const CatalogPage: React.FC = () => {
       }
     >
       <CatalogHowItWorks />
-      <CatalogSummaryCards totalProducts={total || mappings.length} cjConnectedCount={cjConnectedCount} backupProtectedCount={backupProtectedCount} avgMarkup={avgMarkup} />
+      <CatalogSummaryCards totalProducts={total || mappings.length} cjConnectedCount={activeFilter === 'ALL' ? total || cjConnectedCount : cjConnectedCount} backupProtectedCount={backupProtectedCount} avgMarkup={avgMarkup} />
 
       {error && <ErrorState variant="banner" title="Catalog Load Warning" message={error} onRetry={refresh} isRetrying={loading} />}
 
@@ -156,7 +160,8 @@ export const CatalogPage: React.FC = () => {
             <div className="relative">
               <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
-                type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
+                type="text" value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); setPage(1); }}
+                aria-label="Search SKU mappings"
                 placeholder="Search products or SKU..."
                 className="pl-8 pr-3 py-1.5 text-xs rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-[#0E8478] w-52"
               />
@@ -170,7 +175,7 @@ export const CatalogPage: React.FC = () => {
                 { id: 'PAUSED', label: 'Paused' },
               ].map((tab) => (
                 <button
-                  key={tab.id} type="button" onClick={() => setActiveFilter(tab.id as any)}
+                  key={tab.id} type="button" onClick={() => { setActiveFilter(tab.id as any); setPage(1); }}
                   className={`px-2.5 py-1 text-xs rounded-lg font-semibold transition-all ${
                     activeFilter === tab.id ? 'bg-white text-[#0E8478] shadow-sm' : 'text-slate-600 hover:text-slate-900'
                   }`}

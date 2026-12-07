@@ -103,8 +103,8 @@ export const CustomerProfileCard: React.FC = () => {
         </div>
 
         <div className="space-y-1.5">
-          <label className="block text-xs font-semibold text-slate-700">Display Name</label>
-          <input type="text" required value={name} onChange={(e) => setName(e.target.value)} className={INPUT_CLASS} />
+          <label htmlFor="customer-display-name" className="block text-xs font-semibold text-slate-700">Display Name</label>
+          <input id="customer-display-name" type="text" required autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} className={INPUT_CLASS} />
         </div>
 
         <button
@@ -136,9 +136,18 @@ export const CustomerProfileCard: React.FC = () => {
           </button>
         </div>
 
-        <input type={pwdType} required placeholder="Current password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} className={INPUT_CLASS} />
-        <input type={pwdType} required minLength={8} placeholder="New password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className={INPUT_CLASS} />
-        <input type={pwdType} required minLength={8} placeholder="Confirm new password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className={INPUT_CLASS} />
+        <div>
+          <label htmlFor="customer-current-pwd" className="sr-only">Current password</label>
+          <input id="customer-current-pwd" type={pwdType} required autoComplete="current-password" placeholder="Current password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} className={INPUT_CLASS} />
+        </div>
+        <div>
+          <label htmlFor="customer-new-pwd" className="sr-only">New password</label>
+          <input id="customer-new-pwd" type={pwdType} required minLength={8} autoComplete="new-password" placeholder="New password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className={INPUT_CLASS} />
+        </div>
+        <div>
+          <label htmlFor="customer-confirm-pwd" className="sr-only">Confirm new password</label>
+          <input id="customer-confirm-pwd" type={pwdType} required minLength={8} autoComplete="new-password" placeholder="Confirm new password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className={INPUT_CLASS} />
+        </div>
 
         {newPassword && (
           <div className="flex flex-wrap gap-3 text-[11px]">
