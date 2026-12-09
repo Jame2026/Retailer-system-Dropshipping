@@ -84,10 +84,12 @@ export class CatalogController {
 
   async getMappings(req: Request, res: Response, next: NextFunction) {
     try {
-      const { page, limit } = req.query;
+      const { page, limit, search, filter } = req.query;
       const data = await mappingService.listMappings(
         page ? Number(page) : 1,
-        limit ? Number(limit) : 50
+        limit ? Number(limit) : 50,
+        search ? String(search) : undefined,
+        filter ? String(filter) : undefined
       );
       return res.status(200).json({ success: true, data });
     } catch (error) {
@@ -129,6 +131,10 @@ export class CatalogController {
       const rows = await prisma.appSetting.findMany();
       const m: Record<string, any> = {};
       rows.forEach((s) => { try { m[s.key] = JSON.parse(s.value); } catch { m[s.key] = s.value; } });
+      const rawCjKey = String(m['cj.apiKey'] || env.CJ_API_KEY || '').trim();
+      const rawZendropKey = String(m['zendrop.apiKey'] || env.ZENDROP_API_KEY || '').trim();
+      const mask = (v: string) => (v ? `••••${v.slice(-4)}` : '');
+
       return res.status(200).json({
         success: true,
         data: {
@@ -137,14 +143,16 @@ export class CatalogController {
           charmPricingEnabled: m['pricing.charmPricingEnabled'] !== undefined ? Boolean(m['pricing.charmPricingEnabled']) : true,
           charmCents: Number(m['pricing.charmCents']) || 0.99,
           minMarginPercent: Number(m['pricing.minMarginPercent']) || 40.0,
-          holdDurationMinutes: Number(m['orders.holdDurationMinutes']) || 30,
+          holdDurationMinutes: Number(m['orders.holdDurationMinutes']) || 360,
           autoDispatchEnabled: m['orders.autoDispatchEnabled'] !== undefined ? Boolean(m['orders.autoDispatchEnabled']) : true,
           maxAutoFulfillAmount: Number(m['orders.maxAutoFulfillAmount']) || 300.0,
           lowBalanceThreshold: Number(m['billing.lowBalanceThreshold']) || 100.0,
           currencySymbol: String(m['system.currencySymbol'] || '$'),
-          cjApiKey: String(m['cj.apiKey'] || env.CJ_API_KEY || ''),
-          cjEmail: String(m['cj.email'] || env.CJ_API_EMAIL || 'partner@example.com'),
-          zendropKey: String(m['zendrop.apiKey'] || env.ZENDROP_API_KEY || ''),
+          cjApiKeyConfigured: Boolean(rawCjKey),
+          cjApiKeyMasked: mask(rawCjKey),
+          cjEmail: String(m['cj.email'] || env.CJ_API_EMAIL || ''),
+          zendropKeyConfigured: Boolean(rawZendropKey),
+          zendropKeyMasked: mask(rawZendropKey),
         },
       });
     } catch (error) {
@@ -158,10 +166,12 @@ export class CatalogController {
       const entries: Record<string, any> = {
         'pricing.globalMultiplier': v.globalMultiplier, 'pricing.shippingBuffer': v.shippingBuffer,
         'pricing.charmPricingEnabled': v.charmPricingEnabled, 'pricing.charmCents': v.charmCents ?? 0.99,
-        'pricing.minMarginPercent': v.minMarginPercent, 'orders.holdDurationMinutes': v.holdDurationMinutes ?? 30,
+        'pricing.minMarginPercent': v.minMarginPercent, 'orders.holdDurationMinutes': v.holdDurationMinutes ?? 360,
         'orders.autoDispatchEnabled': v.autoDispatchEnabled ?? true, 'orders.maxAutoFulfillAmount': v.maxAutoFulfillAmount ?? 300.0,
         'billing.lowBalanceThreshold': v.lowBalanceThreshold ?? 100.0, 'system.currencySymbol': v.currencySymbol ?? '$',
-        'cj.apiKey': v.cjApiKey, 'cj.email': v.cjEmail, 'zendrop.apiKey': v.zendropKey,
+        ...(v.cjApiKey?.trim() ? { 'cj.apiKey': v.cjApiKey.trim() } : {}),
+        ...(v.cjEmail !== undefined ? { 'cj.email': v.cjEmail.trim() } : {}),
+        ...(v.zendropKey?.trim() ? { 'zendrop.apiKey': v.zendropKey.trim() } : {}),
       };
       for (const [key, val] of Object.entries(entries)) {
         if (val !== undefined) await prisma.appSetting.upsert({ where: { key }, update: { value: JSON.stringify(val) }, create: { key, value: JSON.stringify(val) } });

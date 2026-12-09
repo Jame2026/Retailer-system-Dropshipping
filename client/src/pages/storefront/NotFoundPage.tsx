@@ -1,28 +1,58 @@
-import React from 'react';
-import { NavLink } from 'react-router-dom';
-import { ArrowLeft, ShoppingBag } from 'lucide-react';
+import React, { useState } from 'react';
+import { NavLink, useNavigate } from 'react-router-dom';
+import { ArrowLeft, Search, ShoppingBag } from 'lucide-react';
 
 export const NotFoundPage: React.FC = () => {
+  const [query, setQuery] = useState('');
+  const navigate = useNavigate();
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = query.trim();
+    navigate(q ? `/shop?search=${encodeURIComponent(q)}` : '/shop');
+  };
+
   return (
-    <main className="flex-1 flex items-center justify-center px-4 py-20 bg-[#FAF8F5]">
-      <div className="max-w-md w-full bg-white rounded-3xl border border-[#E8E2D6] p-8 text-center space-y-4 shadow-sm">
-        <span className="inline-block px-3 py-1 rounded-full bg-[#EBF6F2] text-[#14A07B] text-xs font-black">
-          404
+    <main className="flex-1 flex items-center justify-center px-4 py-20 bg-[#F8FAFC]">
+      <div className="max-w-md w-full bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-5 shadow-sm">
+        <span className="inline-block px-3 py-1 rounded-full bg-[#f0faf9] border border-[#0E8478]/20 text-[#0E8478] text-xs font-bold">
+          404 · Not Found
         </span>
-        <h1 className="text-2xl font-black text-[#1F1C18]">Page not found</h1>
-        <p className="text-xs sm:text-sm text-[#6B655B]">
-          The page you are looking for does not exist or has moved.
-        </p>
-        <div className="pt-2 flex flex-wrap justify-center gap-2.5">
+        <div className="space-y-1.5">
+          <h1 className="text-2xl font-bold text-slate-900">Page not found</h1>
+          <p className="text-xs sm:text-sm text-slate-500">
+            The page you are looking for does not exist or has moved.
+          </p>
+        </div>
+
+        <form onSubmit={handleSearch} className="flex rounded-lg border border-slate-200 overflow-hidden focus-within:border-[#0E8478]">
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search products instead..."
+            aria-label="Search products"
+            className="flex-1 px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none"
+          />
+          <button
+            type="submit"
+            aria-label="Search shop"
+            className="px-3.5 bg-[#0E8478] hover:bg-[#0a6b61] text-white transition-colors"
+          >
+            <Search className="w-4 h-4" />
+          </button>
+        </form>
+
+        <div className="flex flex-wrap justify-center gap-2.5">
           <NavLink
             to="/"
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#1F1C18] text-xs font-bold"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-200 hover:border-[#0E8478] text-slate-700 hover:text-[#0E8478] text-xs font-semibold transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" /> Back Home
           </NavLink>
           <NavLink
             to="/shop"
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#14A07B] hover:bg-[#118A6A] text-white text-xs font-bold"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0E8478] hover:bg-[#0a6b61] text-white text-xs font-semibold transition-colors"
           >
             <ShoppingBag className="w-3.5 h-3.5" /> Browse Shop
           </NavLink>

@@ -6,6 +6,7 @@ export interface CustomerShippingInfo {
   email: string;
   phone: string;
   address1: string;
+  address2?: string;
   city: string;
   province: string;
   zip: string;
@@ -25,6 +26,9 @@ export interface StoredCustomerOrder {
   items: Array<{ title: string; sku: string; quantity: number; price: number }>;
 }
 
+export const FREE_SHIPPING_THRESHOLD = 75;
+export const STANDARD_SHIPPING_FEE = 4.99;
+
 const SHIPPING_KEY = 'voisen_shipping_info';
 
 export const EMPTY_SHIPPING_INFO: CustomerShippingInfo = {
@@ -32,6 +36,7 @@ export const EMPTY_SHIPPING_INFO: CustomerShippingInfo = {
   email: '',
   phone: '',
   address1: '',
+  address2: '',
   city: '',
   province: '',
   zip: '',
@@ -58,10 +63,13 @@ export function saveShippingInfo(info: CustomerShippingInfo): void {
 
 export function validateShippingInfo(shipping: CustomerShippingInfo): string | null {
   if (!shipping.name.trim()) return 'Please enter your full name.';
-  if (!shipping.email.includes('@')) return 'Please enter a valid email address.';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(shipping.email.trim())) return 'Please enter a valid email address.';
   if (!shipping.address1.trim()) return 'Please enter your street address.';
-  if (!shipping.city.trim() || !shipping.province.trim() || !shipping.zip.trim()) {
-    return 'Please complete city, state/province, and ZIP/postal code.';
+  if (!shipping.city.trim() || !shipping.province.trim()) {
+    return 'Please complete city and state/province.';
+  }
+  if (shipping.zip.trim().length < 3) {
+    return 'Please enter a valid ZIP/postal code (at least 3 characters).';
   }
   return null;
 }
@@ -112,6 +120,7 @@ export async function submitCustomerOrder(params: {
     shipping_address: {
       name: shipping.name.trim(),
       address1: shipping.address1.trim(),
+      address2: shipping.address2?.trim() || undefined,
       city: shipping.city.trim(),
       province: shipping.province.trim(),
       province_code: shipping.province.trim().slice(0, 2).toUpperCase(),
@@ -143,5 +152,22 @@ export async function submitCustomerOrder(params: {
   return {
     orderNumber: saved?.orderNumber || generatedOrderNum,
     orderId: saved?.id || orderId,
+  };
+}
+
+export function buildCartPayload(
+  product: { id: string; sku: string; title: string; price: number; originalPrice?: number; image: string; category?: string; variants?: Array<{ vid: string; name: string; sku: string; price: number; image?: string }> },
+  variant = product.variants?.[0]
+): Omit<CartItem, 'quantity'> {
+  return {
+    id: product.id,
+    sku: variant?.sku || product.sku,
+    variantId: variant?.vid,
+    variantName: variant?.name,
+    title: product.title,
+    price: variant?.price || product.price,
+    originalPrice: product.originalPrice,
+    image: variant?.image || product.image,
+    category: product.category,
   };
 }

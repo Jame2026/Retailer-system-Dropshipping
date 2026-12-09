@@ -107,8 +107,20 @@ export function resolveCjCategoryId(rawCat?: string): string | undefined {
   if (!rawCat) return undefined;
   const trimmed = rawCat.trim();
   const lower = trimmed.toLowerCase();
-  if (!trimmed || lower === 'all' || lower === 'all categories') return undefined;
-  return aliasToIdMap.get(lower) || trimmed;
+  if (!trimmed || lower === 'all' || lower === 'all categories' || lower === 'general') return undefined;
+
+  const direct = aliasToIdMap.get(lower) || nameToParentMap.get(lower)?.parentId;
+  if (direct) return direct;
+
+  if (/[>›]/.test(trimmed)) {
+    const parts = trimmed.split(/[>›]/).map((p) => p.trim().toLowerCase()).filter(Boolean);
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const hit = aliasToIdMap.get(parts[i]) || nameToParentMap.get(parts[i])?.parentId;
+      if (hit) return hit;
+    }
+  }
+
+  return trimmed;
 }
 
 export function formatCategoryBreadcrumb(categoryName?: string, categoryId?: string, queryCatId?: string): string {

@@ -34,7 +34,7 @@ export const OtpStage: React.FC<OtpStageProps> = ({ loading, error, onSubmit, on
         className="text-center text-2xl tracking-[0.5em] font-mono"
         helperText="Open your authenticator app and enter the current code."
       />
-      {error && <p className="text-xs text-rose-400 font-medium">{error}</p>}
+      {error && <p className="text-xs text-rose-600 font-medium">{error}</p>}
       <Button
         type="submit"
         className="w-full"

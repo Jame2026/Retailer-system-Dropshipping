@@ -82,17 +82,24 @@ export const HeaderUserMenu: React.FC = () => {
       if (menuRef.current?.contains(target) || toggleRef.current?.contains(target)) return;
       setMenuOpen(false);
     };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuOpen(false);
+    };
     document.addEventListener('mousedown', onDocMouseDown);
-    return () => document.removeEventListener('mousedown', onDocMouseDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onDocMouseDown);
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [menuOpen]);
 
   const signOut = () => {
     logout();
     showToast('info', 'Signed out', 'Your session token was cleared.');
-    navigate('/', { replace: true });
+    navigate('/admin/login', { replace: true });
   };
 
-  const displayName = user?.name || profile?.name || 'James Admin';
+  const displayName = user?.name || profile?.name || 'Admin';
   const displayRole = user?.role || profile?.role || '';
   const displayEmail = profile?.email || user?.email || '';
 
@@ -110,9 +117,14 @@ export const HeaderUserMenu: React.FC = () => {
       >
         <div className="w-7 h-7 rounded-full overflow-hidden bg-[#D1EADC] text-[#064E3B] flex items-center justify-center font-bold text-xs shadow-2xs">
           {profile?.avatarUrl ? (
-            <img src={profile.avatarUrl} alt={displayName} className="w-full h-full object-cover rounded-full" />
+            <img
+              src={profile.avatarUrl}
+              alt={displayName}
+              onError={(e) => { e.currentTarget.style.display = 'none'; }}
+              className="w-full h-full object-cover rounded-full"
+            />
           ) : (
-            displayName[0]?.toUpperCase() || 'J'
+            displayName[0]?.toUpperCase() || 'A'
           )}
         </div>
         <span className="text-xs font-bold text-[#111827] hidden sm:inline">{displayName}</span>
@@ -131,7 +143,7 @@ export const HeaderUserMenu: React.FC = () => {
           profileError={profileError}
           onNavigateProfile={() => {
             setMenuOpen(false);
-            navigate('/profile');
+            navigate('/admin/profile');
           }}
           onSignOut={() => {
             setMenuOpen(false);

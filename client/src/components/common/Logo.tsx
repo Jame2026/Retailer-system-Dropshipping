@@ -78,7 +78,7 @@ export const Logo: React.FC<LogoProps> = ({
           <div className="flex flex-col text-left select-none">
             <span
               className={`${storeSizes.title} font-black tracking-wider uppercase leading-none ${
-                inverted ? 'text-white' : 'text-zinc-900'
+                inverted ? 'text-white' : 'text-slate-900'
               }`}
             >
               VOISEN
@@ -113,12 +113,12 @@ export const Logo: React.FC<LogoProps> = ({
         {IconElement}
         {showText && (
           <div className="mt-2 flex flex-col items-center">
-            <span className={`${tSize.dropship} text-[#111827] uppercase`}>DROPSHIP</span>
+            <span className={`${tSize.dropship} text-slate-900 uppercase`}>DROPSHIP</span>
             <div className="flex items-center gap-1 mt-0.5">
               <span className={`${tSize.core} text-[#0E8478] tracking-tight`}>CORE</span>
               <div className="flex flex-col text-left">
-                <span className={`${tSize.sub} text-[#4B5563] uppercase`}>STORE</span>
-                <span className={`${tSize.sub} text-[#4B5563] uppercase`}>MANAGER</span>
+                <span className={`${tSize.sub} text-slate-600 uppercase`}>STORE</span>
+                <span className={`${tSize.sub} text-slate-600 uppercase`}>MANAGER</span>
               </div>
             </div>
           </div>
@@ -132,12 +132,12 @@ export const Logo: React.FC<LogoProps> = ({
       {IconElement}
       {showText && (
         <div className="flex flex-col text-left select-none">
-          <span className={`${tSize.dropship} text-[#111827] uppercase`}>DROPSHIP</span>
+          <span className={`${tSize.dropship} text-slate-900 uppercase`}>DROPSHIP</span>
           <div className="flex items-center gap-1.5">
             <span className={`${tSize.core} text-[#0E8478] tracking-tight`}>CORE</span>
             <div className="flex flex-col text-left">
-              <span className={`${tSize.sub} text-[#4B5563] uppercase font-bold`}>STORE</span>
-              <span className={`${tSize.sub} text-[#4B5563] uppercase font-bold`}>MANAGER</span>
+              <span className={`${tSize.sub} text-slate-600 uppercase font-bold`}>STORE</span>
+              <span className={`${tSize.sub} text-slate-600 uppercase font-bold`}>MANAGER</span>
             </div>
           </div>
         </div>

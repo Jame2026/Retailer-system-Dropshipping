@@ -1,126 +1,194 @@
-import React, { useState } from 'react';
-import { MoreHorizontal } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { BarChart3, TrendingUp } from 'lucide-react';
+import { Order } from '../../../types/order.types.js';
+import { formatCurrency } from '../../../utils/formatCurrency.js';
+import { buildOrderTrendPoints } from './dashboard.utils.js';
 
 export interface OverviewSplineChartProps {
+  events?: Array<{ createdAt: string; totalPrice: number }>;
+  orders?: Order[];
   totalRevenue?: number;
   ordersCount?: number;
   avgFulfillmentHours?: number;
 }
 
 export const OverviewSplineChart: React.FC<OverviewSplineChartProps> = ({
-  totalRevenue = 207.98,
-  ordersCount = 2,
-  avgFulfillmentHours = 3.6,
+  events,
+  orders = [],
+  totalRevenue = 0,
+  ordersCount = 0,
+  avgFulfillmentHours = 0,
 }) => {
-  const [hoveredPoint, setHoveredPoint] = useState<{ day: string; value: string } | null>(null);
+  const [chartType, setChartType] = useState<'line' | 'bar'>('line');
+  const [metric, setMetric] = useState<'sales' | 'count'>('sales');
+  const [rangeDays, setRangeDays] = useState<7 | 14>(7);
+  const [activeIdx, setActiveIdx] = useState<number | null>(null);
 
-  const points = [
-    { x: 95, y: 65, day: 'Wed', value: '$84.20' },
-    { x: 190, y: 35, day: 'Fri', value: '$131.48' },
-    { x: 275, y: 35, day: 'Today', value: `$${Number(totalRevenue).toFixed(2)}` },
-  ];
+  const { points, linePath, areaPath, hasData, windowTotalSales, windowTotalOrders } = useMemo(() => {
+    const source = events && events.length > 0
+      ? events
+      : orders.filter((o) => !['CANCELLED', 'REFUNDED'].includes(o.status));
+    return buildOrderTrendPoints(source, rangeDays, metric, chartType);
+  }, [events, orders, rangeDays, metric, chartType]);
+
+  const barWidth = Math.max(10, Math.min(28, Math.floor(260 / Math.max(1, points.length))));
+  const activePoint = activeIdx !== null ? points[activeIdx] : null;
 
   return (
-    <div className="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-xs h-full flex flex-col">
-      <div className="flex items-center justify-between mb-2">
-        <h3 className="text-sm font-bold text-slate-900">Sales Funnel Overview</h3>
-        <div className="flex items-center gap-2">
-          {hoveredPoint && (
-            <span className="text-xs font-semibold text-[#15803D] bg-emerald-50 px-2 py-0.5 rounded-md">
-              {hoveredPoint.day}: {hoveredPoint.value}
+    <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between h-full">
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 className="text-sm font-bold text-slate-900">Revenue &amp; Orders Trend</h3>
+            <p className="text-[11px] text-slate-500">
+              Last {rangeDays}d: <strong className="text-slate-800">{formatCurrency(windowTotalSales)}</strong> across{' '}
+              <strong className="text-slate-800">{windowTotalOrders}</strong> orders
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-[11px] font-semibold">
+              {(['sales', 'count'] as const).map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  aria-pressed={metric === m}
+                  onClick={() => setMetric(m)}
+                  className={`px-2 py-0.5 rounded-md transition-colors ${metric === m ? 'bg-white text-[#0E8478] shadow-xs' : 'text-slate-500 hover:text-slate-800'}`}
+                >
+                  {m === 'sales' ? 'Revenue' : 'Orders'}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-[11px] font-semibold">
+              {([7, 14] as const).map((d) => (
+                <button
+                  key={d}
+                  type="button"
+                  aria-pressed={rangeDays === d}
+                  onClick={() => { setRangeDays(d); setActiveIdx(null); }}
+                  className={`px-2 py-0.5 rounded-md transition-colors ${rangeDays === d ? 'bg-white text-[#0E8478] shadow-xs' : 'text-slate-500 hover:text-slate-800'}`}
+                >
+                  {d}D
+                </button>
+              ))}
+            </div>
+
+            <div className="flex bg-slate-100 p-0.5 rounded-lg border border-slate-200">
+              <button
+                type="button"
+                aria-label="Line chart view"
+                aria-pressed={chartType === 'line'}
+                onClick={() => setChartType('line')}
+                className={`p-1 rounded-md transition-colors ${chartType === 'line' ? 'bg-white text-[#0E8478] shadow-xs' : 'text-slate-500 hover:text-slate-800'}`}
+              >
+                <TrendingUp className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                aria-label="Bar chart view"
+                aria-pressed={chartType === 'bar'}
+                onClick={() => setChartType('bar')}
+                className={`p-1 rounded-md transition-colors ${chartType === 'bar' ? 'bg-white text-[#0E8478] shadow-xs' : 'text-slate-500 hover:text-slate-800'}`}
+              >
+                <BarChart3 className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-1">
+          <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-xl font-extrabold text-slate-900 font-mono tracking-tight">{formatCurrency(totalRevenue)}</span>
+              <span className="text-xs font-semibold text-[#0E8478]">All-Time Paid ({ordersCount})</span>
+            </div>
+            <span className="text-xs text-slate-500">
+              Avg Fulfillment: <strong className="font-mono text-slate-800">{Number(avgFulfillmentHours).toFixed(1)}h</strong>
+            </span>
+          </div>
+          {activePoint && (
+            <span className="text-xs font-semibold text-[#0E8478] bg-[#f0faf9] border border-[#0E8478]/20 px-2.5 py-0.5 rounded-md animate-fade-in">
+              {activePoint.label}: {formatCurrency(activePoint.sales)} ({activePoint.count})
             </span>
           )}
-          <button type="button" className="text-slate-300 hover:text-slate-500 cursor-pointer">
-            <MoreHorizontal className="w-5 h-5" />
-          </button>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1 mb-3">
-        <div className="flex items-baseline gap-1.5">
-          <span className="text-xl font-extrabold text-[#111827] font-mono tracking-tight">
-            ${Number(totalRevenue).toFixed(2)}
-          </span>
-          <span className="text-xs font-semibold text-[#15803D]">
-            Total Sales ↑
-          </span>
-        </div>
-        <div className="flex items-baseline gap-1.5">
-          <span className="text-xs font-bold text-[#6B7280] font-mono">
-            {avgFulfillmentHours}h
-          </span>
-          <span className="text-[11px] text-[#6B7280]">
-            Avg. Fulfillment ↓
-          </span>
-        </div>
+      <div className="w-full h-36 relative pt-2">
+        {!hasData ? (
+          <div className="h-full rounded-xl border border-dashed border-slate-200 bg-slate-50/60 flex items-center justify-center text-xs text-slate-400">
+            No paid order activity in the last {rangeDays} days
+          </div>
+        ) : (
+          <svg className="w-full h-full overflow-visible" viewBox="0 0 340 116" role="img" aria-label="Revenue and orders trend chart">
+            <defs>
+              <linearGradient id="tealTrendGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#0E8478" stopOpacity="0.24" />
+                <stop offset="100%" stopColor="#0E8478" stopOpacity="0.02" />
+              </linearGradient>
+            </defs>
+            {[20, 50, 80, 108].map((gy) => (
+              <line key={gy} x1="16" y1={gy} x2="324" y2={gy} stroke="#e2e8f0" strokeWidth="1" strokeDasharray={gy === 108 ? undefined : '3 3'} />
+            ))}
+            {chartType === 'line' ? (
+              <>
+                <path d={areaPath} fill="url(#tealTrendGrad)" />
+                <path d={linePath} fill="none" stroke="#0E8478" strokeWidth="2.4" strokeLinecap="round" />
+                {points.map((pt, i) => (
+                  <circle
+                    key={pt.key}
+                    cx={pt.x}
+                    cy={pt.y}
+                    r={activeIdx === i ? 5 : 3.5}
+                    fill={activeIdx === i ? '#0E8478' : '#FFFFFF'}
+                    stroke="#0E8478"
+                    strokeWidth="2.2"
+                    tabIndex={0}
+                    aria-label={`${pt.label}: ${formatCurrency(pt.sales)}, ${pt.count} orders`}
+                    className="cursor-pointer transition-all focus:outline-none"
+                    onMouseEnter={() => setActiveIdx(i)}
+                    onMouseLeave={() => setActiveIdx(null)}
+                    onFocus={() => setActiveIdx(i)}
+                    onBlur={() => setActiveIdx(null)}
+                  />
+                ))}
+              </>
+            ) : (
+              points.map((pt, i) => {
+                const h = Math.max(pt.val > 0 ? 4 : 0, 108 - pt.y);
+                return (
+                  <rect
+                    key={pt.key}
+                    x={pt.x - barWidth / 2}
+                    y={108 - h}
+                    width={barWidth}
+                    height={h}
+                    rx={4}
+                    fill={activeIdx === i ? '#0a6b61' : '#0E8478'}
+                    fillOpacity={activeIdx === null || activeIdx === i ? 0.92 : 0.45}
+                    tabIndex={0}
+                    aria-label={`${pt.label}: ${formatCurrency(pt.sales)}, ${pt.count} orders`}
+                    className="cursor-pointer transition-all focus:outline-none"
+                    onMouseEnter={() => setActiveIdx(i)}
+                    onMouseLeave={() => setActiveIdx(null)}
+                    onFocus={() => setActiveIdx(i)}
+                    onBlur={() => setActiveIdx(null)}
+                  />
+                );
+              })
+            )}
+          </svg>
+        )}
       </div>
 
-      {/* Smooth Spline Chart */}
-      <div className="w-full h-28 relative">
-        <svg
-          className="w-full h-full overflow-visible"
-          viewBox="0 0 320 120"
-          preserveAspectRatio="none"
-        >
-          <defs>
-            <linearGradient id="emeraldGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#15803D" stopOpacity="0.25" />
-              <stop offset="100%" stopColor="#15803D" stopOpacity="0.0" />
-            </linearGradient>
-          </defs>
-
-          {/* Translucent area fill under emerald line */}
-          <path
-            d="M 10 95 C 40 20, 65 110, 95 65 C 125 20, 155 100, 190 35 C 220 -5, 245 75, 275 35 C 295 15, 310 40, 315 45 L 315 120 L 10 120 Z"
-            fill="url(#emeraldGrad)"
-          />
-
-          {/* Emerald Main Curve */}
-          <path
-            d="M 10 95 C 40 20, 65 110, 95 65 C 125 20, 155 100, 190 35 C 220 -5, 245 75, 275 35 C 295 15, 310 40, 315 45"
-            fill="none"
-            stroke="#15803D"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-          />
-
-          {/* Ochre/Tan Secondary Curve */}
-          <path
-            d="M 10 110 C 45 115, 80 85, 120 90 C 155 95, 185 60, 220 70 C 250 80, 280 40, 315 50"
-            fill="none"
-            stroke="#C59B58"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeDasharray="4 2"
-          />
-
-          {/* Interactive Nodes */}
-          {points.map((pt, i) => (
-            <circle
-              key={i}
-              cx={pt.x}
-              cy={pt.y}
-              r={hoveredPoint?.day === pt.day ? '5' : '3.5'}
-              fill={hoveredPoint?.day === pt.day ? '#15803D' : '#FFFFFF'}
-              stroke="#15803D"
-              strokeWidth="2.5"
-              className="cursor-pointer transition-all"
-              onMouseEnter={() => setHoveredPoint({ day: pt.day, value: pt.value })}
-              onMouseLeave={() => setHoveredPoint(null)}
-            />
-          ))}
-        </svg>
-      </div>
-
-      {/* Day Axis */}
-      <div className="flex justify-between items-center text-[10px] font-semibold text-[#9CA3AF] px-2 pt-2 border-t border-slate-100 mt-1 select-none">
-        <span>Mon</span>
-        <span>Tue</span>
-        <span>Wed</span>
-        <span>Thu</span>
-        <span>Fri</span>
-        <span>Sat</span>
-        <span className="text-[#15803D] font-bold">Today</span>
+      <div className="flex justify-between items-center text-[10px] font-semibold text-slate-400 px-2 pt-2 border-t border-slate-100 mt-1 select-none">
+        {points.filter((_, i) => rangeDays === 7 || i % 2 === 0 || i === points.length - 1).map((pt, idx, arr) => (
+          <span key={pt.key} className={idx === arr.length - 1 ? 'text-[#0E8478] font-bold' : ''}>
+            {pt.shortLabel}
+          </span>
+        ))}
       </div>
     </div>
   );

@@ -1,4 +1,5 @@
-import React, { useEffect, ReactNode } from 'react';
+import React, { useEffect, useId, ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
 export interface DialogProps {
@@ -18,6 +19,8 @@ export const Dialog: React.FC<DialogProps> = ({
   children,
   maxWidth = 'lg',
 }) => {
+  const titleId = useId();
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -44,8 +47,8 @@ export const Dialog: React.FC<DialogProps> = ({
     '2xl': 'max-w-2xl',
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+  return createPortal(
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby={titleId}>
       <div
         className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity"
         onClick={onClose}
@@ -56,10 +59,12 @@ export const Dialog: React.FC<DialogProps> = ({
       >
         <div className="flex items-center justify-between pb-4 border-b border-slate-100">
           <div>
-            <h3 className="text-lg font-bold text-slate-900">{title}</h3>
+            <h3 id={titleId} className="text-lg font-bold text-slate-900">{title}</h3>
             {description && <div className="text-xs text-slate-500 mt-0.5">{description}</div>}
           </div>
           <button
+            type="button"
+            aria-label="Close dialog"
             onClick={onClose}
             className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
           >
@@ -69,6 +74,7 @@ export const Dialog: React.FC<DialogProps> = ({
 
         <div className="mt-4">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

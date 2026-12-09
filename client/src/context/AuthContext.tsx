@@ -108,8 +108,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           payload.status === 'otp_required'
             ? 'This account is protected by two-factor authentication.'
             : 'This account needs two-factor setup before its first sign-in.'
-        ) as Error & { code: string };
+        ) as Error & { code: string; challenge: any };
         challenge.code = payload.status;
+        challenge.challenge = payload;
         throw challenge;
       }
       throw new Error(payload?.error || 'Authentication failed against database');

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Card } from '../common/Card.js';
 import { Button } from '../common/Button.js';
+import { ErrorState } from '../common/ErrorState.js';
 import { useNotification } from '../../context/NotificationContext.js';
 import { authService } from '../../services/authService.js';
 import { CachedProfile, resizeImageToDataUrl } from '../../utils/profileCache.js';
@@ -35,10 +36,8 @@ export const ProfileHeaderCard: React.FC<ProfileHeaderCardProps> = ({
   const twoFactorOn = profile?.twoFactorEnabled ?? false;
 
   const roleBadge = displayRole === 'superadmin'
-    ? 'bg-teal-50 text-teal-700 border-teal-200'
-    : displayRole === 'operator'
-      ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
-      : 'bg-slate-100 text-slate-700 border-slate-200';
+    ? 'bg-[#f0faf9] text-[#0E8478] border-[#0E8478]/25'
+    : 'bg-slate-100 text-slate-700 border-slate-200';
 
   const handleFilePicked = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -84,7 +83,7 @@ export const ProfileHeaderCard: React.FC<ProfileHeaderCardProps> = ({
       <Card className="p-0 overflow-hidden border-slate-200 shadow-sm">
         <div className="h-28 sm:h-32 bg-gradient-to-r from-slate-100 via-teal-50/70 to-emerald-50/80 border-b border-slate-200/80 relative overflow-hidden">
           <div className="absolute -top-10 -right-10 w-48 h-48 rounded-full bg-teal-200/30 blur-2xl pointer-events-none" />
-          <div className="absolute -bottom-8 -left-8 w-40 h-40 rounded-full bg-indigo-100/40 blur-2xl pointer-events-none" />
+          <div className="absolute -bottom-8 -left-8 w-40 h-40 rounded-full bg-emerald-100/40 blur-2xl pointer-events-none" />
           <div className="absolute top-3 right-4">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/95 text-teal-800 shadow-xs border border-teal-200/70 backdrop-blur-sm">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" /> Active Admin
@@ -93,7 +92,7 @@ export const ProfileHeaderCard: React.FC<ProfileHeaderCardProps> = ({
         </div>
 
         <div className="px-5 sm:px-6 pb-6">
-          {loadError ? <p className="text-xs text-rose-500 mt-4">{loadError}</p> : null}
+          {loadError ? <div className="pt-4"><ErrorState variant="banner" title="Profile Sync Issue" message={loadError} /></div> : null}
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 -mt-12 sm:-mt-14">
             <div className="flex flex-col sm:flex-row sm:items-end gap-4">
               <ProfileAvatarUploader avatarUrl={avatarUrl} displayName={displayName} uploading={uploading} onFilePicked={handleFilePicked} />
@@ -128,7 +127,7 @@ export const ProfileHeaderCard: React.FC<ProfileHeaderCardProps> = ({
             </div>
 
             <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-              <p className="text-[11px] text-slate-500 flex items-center gap-1.5 mb-1 font-medium"><Clock className="w-3.5 h-3.5 text-indigo-500" /> Last Sign-in</p>
+              <p className="text-[11px] text-slate-500 flex items-center gap-1.5 mb-1 font-medium"><Clock className="w-3.5 h-3.5 text-[#0E8478]" /> Last Sign-in</p>
               <p className="text-xs font-bold text-slate-800">{profile?.lastLoginAt ? new Date(profile.lastLoginAt).toLocaleString() : 'Current Session'}</p>
             </div>
 

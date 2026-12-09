@@ -111,7 +111,7 @@ export const CredentialsStage: React.FC<CredentialsStageProps> = ({
         )}
       </div>
 
-      {error && <p className="text-xs text-rose-400 font-medium">{error}</p>}
+      {error && <p className="text-xs text-rose-600 font-medium">{error}</p>}
 
       <Button type="submit" className="w-full" size="lg" isLoading={loading}>
         <ArrowRight className="w-4 h-4" />

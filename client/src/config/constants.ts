@@ -16,15 +16,15 @@ export const ORDER_STATUS_CONFIG: Record<
   },
   PROCESSING: {
     label: 'Processing',
-    color: 'text-blue-800',
-    bg: 'bg-blue-50',
-    border: 'border-blue-300',
+    color: 'text-[#0E8478]',
+    bg: 'bg-[#f0faf9]',
+    border: 'border-[#0E8478]/30',
   },
   DISPATCHED_TO_SUPPLIER: {
     label: 'Sent to Supplier',
-    color: 'text-purple-800',
-    bg: 'bg-purple-50',
-    border: 'border-purple-300',
+    color: 'text-emerald-800',
+    bg: 'bg-emerald-50',
+    border: 'border-emerald-300',
   },
   FAILED_BILLING: {
     label: 'Payment Issue',
@@ -33,10 +33,10 @@ export const ORDER_STATUS_CONFIG: Record<
     border: 'border-rose-300',
   },
   SUPPLIER_PROCESSING: {
-    label: 'Processing',
-    color: 'text-indigo-800',
-    bg: 'bg-indigo-50',
-    border: 'border-indigo-300',
+    label: 'Supplier Processing',
+    color: 'text-teal-800',
+    bg: 'bg-teal-50',
+    border: 'border-teal-300',
   },
   SHIPPED: {
     label: 'Shipped',

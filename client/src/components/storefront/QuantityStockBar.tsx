@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Minus, Plus } from 'lucide-react';
 import { formatCurrency } from '../../utils/formatCurrency.js';
 
@@ -17,14 +17,38 @@ export const QuantityStockBar: React.FC<QuantityStockBarProps> = ({
 }) => {
   const maxQuantity = stockCount !== undefined ? Math.max(0, stockCount) : 99;
   const isOutOfStock = stockCount !== undefined && stockCount <= 0;
+  const [draft, setDraft] = useState(String(quantity));
+
+  useEffect(() => {
+    setDraft(String(quantity));
+  }, [quantity]);
 
   const clampQty = (next: number) => {
     if (maxQuantity <= 0) {
       onChangeQuantity(1);
+      setDraft('1');
       return;
     }
     const safe = Number.isFinite(next) ? Math.floor(next) : 1;
-    onChangeQuantity(Math.min(maxQuantity, Math.max(1, safe)));
+    const clamped = Math.min(maxQuantity, Math.max(1, safe));
+    onChangeQuantity(clamped);
+    setDraft(String(clamped));
+  };
+
+  const handleInputChange = (val: string) => {
+    if (!/^\d*$/.test(val)) return;
+    setDraft(val);
+    if (val !== '') {
+      const parsed = Number(val);
+      if (Number.isFinite(parsed) && parsed >= 1) {
+        onChangeQuantity(Math.min(Math.max(1, maxQuantity), parsed));
+      }
+    }
+  };
+
+  const commitDraft = () => {
+    const parsed = Number(draft);
+    clampQty(draft === '' || !Number.isFinite(parsed) ? 1 : parsed);
   };
 
   return (
@@ -42,14 +66,14 @@ export const QuantityStockBar: React.FC<QuantityStockBarProps> = ({
             <Minus className="w-3.5 h-3.5" />
           </button>
           <input
-            type="number"
+            type="text"
+            inputMode="numeric"
             aria-label="Quantity"
-            min={1}
-            max={maxQuantity || 1}
             disabled={isOutOfStock}
-            value={quantity}
-            onChange={(e) => clampQty(Number(e.target.value))}
-            className="w-11 text-center text-xs font-mono font-bold bg-transparent text-slate-900 focus:outline-none [appearance:textfield]"
+            value={draft}
+            onChange={(e) => handleInputChange(e.target.value)}
+            onBlur={commitDraft}
+            className="w-11 text-center text-xs font-mono font-bold bg-transparent text-slate-900 focus:outline-none"
           />
           <button
             type="button"

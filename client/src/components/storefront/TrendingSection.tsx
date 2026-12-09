@@ -61,7 +61,7 @@ export const TrendingSection: React.FC = () => {
           </div>
           <div>
             <h2 className="text-base font-bold text-slate-900 leading-none">Trending Now</h2>
-            <p className="text-[11px] text-slate-400 mt-0.5">Live from Google Trends</p>
+            <p className="text-[11px] text-slate-400 mt-0.5">Popular shopper searches by region</p>
           </div>
         </div>
 
@@ -73,12 +73,13 @@ export const TrendingSection: React.FC = () => {
               <button
                 key={g.code}
                 type="button"
+                aria-pressed={geo === g.code}
                 onClick={() => setGeo(g.code)}
                 className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors ${
                   geo === g.code ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'
                 }`}
               >
-                {g.label}
+                {g.code}
               </button>
             ))}
           </div>
@@ -87,6 +88,7 @@ export const TrendingSection: React.FC = () => {
             <button
               type="button"
               onClick={() => load(geo)}
+              aria-label="Refresh trends"
               className="p-1.5 rounded-lg text-slate-400 hover:text-[#0E8478] hover:bg-[#f0faf9] transition-colors"
               title="Refresh trends"
             >
@@ -106,23 +108,23 @@ export const TrendingSection: React.FC = () => {
       ) : error ? (
         <div className="flex items-center gap-2 text-sm text-slate-500 py-2">
           <span>Could not load trends.</span>
-          <button onClick={() => load(geo)} className="text-[#0E8478] hover:underline text-xs font-medium">Retry</button>
+          <button type="button" onClick={() => load(geo)} className="text-[#0E8478] hover:underline text-xs font-medium">Retry</button>
         </div>
       ) : (
         <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
-          {data?.topics?.map((topic) => {
+          {data?.topics?.filter((t) => t.products?.length > 0).map((topic) => {
             const active = activeTopic === topic.keyword;
-            const hasProducts = topic.products?.length > 0;
             return (
               <button
                 key={topic.keyword}
                 type="button"
+                aria-pressed={active}
                 onClick={() => setActiveTopic(topic.keyword)}
                 className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all shrink-0 ${
                   active
                     ? 'bg-[#0E8478] text-white shadow-sm'
                     : 'bg-white border border-slate-200 text-slate-600 hover:border-[#0E8478] hover:text-[#0E8478]'
-                } ${!hasProducts ? 'opacity-50' : ''}`}
+                }`}
               >
                 <Flame className={`w-3 h-3 shrink-0 ${active ? 'text-white' : 'text-orange-400'}`} />
                 {topic.keyword}
@@ -145,7 +147,7 @@ export const TrendingSection: React.FC = () => {
               No products found for <span className="font-semibold text-slate-600">"{activeTopic}"</span> — try another trend.
             </div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
               {products.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
@@ -157,7 +159,7 @@ export const TrendingSection: React.FC = () => {
       {loading && <ProductGridSkeleton count={4} className="grid grid-cols-2 sm:grid-cols-4 gap-4" />}
 
       {data?.fetchedAt && (
-        <p className="text-[10px] text-slate-300 text-right">
+        <p className="text-[11px] text-slate-500 text-right">
           Updated {new Date(data.fetchedAt).toLocaleTimeString()}
         </p>
       )}

@@ -3,7 +3,8 @@ import { PageContainer } from '../components/layout/PageContainer.js';
 import { sourcingService } from '../services/sourcingService.js';
 import { useNotification } from '../context/NotificationContext.js';
 import { Button } from '../components/common/Button.js';
-import { Clock, RefreshCw } from 'lucide-react';
+import { ErrorState } from '../components/common/ErrorState.js';
+import { Clock, RefreshCw, Search } from 'lucide-react';
 import { SourcingHowItWorks } from '../components/modules/sourcing/SourcingHowItWorks.js';
 import { SourcingSummaryStats } from '../components/modules/sourcing/SourcingSummaryStats.js';
 import { SourcingFormCard } from '../components/modules/sourcing/SourcingFormCard.js';
@@ -16,15 +17,18 @@ export const SourcingPage: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [requests, setRequests] = useState<any[]>([]);
   const [loadingRequests, setLoadingRequests] = useState(false);
+  const [fetchError, setFetchError] = useState('');
   const [filter, setFilter] = useState<SourcingFilterType>('all');
+  const [searchTerm, setSearchTerm] = useState('');
 
   const fetchRequests = async () => {
     try {
       setLoadingRequests(true);
+      setFetchError('');
       const data = await sourcingService.listSourcingRequests();
       setRequests(data);
-    } catch {
-      // Keep empty if fails
+    } catch (err: any) {
+      setFetchError(err?.message || 'Unable to load sourcing requests.');
     } finally {
       setLoadingRequests(false);
     }
@@ -38,11 +42,7 @@ export const SourcingPage: React.FC = () => {
     try {
       setLoading(true);
       await sourcingService.submitSourcingRequest(dto);
-      showToast(
-        'success',
-        'Sourcing Query Submitted',
-        'CJ sourcing agents will contact factories and quote wholesale pricing within 24–48h.'
-      );
+      showToast('success', 'Sourcing Query Submitted', 'Agents will source wholesale factory pricing.');
       await fetchRequests();
     } catch (err: any) {
       showToast('error', 'Submission Failed', err.message || 'Unable to submit sourcing request.');
@@ -53,14 +53,20 @@ export const SourcingPage: React.FC = () => {
   };
 
   const filteredRequests = useMemo(() => {
+    const q = searchTerm.trim().toLowerCase();
     return requests.filter((r) => {
       const s = (r.status || 'PENDING').toUpperCase();
-      if (filter === 'pending') return s === 'PENDING';
-      if (filter === 'sourcing') return s === 'SOURCING';
-      if (filter === 'sourced') return s === 'SOURCED' || s === 'SUCCESS';
-      return true;
+      if (filter === 'pending' && s !== 'PENDING') return false;
+      if (filter === 'sourcing' && s !== 'SOURCING') return false;
+      if (filter === 'sourced' && s !== 'SOURCED' && s !== 'SUCCESS') return false;
+      if (!q) return true;
+      return (
+        String(r.productName || '').toLowerCase().includes(q) ||
+        String(r.productUrl || '').toLowerCase().includes(q) ||
+        String(r.notes || '').toLowerCase().includes(q)
+      );
     });
-  }, [requests, filter]);
+  }, [requests, filter, searchTerm]);
 
   const filterCounts = useMemo(() => ({
     all: requests.length,
@@ -72,7 +78,7 @@ export const SourcingPage: React.FC = () => {
   return (
     <PageContainer
       title="Custom Product Sourcing"
-      subtitle="Request CJ Dropshipping agents to source any product from AliExpress, 1688, Amazon, or TikTok at factory wholesale prices"
+      subtitle="Request supplier sourcing for any product from AliExpress, 1688, Amazon, or TikTok at wholesale prices"
     >
       <SourcingHowItWorks />
 
@@ -84,27 +90,25 @@ export const SourcingPage: React.FC = () => {
         <div className="lg:col-span-2 space-y-4">
           <SourcingSummaryStats requests={requests} />
 
+          {fetchError && <ErrorState variant="banner" title="Sourcing Sync Issue" message={fetchError} onRetry={fetchRequests} isRetrying={loadingRequests} />}
+
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-200">
             <div className="flex items-center gap-2">
-              <Clock className="w-4 h-4 text-teal-600" />
-              <h2 className="text-sm font-bold text-slate-900">
-                Sourcing History {requests.length > 0 && `(${requests.length})`}
-              </h2>
+              <Clock className="w-4 h-4 text-[#0E8478]" />
+              <h2 className="text-sm font-bold text-slate-900">Sourcing History {requests.length > 0 && `(${requests.length})`}</h2>
             </div>
 
-            <div className="flex items-center gap-2">
-              <SourcingFilterTabs
-                currentFilter={filter}
-                onFilterChange={setFilter}
-                counts={filterCounts}
-              />
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={fetchRequests}
-                disabled={loadingRequests}
-                className="text-xs shrink-0"
-              >
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="relative">
+                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)}
+                  placeholder="Search requests..."
+                  className="pl-7 pr-2.5 py-1 text-xs rounded-lg border border-slate-200 bg-white focus:outline-none focus:border-[#0E8478] w-40"
+                />
+              </div>
+              <SourcingFilterTabs currentFilter={filter} onFilterChange={setFilter} counts={filterCounts} />
+              <Button variant="ghost" size="sm" onClick={fetchRequests} disabled={loadingRequests} className="text-xs shrink-0">
                 <RefreshCw className={`w-3.5 h-3.5 ${loadingRequests ? 'animate-spin' : ''}`} />
               </Button>
             </div>

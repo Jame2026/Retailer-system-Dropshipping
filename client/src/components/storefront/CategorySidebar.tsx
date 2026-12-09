@@ -6,11 +6,9 @@ export interface CategorySidebarProps {
   onSelectCategory: (cat: string) => void;
   maxPrice: number;
   onChangeMaxPrice: (price: number) => void;
-  selectedBrand: string;
-  onSelectBrand: (brand: string) => void;
+  onSelectMaxPricePreset?: (price: number) => void;
   onResetFilters: () => void;
   categoriesList?: Array<{ name: string; count: number; id?: string }>;
-  brandsList?: Array<{ name: string; count: number }>;
 }
 
 const DEFAULT_CATS = [
@@ -25,21 +23,27 @@ const DEFAULT_CATS = [
   { name: 'Pet Supplies', count: 0, id: '2409110611570657700' },
 ];
 
+const PRICE_PRESETS = [
+  { label: 'Any', value: 300 },
+  { label: '< $25', value: 25 },
+  { label: '< $50', value: 50 },
+  { label: '< $100', value: 100 },
+];
+
 export const CategorySidebar: React.FC<CategorySidebarProps> = ({
   selectedCategory, onSelectCategory, maxPrice, onChangeMaxPrice,
-  selectedBrand, onSelectBrand, onResetFilters, categoriesList, brandsList,
+  onSelectMaxPricePreset, onResetFilters, categoriesList,
 }) => {
   const categories = categoriesList?.length ? categoriesList : DEFAULT_CATS;
-  const brands = brandsList || [];
 
   return (
-    <aside className="w-full lg:w-56 shrink-0 space-y-5 bg-white p-4 rounded-xl border border-slate-200 text-slate-800">
+    <aside className="w-full lg:w-60 shrink-0 space-y-5 bg-white p-4 rounded-xl border border-slate-200 text-slate-800">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
           <SlidersHorizontal className="w-4 h-4 text-[#0E8478]" />
           Filters
         </div>
-        <button onClick={onResetFilters} className="flex items-center gap-1 text-[11px] text-slate-400 hover:text-[#0E8478] transition-colors">
+        <button type="button" onClick={onResetFilters} className="flex items-center gap-1 text-[11px] text-slate-400 hover:text-[#0E8478] transition-colors">
           <RotateCcw className="w-3 h-3" /> Reset
         </button>
       </div>
@@ -51,48 +55,45 @@ export const CategorySidebar: React.FC<CategorySidebarProps> = ({
             || selectedCategory === cat.name
             || (Boolean(cat.id) && selectedCategory === cat.id);
           return (
-            <button key={cat.name}
+            <button key={cat.name} type="button"
               onClick={() => onSelectCategory(cat.name === 'All Categories' ? '' : (cat.id || cat.name))}
-              className={`w-full flex items-center justify-between px-2 py-1.5 rounded-lg text-xs transition-colors text-left ${
-                active ? 'bg-[#f0faf9] text-[#0E8478] font-semibold' : 'text-slate-600 hover:bg-slate-50'
+              className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs transition-colors text-left ${
+                active ? 'bg-[#f0faf9] text-[#0E8478] font-semibold' : 'text-slate-600 hover:bg-slate-50 hover:text-[#0E8478]'
               }`}>
-              <span>{cat.name}</span>
-              {cat.count > 0 && <span className="text-slate-400 text-[10px]">{cat.count}</span>}
+              <span className="truncate">{cat.name}</span>
+              {cat.count > 0 && <span className="text-slate-400 text-[10px] ml-1 shrink-0">{cat.count}</span>}
             </button>
           );
         })}
       </div>
 
-      <div className="space-y-2">
+      <div className="space-y-2.5">
         <div className="flex items-center justify-between border-b border-slate-100 pb-1">
           <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Max Price</p>
-          <span className="text-xs font-bold text-[#0E8478]">${maxPrice}</span>
+          <span className="text-xs font-bold text-[#0E8478]">{maxPrice >= 300 ? 'Any ($300+)' : `Under $${maxPrice}`}</span>
         </div>
         <input type="range" min="10" max="300" step="5" value={maxPrice}
           onChange={(e) => onChangeMaxPrice(Number(e.target.value))}
+          aria-label="Maximum price filter"
           className="w-full accent-[#0E8478] cursor-pointer" />
         <div className="flex justify-between text-[10px] text-slate-400">
-          <span>$10</span><span>$300</span>
+          <span>$10</span><span>$300+</span>
         </div>
-      </div>
-
-      {brands.length > 0 && (
-        <div className="space-y-1">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 pb-1 border-b border-slate-100">Brand</p>
-          {brands.map((b) => {
-            const active = (selectedBrand === '' && b.name === 'All Brands') || selectedBrand === b.name;
+        <div className="grid grid-cols-4 gap-1 pt-0.5">
+          {PRICE_PRESETS.map((preset) => {
+            const active = maxPrice === preset.value;
             return (
-              <button key={b.name} onClick={() => onSelectBrand(b.name === 'All Brands' ? '' : b.name)}
-                className={`w-full flex items-center justify-between px-2 py-1.5 rounded-lg text-xs transition-colors text-left ${
-                  active ? 'bg-[#f0faf9] text-[#0E8478] font-semibold' : 'text-slate-600 hover:bg-slate-50'
+              <button key={preset.label} type="button"
+                onClick={() => (onSelectMaxPricePreset || onChangeMaxPrice)(preset.value)}
+                className={`py-1 rounded-md text-[10px] font-semibold transition-colors ${
+                  active ? 'bg-[#0E8478] text-white' : 'bg-slate-50 border border-slate-200 text-slate-600 hover:border-[#0E8478] hover:text-[#0E8478]'
                 }`}>
-                <span>{b.name}</span>
-                <span className="text-slate-400 text-[10px]">{b.count}</span>
+                {preset.label}
               </button>
             );
           })}
         </div>
-      )}
+      </div>
     </aside>
   );
 };

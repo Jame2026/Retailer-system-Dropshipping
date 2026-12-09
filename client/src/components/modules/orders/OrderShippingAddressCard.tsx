@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { Card } from '../../common/Card.js';
 import { Button } from '../../common/Button.js';
 import { MapPin, Edit2, Truck } from 'lucide-react';
@@ -14,24 +15,26 @@ export interface OrderShippingAddressCardProps {
   shippingZip?: string | null;
   shippingCountry?: string | null;
   shippingCountryCode?: string | null;
+  canEdit?: boolean;
   onEdit: () => void;
 }
 
 export const OrderShippingAddressCard: React.FC<OrderShippingAddressCardProps> = ({
   shippingName, customerEmail, customerPhone, shippingAddress1, shippingAddress2,
-  shippingCity, shippingProvince, shippingZip, shippingCountry, shippingCountryCode, onEdit,
+  shippingCity, shippingProvince, shippingZip, shippingCountry, shippingCountryCode, canEdit = true, onEdit,
 }) => {
   return (
     <Card className="space-y-4">
       <div className="flex items-center justify-between pb-3 border-b border-slate-100">
         <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-          <MapPin className="w-4 h-4 text-teal-600" />
+          <MapPin className="w-4 h-4 text-[#0E8478]" />
           Shipping Address
         </h3>
-        <Button variant="outline" size="sm" onClick={onEdit} className="text-xs py-1">
-          <Edit2 className="w-3 h-3" />
-          Edit Address
-        </Button>
+        {canEdit && (
+          <Button variant="outline" size="sm" onClick={onEdit} className="text-xs py-1">
+            <Edit2 className="w-3 h-3" /> Edit Address
+          </Button>
+        )}
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
@@ -53,13 +56,12 @@ export const OrderShippingAddressCard: React.FC<OrderShippingAddressCardProps> =
 
       <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
         <span className="text-[11px] text-slate-500">Destination: <strong className="text-slate-800">{shippingCountry || 'US'}</strong></span>
-        <a
-          href={`/admin/shipping?country=${shippingCountryCode || 'US'}`}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 hover:text-teal-900 bg-teal-50 hover:bg-teal-100 px-2.5 py-1 rounded-lg border border-teal-200 transition-colors"
+        <Link
+          to={`/admin/shipping?country=${encodeURIComponent(shippingCountryCode || 'US')}`}
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0E8478] hover:text-white bg-[#f0faf9] hover:bg-[#0E8478] px-2.5 py-1 rounded-lg border border-[#0E8478]/25 transition-colors"
         >
-          <Truck className="w-3.5 h-3.5" />
-          Check Live Shipping Rates →
-        </a>
+          <Truck className="w-3.5 h-3.5" /> Check Live Shipping Rates →
+        </Link>
       </div>
     </Card>
   );

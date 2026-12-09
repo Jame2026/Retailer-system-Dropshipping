@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { CheckCircle, Copy, Check } from 'lucide-react';
+import { CheckCircle, Copy, Check, Tag, Truck } from 'lucide-react';
 import { formatCurrency } from '../../../utils/formatCurrency.js';
 import { CjProductDetail } from '../../../types/catalog.types.js';
 
@@ -74,17 +74,19 @@ export const CjProductDetailInfo: React.FC<CjProductDetailInfoProps> = ({
 
       <div className="space-y-2">
         <NavLink
-          to={`/admin/catalog?newSku=${mainSku}&name=${encodeURIComponent(productDetail.productName)}&cost=${sellPrice}&image=${encodeURIComponent(productDetail.productImage || '')}`}
-          className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-semibold transition-all"
+          to={`/admin/catalog?newSku=${encodeURIComponent(mainSku)}&name=${encodeURIComponent(productDetail.productName)}&cost=${sellPrice}&image=${encodeURIComponent(productDetail.productImage || '')}`}
+          className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-[#f0faf9] hover:bg-[#0E8478] text-[#0E8478] hover:text-white border border-[#0E8478]/25 text-xs font-semibold transition-all"
         >
-          <span>🏷️ Set Custom Store Price & Rules</span>
+          <Tag className="w-3.5 h-3.5" />
+          <span>Set Custom Store Price &amp; Rules</span>
         </NavLink>
 
         <NavLink
           to={`/admin/shipping?vid=${productDetail.variants?.[0]?.vid || ''}`}
-          className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-slate-100 hover:bg-teal-50 text-slate-700 hover:text-teal-800 border border-slate-200 hover:border-teal-300 text-xs font-semibold transition-all"
+          className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-slate-100 hover:bg-[#f0faf9] text-slate-700 hover:text-[#0E8478] border border-slate-200 hover:border-[#0E8478]/30 text-xs font-semibold transition-all"
         >
-          <span>🚚 Check Live Shipping Freight & Times</span>
+          <Truck className="w-3.5 h-3.5" />
+          <span>Check Live Shipping Freight &amp; Times</span>
         </NavLink>
 
         <div className="flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold">

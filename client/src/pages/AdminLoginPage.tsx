@@ -8,6 +8,9 @@ import { AdminAuthHeader } from '../components/auth/AdminAuthHeader.js';
 import { ActiveSessionBanner } from '../components/auth/ActiveSessionBanner.js';
 import { DemoAccountsPicker } from '../components/auth/DemoAccountsPicker.js';
 import { AdminAuthForm } from '../components/auth/AdminAuthForm.js';
+import { OtpStage } from '../components/auth/OtpStage.js';
+import { TwoFactorSetupStage } from '../components/auth/TwoFactorSetupStage.js';
+import { authService } from '../services/authService.js';
 import { Logo } from '../components/common/Logo.js';
 
 export const AdminLoginPage: React.FC = () => {
@@ -16,13 +19,15 @@ export const AdminLoginPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const from = (location.state as any)?.from || '/admin';
+  const handoff = (location.state ?? {}) as { from?: string; challenge?: LoginChallenge };
+  const from = handoff.from || '/admin';
 
-  const [email, setEmail] = useState('battambangprogrammer@gmail.com');
-  const [password, setPassword] = useState('admin123');
+  const [email, setEmail] = useState(import.meta.env.DEV ? 'battambangprogrammer@gmail.com' : '');
+  const [password, setPassword] = useState(import.meta.env.DEV ? 'admin123' : '');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [challenge, setChallenge] = useState<LoginChallenge | null>(handoff.challenge ?? null);
 
   const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -35,14 +40,57 @@ export const AdminLoginPage: React.FC = () => {
       navigate(from, { replace: true });
     } catch (err: any) {
       if (err?.code === 'otp_required' || err?.code === '2fa_setup_required') {
-        showToast('info', 'Two-factor step required', 'Finish signing in on the secure login page.');
-        navigate('/login', { state: { from, email } });
+        showToast('info', 'Two-factor verification', 'Enter your authenticator code to continue.');
+        setChallenge(err.challenge);
         return;
       }
       setErrorMessage(err.message || 'Login failed');
       showToast('error', 'Login Failed', err.message || 'Invalid email or password');
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleOtpSubmit = async (otp: string) => {
+    if (!challenge || challenge.status !== 'otp_required') return;
+    setErrorMessage(null);
+    setIsLoading(true);
+    try {
+      const session = await authService.verifyOtp(challenge.otpSession, otp);
+      setSession(session.user.email, session.token, session.user);
+      showToast('success', 'Welcome back', `Signed in as ${session.user.name}`);
+      navigate(from, { replace: true });
+    } catch (err: any) {
+      setErrorMessage(err?.message || 'Invalid authentication code');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleEnable2faSubmit = async (otp: string) => {
+    if (!challenge || challenge.status !== '2fa_setup_required') return;
+    setErrorMessage(null);
+    setIsLoading(true);
+    try {
+      const session = await authService.enable2fa(challenge.setupToken, otp);
+      setSession(session.user.email, session.token, session.user);
+      showToast('success', 'Two-factor enabled', 'Authenticator protection is now active.');
+      navigate(from, { replace: true });
+    } catch (err: any) {
+      setErrorMessage(err?.message || 'Invalid setup code');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleRotateSecret = async () => {
+    if (!challenge || challenge.status !== '2fa_setup_required') return;
+    setErrorMessage(null);
+    try {
+      const refreshed = await authService.setup2fa(challenge.setupToken);
+      setChallenge({ ...challenge, secret: refreshed.secret, otpauthUri: refreshed.otpauthUri });
+    } catch (err: any) {
+      setErrorMessage(err?.message || 'Could not regenerate secret');
     }
   };
 
@@ -67,69 +115,83 @@ export const AdminLoginPage: React.FC = () => {
     [from, navigate, setSession, showToast]
   );
 
-  // Staff signing in with Google still owe a 2FA step; the secure login page runs it.
   const handleGoogleChallenge = useCallback(
-    (challenge: LoginChallenge) => {
-      showToast('info', 'Two-factor step required', 'Finish signing in on the secure login page.');
-      navigate('/login', { state: { from, email: challenge.user.email, challenge } });
+    (nextChallenge: LoginChallenge) => {
+      showToast('info', 'Two-factor step required', 'Complete authenticator verification to continue.');
+      setErrorMessage(null);
+      setIsLoading(false);
+      setChallenge(nextChallenge);
     },
-    [from, navigate, showToast]
+    [showToast]
   );
 
   return (
-    <div className="min-h-screen bg-[#F4EFE6] flex flex-col justify-between font-['Plus_Jakarta_Sans',sans-serif] text-[#1F1C18]">
+    <div className="min-h-screen bg-[#F8FAFC] flex flex-col justify-between font-['Plus_Jakarta_Sans',sans-serif] text-slate-900">
       <AdminAuthHeader />
 
       <main className="flex-1 flex items-center justify-center p-4 sm:p-6 my-8">
-        <div className="w-full max-w-lg bg-white rounded-3xl border border-slate-200 shadow-xl p-8 sm:p-10 space-y-6">
+        <div className="w-full max-w-lg bg-white rounded-2xl border border-slate-200 shadow-sm p-8 sm:p-10 space-y-6">
           <div className="text-center space-y-2">
             <Logo size="lg" variant="stacked" showText={false} className="mx-auto mb-2" />
-
-
-            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-              Admin Sign In
-            </h1>
+            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Admin Sign In</h1>
             <p className="text-xs sm:text-sm text-slate-500">
-              Sign in to manage products, orders, and pricing
+              Sign in to manage orders, supplier catalog, and pricing automation
             </p>
           </div>
 
-          {isAuthenticated && user && (
-            <ActiveSessionBanner user={user} onLogout={logout} />
-          )}
+          {isAuthenticated && user && !challenge && <ActiveSessionBanner user={user} onLogout={logout} />}
 
           {errorMessage && (
             <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-start gap-2.5 animate-scale-up">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600" />
               <div className="flex-1 font-medium">{errorMessage}</div>
             </div>
-
           )}
 
-          <DemoAccountsPicker onSelectAccount={handleQuickFill} />
+          {challenge?.status === 'otp_required' ? (
+            <OtpStage
+              loading={isLoading}
+              error={errorMessage || ''}
+              onSubmit={handleOtpSubmit}
+              onBack={() => { setChallenge(null); setErrorMessage(null); }}
+            />
+          ) : challenge?.status === '2fa_setup_required' ? (
+            <TwoFactorSetupStage
+              loading={isLoading}
+              error={errorMessage || ''}
+              secret={challenge.secret}
+              otpauthUri={challenge.otpauthUri}
+              onSubmit={handleEnable2faSubmit}
+              onRotate={handleRotateSecret}
+            />
+          ) : (
+            <>
+              {import.meta.env.DEV && <DemoAccountsPicker onSelectAccount={handleQuickFill} />}
 
-          <AdminAuthForm
-            email={email}
-            setEmail={setEmail}
-            password={password}
-            setPassword={setPassword}
-            showPassword={showPassword}
-            setShowPassword={setShowPassword}
-            isLoading={isLoading}
-            onSubmit={handleLoginSubmit}
-            onGoogleSession={handleGoogleSession}
-            onGoogleChallenge={handleGoogleChallenge}
-            onGoogleError={(message) => {
-              setIsLoading(false);
-              setErrorMessage(message);
-              showToast('error', 'Google Sign-In Failed', message);
-            }}
-          />
+              <AdminAuthForm
+                email={email}
+                setEmail={setEmail}
+                password={password}
+                setPassword={setPassword}
+                showPassword={showPassword}
+                setShowPassword={setShowPassword}
+                isLoading={isLoading}
+                onSubmit={handleLoginSubmit}
+                onGoogleSession={handleGoogleSession}
+                onGoogleChallenge={handleGoogleChallenge}
+                onGoogleError={(message) => {
+                  setIsLoading(false);
+                  setErrorMessage(message);
+                  showToast('error', 'Google Sign-In Failed', message);
+                }}
+              />
+            </>
+          )}
         </div>
       </main>
 
-      <footer className="py-6 text-center text-xs text-slate-400 border-t border-slate-200 bg-white">
-        <p>© 2026 VOISEN. All rights reserved.</p>
+      <footer className="py-5 text-center text-xs text-slate-500 border-t border-slate-200 bg-white">
+        <p>© {new Date().getFullYear()} Dropship Core · Store Operations</p>
       </footer>
     </div>
   );

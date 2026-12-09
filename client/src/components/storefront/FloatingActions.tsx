@@ -27,6 +27,8 @@ export const FloatingActions: React.FC = () => {
         </button>
       )}
       <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+        aria-label="Scroll to top"
+        title="Scroll to top"
         className="p-2.5 bg-white text-slate-600 hover:text-[#0E8478] rounded-full shadow-md border border-slate-200 transition-colors">
         <ArrowUp className="w-4 h-4" />
       </button>

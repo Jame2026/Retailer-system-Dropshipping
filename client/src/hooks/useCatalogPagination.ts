@@ -43,14 +43,16 @@ export function useCatalogPagination({
   const [debouncedSearch, setDebouncedSearch] = useState<string>(initialSearch);
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory);
 
-  // Debounce search input
+  // Debounce search input without resetting initialPage on first mount
   useEffect(() => {
+    const trimmed = searchQuery.trim();
+    if (trimmed === debouncedSearch) return;
     const timer = setTimeout(() => {
-      setDebouncedSearch(searchQuery.trim());
+      setDebouncedSearch(trimmed);
       setPage(1);
     }, debounceMs);
     return () => clearTimeout(timer);
-  }, [searchQuery, debounceMs]);
+  }, [searchQuery, debouncedSearch, debounceMs]);
 
   const handleCategorySelect = useCallback((catId: string) => {
     setSelectedCategory(catId);

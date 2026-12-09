@@ -8,9 +8,11 @@ import { ManualRetryModal } from '../components/modules/orders/ManualRetryModal.
 import { CancelOrderModal } from '../components/modules/orders/CancelOrderModal.js';
 import { OrderItemsCard } from '../components/modules/orders/OrderItemsCard.js';
 import { OrderShippingAddressCard } from '../components/modules/orders/OrderShippingAddressCard.js';
+import { OrderFulfillmentCard } from '../components/modules/orders/OrderFulfillmentCard.js';
 import { Card } from '../components/common/Card.js';
 import { Badge } from '../components/common/Badge.js';
 import { Button } from '../components/common/Button.js';
+import { ErrorState } from '../components/common/ErrorState.js';
 import { formatDate } from '../utils/formatDate.js';
 import { orderService } from '../services/orderService.js';
 import { useNotification } from '../context/NotificationContext.js';
@@ -21,7 +23,7 @@ export const OrderDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { showToast } = useNotification();
-  const { order, loading, refresh } = useOrderDetail(id);
+  const { order, loading, error, refresh } = useOrderDetail(id);
 
   const [isAddressModalOpen, setIsAddressModalOpen] = useState(false);
   const [isRetryModalOpen, setIsRetryModalOpen] = useState(false);
@@ -55,13 +57,31 @@ export const OrderDetailPage: React.FC = () => {
 
   if (loading) {
     return (
-      <PageContainer title="Loading Order...">
-        <div className="py-24 text-center text-slate-500">Loading order details...</div>
+      <PageContainer title="Order Details">
+        <div className="space-y-4 animate-pulse">
+          <div className="h-24 rounded-2xl bg-white border border-slate-200" />
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="lg:col-span-2 h-64 rounded-2xl bg-white border border-slate-200" />
+            <div className="h-64 rounded-2xl bg-white border border-slate-200" />
+          </div>
+        </div>
       </PageContainer>
     );
   }
 
   if (!order) {
+    if (error) {
+      return (
+        <PageContainer title="Order Unavailable">
+          <ErrorState
+            variant="card"
+            title="Could not load order details"
+            message={error}
+            onRetry={refresh}
+          />
+        </PageContainer>
+      );
+    }
     return (
       <PageContainer title="Order Not Found">
         <div className="py-24 text-center text-slate-500 space-y-4">
@@ -75,6 +95,7 @@ export const OrderDetailPage: React.FC = () => {
   }
 
   const isHold = order.status === 'PENDING_HOLD';
+  const canEditAddress = !['CANCELLED', 'DELIVERED', 'REFUNDED'].includes(order.status);
   const canSync = ['DISPATCHED_TO_SUPPLIER', 'SUPPLIER_PROCESSING', 'SHIPPED'].includes(order.status);
   const canCancel = !['CANCELLED', 'DELIVERED'].includes(order.status);
 
@@ -83,7 +104,7 @@ export const OrderDetailPage: React.FC = () => {
       title={`Order ${order.orderNumber}`}
       subtitle={`Placed on ${formatDate(order.orderCreatedAt)}`}
       action={
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button variant="ghost" size="sm" onClick={() => navigate('/admin/orders')}>
             <ArrowLeft className="w-3.5 h-3.5" />
             Back to Orders
@@ -125,11 +146,14 @@ export const OrderDetailPage: React.FC = () => {
             shippingAddress1={order.shippingAddress1} shippingAddress2={order.shippingAddress2} shippingCity={order.shippingCity}
             shippingProvince={order.shippingProvince} shippingZip={order.shippingZip}
             shippingCountry={order.shippingCountry} shippingCountryCode={order.shippingCountryCode}
+            canEdit={canEditAddress}
             onEdit={() => setIsAddressModalOpen(true)}
           />
         </div>
 
         <div className="space-y-6">
+          <OrderFulfillmentCard order={order} />
+
           <Card className="space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <h3 className="text-sm font-bold text-slate-900">Order Status</h3>

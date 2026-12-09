@@ -90,7 +90,7 @@ export class MappingService {
         markupMultiplier: data.markupMultiplier ?? 2.5,
         shippingBufferUsd: data.shippingBufferUsd ?? 3.0,
         calculatedSellingPrice: finalSellingPrice,
-        isActive: true,
+        isActive: data.isActive ?? true,
       },
       update: {
         productName: data.productName,
@@ -109,6 +109,7 @@ export class MappingService {
         markupMultiplier: data.markupMultiplier ?? 2.5,
         shippingBufferUsd: data.shippingBufferUsd ?? 3.0,
         calculatedSellingPrice: finalSellingPrice,
+        isActive: data.isActive ?? true,
       },
     });
 
@@ -120,11 +121,26 @@ export class MappingService {
     return mapping;
   }
 
-  async listMappings(page = 1, limit = 50) {
+  async listMappings(page = 1, limit = 50, search?: string, filter?: string) {
+    const q = search?.trim() || '';
+    const normFilter = (filter || 'ALL').toUpperCase();
+
+    if (normFilter === 'PAUSED' || normFilter === 'BACKUP') {
+      const skip = (page - 1) * limit;
+      const searchWhere = q ? { OR: [{ productName: { contains: q, mode: 'insensitive' as const } }, { storeSku: { contains: q, mode: 'insensitive' as const } }, { primarySupplierSku: { contains: q, mode: 'insensitive' as const } }] } : {};
+      const where: any = { ...(normFilter === 'PAUSED' ? { isActive: false } : { backupSupplier: { not: null } }), ...searchWhere };
+      const [items, total] = await Promise.all([
+        prisma.skuMapping.findMany({ where, skip, take: limit, orderBy: { updatedAt: 'desc' } }),
+        prisma.skuMapping.count({ where }),
+      ]);
+      return { items, total, page, limit, totalPages: Math.max(1, Math.ceil(total / limit)) };
+    }
+
     try {
       const cjData = await cjProductService.listProducts({
         page,
         size: limit,
+        keyWord: q || undefined,
       });
 
       const dbMappings = await prisma.skuMapping.findMany();

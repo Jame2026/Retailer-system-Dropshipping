@@ -16,7 +16,6 @@ import { NotFoundPage } from './pages/storefront/NotFoundPage.js';
 import { UserPortalPage } from './pages/storefront/UserPortalPage.js';
 import { CustomerAuthPage } from './pages/storefront/CustomerAuthPage.js';
 
-import { LoginPage } from './pages/LoginPage.js';
 import { AdminLoginPage } from './pages/AdminLoginPage.js';
 import { ProfilePage } from './pages/ProfilePage.js';
 import { DashboardPage } from './pages/DashboardPage.js';
@@ -55,7 +54,7 @@ export const App: React.FC = () => {
                       <Route path="/shop" element={<StorefrontCatalogPage />} />
                       <Route path="/shop/:id" element={<StoreProductDetailPage />} />
                       <Route path="/user" element={<UserPortalPage />} />
-                      <Route path="/client" element={<UserPortalPage />} />
+                      <Route path="/client" element={<Navigate to="/user" replace />} />
                       {mode === 'storefront' && <Route path="*" element={<NotFoundPage />} />}
                     </Route>
                     <Route path="/account/login" element={<CustomerAuthPage />} />
@@ -65,10 +64,11 @@ export const App: React.FC = () => {
                 {allowAdmin && (
                   <>
                     {mode === 'admin' && <Route path="/" element={<Navigate to="/admin" replace />} />}
-                    <Route path="/login" element={<LoginPage />} />
+                    <Route path="/login" element={<Navigate to="/admin/login" replace />} />
                     <Route path="/admin/login" element={<AdminLoginPage />} />
                     <Route element={<ProtectedRoute><AdminLayout /></ProtectedRoute>}>
-                      <Route path="/profile" element={<ProfilePage />} />
+                      <Route path="/profile" element={<Navigate to="/admin/profile" replace />} />
+                      <Route path="/admin/profile" element={<ProfilePage />} />
                       <Route path="/admin" element={<DashboardPage />} />
                       <Route path="/admin/orders" element={<OrdersPage />} />
                       <Route path="/admin/orders/:id" element={<OrderDetailPage />} />
@@ -77,7 +77,7 @@ export const App: React.FC = () => {
                       <Route path="/admin/shipping" element={<ShippingPage />} />
                       <Route path="/admin/sourcing" element={<SourcingPage />} />
                       <Route path="/admin/products" element={<CjProductsPage />} />
-                      <Route path="/admin/cj-products" element={<CjProductsPage />} />
+                      <Route path="/admin/cj-products" element={<Navigate to="/admin/products" replace />} />
                       <Route path="/admin/settings" element={<SettingsPage />} />
                     </Route>
                   </>

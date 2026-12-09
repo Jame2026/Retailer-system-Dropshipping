@@ -29,10 +29,7 @@ const CART_STORAGE_KEY = 'voisen_cart';
 const CartContext = createContext<CartContextValue | undefined>(undefined);
 
 function isSameLine(a: { id: string; sku: string; variantId?: string }, b: { id: string; sku: string; variantId?: string }) {
-  if (a.variantId || b.variantId) {
-    return a.id === b.id && a.variantId === b.variantId;
-  }
-  return a.id === b.id || a.sku === b.sku;
+  return a.id === b.id && (a.variantId || undefined) === (b.variantId || undefined);
 }
 
 export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
@@ -66,8 +63,11 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     if (openDrawer) setIsCartOpen(true);
   };
 
+  const isExactItem = (i: CartItem, id: string, variantId?: string) =>
+    i.id === id && (i.variantId || undefined) === (variantId || undefined);
+
   const removeFromCart = (id: string, variantId?: string) => {
-    setCart((prev) => prev.filter((i) => !(i.id === id && (!variantId || i.variantId === variantId))));
+    setCart((prev) => prev.filter((i) => !isExactItem(i, id, variantId)));
   };
 
   const updateQuantity = (id: string, qty: number, variantId?: string) => {
@@ -76,7 +76,7 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       return;
     }
     setCart((prev) =>
-      prev.map((i) => (i.id === id && (!variantId || i.variantId === variantId) ? { ...i, quantity: qty } : i))
+      prev.map((i) => (isExactItem(i, id, variantId) ? { ...i, quantity: qty } : i))
     );
   };
 

@@ -4,10 +4,10 @@ export interface DashboardRow {
   id: string;
   orderNumber: string;
   customer: string;
-  avatarUrl: string;
+  initials: string;
   countryCode: string;
   status: 'Issue' | 'Shipped' | 'Failed' | 'Hold' | 'Cancelled' | 'Processing';
   total: string;
-  action: 'Resolve' | 'Retry' | 'Sync';
+  action: 'Release' | 'Retry' | 'Sync' | 'View';
   rawOrder?: Order;
 }

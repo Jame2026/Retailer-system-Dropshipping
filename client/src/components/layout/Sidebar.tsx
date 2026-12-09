@@ -1,43 +1,60 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
 import {
   LayoutGrid,
   Package,
   ShoppingCart,
+  Tag,
   Truck,
   Layers,
   TrendingUp,
   Settings,
-  Mail,
   Inbox,
+  KeyRound,
 } from 'lucide-react';
 
-export const Sidebar: React.FC = () => {
-  const navigationItems = [
-    { name: 'Dashboard', path: '/admin', exact: true, icon: LayoutGrid },
-    { name: 'Products', path: '/admin/products', icon: Package },
-    { name: 'Orders', path: '/admin/orders', icon: ShoppingCart },
-    { name: 'Freight', path: '/admin/shipping', icon: Truck },
-    { name: 'Sourcing', path: '/admin/sourcing', icon: Layers },
-    { name: 'Pricing', path: '/admin/pricing', icon: TrendingUp },
-    { name: 'Settings', path: '/admin/settings', icon: Settings },
-  ];
+export interface SidebarProps {
+  mobileOpen?: boolean;
+  onClose?: () => void;
+}
 
-  return (
-    <aside className="fixed left-0 top-16 bottom-0 w-56 bg-[#F8F9FA] border-r border-[#E5E7EB] flex flex-col justify-between p-4 z-20 select-none">
-      <nav className="space-y-1.5 pt-2">
-        {navigationItems.map((item) => {
+const NAVIGATION_ITEMS = [
+  { name: 'Dashboard', path: '/admin', exact: true, icon: LayoutGrid },
+  { name: 'CJ Catalog', path: '/admin/products', icon: Package },
+  { name: 'SKU Mappings', path: '/admin/catalog', icon: Tag },
+  { name: 'Orders', path: '/admin/orders', icon: ShoppingCart },
+  { name: 'Freight', path: '/admin/shipping', icon: Truck },
+  { name: 'Sourcing', path: '/admin/sourcing', icon: Layers },
+  { name: 'Pricing Rules', path: '/admin/pricing', icon: TrendingUp },
+  { name: 'Settings', path: '/admin/settings', icon: Settings },
+];
+
+export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen = false, onClose }) => {
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose?.();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [mobileOpen, onClose]);
+
+  const navContent = (
+    <>
+      <nav className="space-y-1 pt-2">
+        {NAVIGATION_ITEMS.map((item) => {
           const Icon = item.icon;
           return (
             <NavLink
               key={item.path}
               to={item.path}
               end={item.exact}
+              onClick={onClose}
               className={({ isActive }) =>
-                `flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm transition-all duration-150 ${
+                `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-all duration-150 ${
                   isActive
-                    ? 'bg-[#D7EFE4] text-[#064E3B] font-bold shadow-2xs'
-                    : 'text-[#4B5563] hover:text-[#111827] hover:bg-slate-200/60 font-medium'
+                    ? 'bg-[#f0faf9] text-[#0E8478] border border-[#0E8478]/20 font-bold shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-transparent font-medium'
                 }`
               }
             >
@@ -48,23 +65,42 @@ export const Sidebar: React.FC = () => {
         })}
       </nav>
 
-      {/* Bottom links */}
-      <div className="pt-4 pb-2 px-2 text-xs text-[#6B7280] space-y-2 border-t border-[#E5E7EB]">
+      <div className="pt-4 pb-2 px-2 text-xs text-slate-500 space-y-2 border-t border-slate-200">
         <NavLink
-          to="/admin/settings"
-          className="flex items-center gap-2 hover:text-[#111827] transition-colors font-medium text-[12px]"
+          to="/admin/settings#automation"
+          onClick={onClose}
+          className="flex items-center gap-2 hover:text-[#0E8478] transition-colors font-medium text-xs"
         >
           <Inbox className="w-3.5 h-3.5" />
-          <span>Order Buffer</span>
+          <span>Hold Buffer Rules</span>
         </NavLink>
         <NavLink
-          to="/admin/settings"
-          className="flex items-center gap-2 hover:text-[#111827] transition-colors font-medium text-[12px]"
+          to="/admin/settings#credentials"
+          onClick={onClose}
+          className="flex items-center gap-2 hover:text-[#0E8478] transition-colors font-medium text-xs"
         >
-          <Mail className="w-3.5 h-3.5" />
-          <span>Primary Supplier</span>
+          <KeyRound className="w-3.5 h-3.5" />
+          <span>Supplier Credentials</span>
         </NavLink>
       </div>
-    </aside>
+    </>
+  );
+
+  return (
+    <>
+      {mobileOpen && (
+        <div
+          className="fixed inset-0 top-16 bg-slate-900/40 backdrop-blur-sm z-30 md:hidden animate-backdrop-in"
+          onClick={onClose}
+        />
+      )}
+      <aside
+        className={`fixed left-0 top-16 bottom-0 w-56 bg-white border-r border-slate-200 flex flex-col justify-between p-4 z-30 select-none transition-transform duration-200 ${
+          mobileOpen ? 'translate-x-0 shadow-xl' : '-translate-x-full md:translate-x-0'
+        }`}
+      >
+        {navContent}
+      </aside>
+    </>
   );
 };

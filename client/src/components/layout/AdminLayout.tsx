@@ -1,4 +1,4 @@
-import React, { createContext, useContext } from 'react';
+import React, { createContext, useContext, useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import { Sidebar } from './Sidebar.js';
 import { Header } from './Header.js';
@@ -14,13 +14,15 @@ export const LayoutContext = createContext<LayoutContextValue>({
 export const useLayoutContext = () => useContext(LayoutContext);
 
 export const AdminLayout: React.FC = () => {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
   return (
     <LayoutContext.Provider value={{ isInsideAdminLayout: true }}>
-      <div className="min-h-screen bg-[#F8F9FA] flex flex-col text-[#111827]">
-        <Header />
+      <div className="min-h-screen bg-[#F8FAFC] flex flex-col text-slate-900">
+        <Header mobileMenuOpen={mobileMenuOpen} onToggleMenu={() => setMobileMenuOpen((v) => !v)} />
         <div className="flex-1 flex min-w-0">
-          <Sidebar />
-          <div className="flex-1 ml-56 flex flex-col min-w-0 overflow-x-hidden min-h-[calc(100vh-4rem)]">
+          <Sidebar mobileOpen={mobileMenuOpen} onClose={() => setMobileMenuOpen(false)} />
+          <div className="flex-1 md:ml-56 flex flex-col min-w-0 overflow-x-hidden min-h-[calc(100vh-4rem)]">
             <Outlet />
           </div>
         </div>

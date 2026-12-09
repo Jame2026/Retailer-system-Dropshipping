@@ -16,5 +16,7 @@ export interface PaginatedData<T> {
   totalRevenue?: number;
   avgFulfillmentHours?: number;
   counts?: Record<string, number>;
+  dailyOrderEvents?: Array<{ createdAt: string; totalPrice: number }>;
+  countryStats?: Array<{ code: string; count: number; revenue: number }>;
 }
 

@@ -17,6 +17,7 @@ export const Badge: React.FC<BadgeProps> = ({
 }) => {
   if (status && ORDER_STATUS_CONFIG[status]) {
     const config = ORDER_STATUS_CONFIG[status];
+    const isLive = ['PENDING_HOLD', 'PROCESSING', 'SUPPLIER_PROCESSING', 'DISPATCHED_TO_SUPPLIER'].includes(status);
     return (
       <span
         className={clsx(
@@ -27,7 +28,7 @@ export const Badge: React.FC<BadgeProps> = ({
           className
         )}
       >
-        <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse"></span>
+        <span className={`w-1.5 h-1.5 rounded-full bg-current ${isLive ? 'animate-pulse' : ''}`}></span>
         {label || config.label}
       </span>
     );
@@ -38,7 +39,7 @@ export const Badge: React.FC<BadgeProps> = ({
     success: 'bg-teal-500/10 text-teal-600 border-teal-500/30',
     warning: 'bg-amber-500/10 text-amber-600 border-amber-500/30',
     error: 'bg-rose-500/10 text-rose-600 border-rose-500/30',
-    info: 'bg-blue-500/10 text-blue-600 border-blue-500/30',
+    info: 'bg-[#f0faf9] text-[#0E8478] border-[#0E8478]/25',
   };
 
   return (

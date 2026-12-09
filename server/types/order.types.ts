@@ -91,4 +91,5 @@ export interface CreateSkuMappingDTO {
   markupMultiplier?: number;
   shippingBufferUsd?: number;
   calculatedSellingPrice?: number;
+  isActive?: boolean;
 }

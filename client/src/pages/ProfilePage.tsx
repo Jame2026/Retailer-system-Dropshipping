@@ -86,7 +86,7 @@ export const ProfilePage: React.FC = () => {
           </div>
 
           <div className="p-4 rounded-xl bg-white border border-slate-200/80 shadow-sm flex items-start gap-3">
-            <div className="p-2 rounded-lg bg-indigo-50 text-indigo-600 shrink-0">
+            <div className="p-2 rounded-lg bg-[#f0faf9] text-[#0E8478] shrink-0">
               <Lock className="w-4 h-4" />
             </div>
             <div>

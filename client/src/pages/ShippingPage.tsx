@@ -2,10 +2,12 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { PageContainer } from '../components/layout/PageContainer.js';
 import { shippingService, ShippingOption } from '../services/shippingService.js';
+import { useDebounce } from '../hooks/useDebounce.js';
 import { Card } from '../components/common/Card.js';
 import { Button } from '../components/common/Button.js';
+import { ErrorState } from '../components/common/ErrorState.js';
 import { useNotification } from '../context/NotificationContext.js';
-import { Truck, Globe, ShieldCheck } from 'lucide-react';
+import { Truck, Globe } from 'lucide-react';
 import { ShippingHowItWorks } from '../components/modules/shipping/ShippingHowItWorks.js';
 import { ShippingSummaryStats } from '../components/modules/shipping/ShippingSummaryStats.js';
 import { ShippingOptionCard } from '../components/modules/shipping/ShippingOptionCard.js';
@@ -14,52 +16,56 @@ import { ShippingFilterTabs, ShippingFilterType } from '../components/modules/sh
 import { ShippingProductPicker, SelectedProductInfo } from '../components/modules/shipping/ShippingProductPicker.js';
 
 const COUNTRIES = [
-  { code: 'US', name: 'United States 🇺🇸' },
-  { code: 'GB', name: 'United Kingdom 🇬🇧' },
-  { code: 'CA', name: 'Canada 🇨🇦' },
-  { code: 'AU', name: 'Australia 🇦🇺' },
-  { code: 'DE', name: 'Germany 🇩🇪' },
-  { code: 'FR', name: 'France 🇫🇷' },
-  { code: 'IT', name: 'Italy 🇮🇹' },
-  { code: 'ES', name: 'Spain 🇪🇸' },
+  { code: 'US', name: 'United States' }, { code: 'GB', name: 'United Kingdom' },
+  { code: 'CA', name: 'Canada' }, { code: 'AU', name: 'Australia' },
+  { code: 'DE', name: 'Germany' }, { code: 'FR', name: 'France' },
+  { code: 'IT', name: 'Italy' }, { code: 'ES', name: 'Spain' },
+  { code: 'NL', name: 'Netherlands' }, { code: 'JP', name: 'Japan' },
+  { code: 'SG', name: 'Singapore' }, { code: 'NZ', name: 'New Zealand' },
 ];
 
 export const ShippingPage: React.FC = () => {
   const { showToast } = useNotification();
   const [searchParams] = useSearchParams();
+  const initialVid = searchParams.get('vid') || '';
   const [country, setCountry] = useState(searchParams.get('country')?.toUpperCase() || 'US');
   const [selectedProduct, setSelectedProduct] = useState<SelectedProductInfo>({
-    vid: searchParams.get('vid') || '2610300340461623900',
-    name: 'RGB Atmosphere Lamp',
+    vid: initialVid || '2610300340461623900',
+    name: initialVid ? `Custom Variant (${initialVid.slice(0, 12)})` : 'RGB Atmosphere Lamp',
     cost: 8.5,
   });
-  const [customVid, setCustomVid] = useState(searchParams.get('vid') || '');
+  const [customVid, setCustomVid] = useState(initialVid);
   const [quantity, setQuantity] = useState(1);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
   const [rates, setRates] = useState<ShippingOption[]>([]);
   const [selectedRate, setSelectedRate] = useState<ShippingOption | null>(null);
   const [filter, setFilter] = useState<ShippingFilterType>('all');
+  const [sortBy, setSortBy] = useState<'cheapest' | 'fastest'>('cheapest');
+
+  const debouncedVid = useDebounce(selectedProduct.vid, 450);
+
+  const countryOptions = useMemo(() => {
+    if (!country || COUNTRIES.some((c) => c.code === country)) return COUNTRIES;
+    return [{ code: country, name: country }, ...COUNTRIES];
+  }, [country]);
 
   const handleCalculate = async () => {
     try {
       setLoading(true);
+      setError('');
       const results = await shippingService.calculateFreight({
         startCountryCode: 'CN',
         endCountryCode: country,
-        products: [{
-          vid: selectedProduct.vid,
-          pid: selectedProduct.pid,
-          sku: selectedProduct.sku,
-          quantity: Number(quantity) || 1,
-        }],
+        products: [{ vid: selectedProduct.vid, pid: selectedProduct.pid, sku: selectedProduct.sku, quantity: Number(quantity) || 1 }],
       });
       setRates(results);
-      if (results.length > 0) {
-        setSelectedRate(results[0]);
-      }
-      showToast('success', 'Rates Calculated', `Found ${results.length} live carrier lines for ${country}`);
+      setSelectedRate(results[0] ?? null);
+      showToast('success', 'Rates Calculated', `Found ${results.length} carrier lines for ${country}.`);
     } catch (err: any) {
-      showToast('error', 'Calculation Failed', err.message || 'Unable to fetch shipping rates.');
+      const msg = err?.message || 'Unable to fetch shipping rates.';
+      setError(msg);
+      showToast('error', 'Calculation Failed', msg);
     } finally {
       setLoading(false);
     }
@@ -67,17 +73,21 @@ export const ShippingPage: React.FC = () => {
 
   useEffect(() => {
     handleCalculate();
-  }, [country, selectedProduct.vid, selectedProduct.pid]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [country, debouncedVid, selectedProduct.pid]);
 
   const filteredRates = useMemo(() => {
-    return rates.filter((r) => {
+    const base = rates.filter((r) => {
       if (filter === 'fast') return (r.maxDays ?? 20) <= 9;
       if (filter === 'postal') return r.carrierCategory === 'postal' || /usps|postal/i.test(r.logisticName);
       if (filter === 'express') return r.carrierCategory === 'express' || /dhl|express/i.test(r.logisticName);
       if (filter === 'budget') return r.totalFee < 20;
       return true;
     });
-  }, [rates, filter]);
+    return [...base].sort((a, b) =>
+      sortBy === 'fastest' ? (a.maxDays ?? 99) - (b.maxDays ?? 99) : a.totalFee - b.totalFee
+    );
+  }, [rates, filter, sortBy]);
 
   const filterCounts = useMemo(() => ({
     all: rates.length,
@@ -88,49 +98,40 @@ export const ShippingPage: React.FC = () => {
   }), [rates]);
 
   return (
-    <PageContainer
-      title="Shipping & Freight Calculator"
-      subtitle="Check live carrier delivery speeds, supplier freight costs, and customer retail profit margins"
-    >
+    <PageContainer title="Shipping & Freight Calculator" subtitle="Check live carrier delivery speeds, supplier freight costs, and retail profit margins">
       <ShippingHowItWorks />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="space-y-4">
           <Card className="space-y-4">
             <div className="flex items-center gap-2 pb-2 border-b border-slate-100">
-              <Globe className="w-4 h-4 text-teal-600" />
-              <h2 className="text-xs font-bold text-slate-900 uppercase tracking-wide">Destination & Product</h2>
+              <Globe className="w-4 h-4 text-[#0E8478]" />
+              <h2 className="text-xs font-bold text-slate-900 uppercase tracking-wide">Destination &amp; Product</h2>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Destination Country</label>
+              <label htmlFor="shipping-country" className="block text-xs font-semibold text-slate-700 mb-1">Destination Country</label>
               <select
-                value={country}
-                onChange={(e) => setCountry(e.target.value)}
-                className="w-full bg-white border border-slate-300 rounded-xl p-2.5 text-xs text-slate-800 focus:outline-none focus:border-teal-600 shadow-2xs font-medium"
+                id="shipping-country"
+                value={country} onChange={(e) => setCountry(e.target.value)}
+                className="w-full bg-white border border-slate-300 rounded-xl p-2.5 text-xs text-slate-800 focus:outline-none focus:border-[#0E8478] font-medium"
               >
-                {COUNTRIES.map((c) => (
-                  <option key={c.code} value={c.code}>{c.name}</option>
-                ))}
+                {countryOptions.map((c) => <option key={c.code} value={c.code}>{c.name} ({c.code})</option>)}
               </select>
             </div>
 
             <ShippingProductPicker
-              selectedProduct={selectedProduct}
-              onProductChange={setSelectedProduct}
-              customVid={customVid}
-              onCustomVidChange={setCustomVid}
+              selectedProduct={selectedProduct} onProductChange={setSelectedProduct}
+              customVid={customVid} onCustomVidChange={setCustomVid} hasCustomVidParam={Boolean(initialVid)}
             />
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Order Quantity</label>
+              <label htmlFor="shipping-qty" className="block text-xs font-semibold text-slate-700 mb-1">Order Quantity</label>
               <input
-                type="number"
-                min="1"
-                max="100"
-                value={quantity}
-                onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value) || 1))}
-                className="w-full bg-white border border-slate-300 rounded-xl p-2.5 text-xs text-slate-900 focus:outline-none focus:border-teal-600 shadow-2xs"
+                id="shipping-qty"
+                type="number" min="1" max="100" value={quantity}
+                onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value, 10) || 1))}
+                className="w-full bg-white border border-slate-300 rounded-xl p-2.5 text-xs text-slate-900 focus:outline-none focus:border-[#0E8478]"
               />
             </div>
 
@@ -140,37 +141,36 @@ export const ShippingPage: React.FC = () => {
           </Card>
 
           {selectedRate && (
-            <ShippingProfitCalculator
-              productCost={selectedProduct.cost * quantity}
-              shippingFee={selectedRate.totalFee}
-              carrierName={selectedRate.logisticName}
-            />
+            <ShippingProfitCalculator productCost={selectedProduct.cost * quantity} shippingFee={selectedRate.totalFee} carrierName={selectedRate.logisticName} />
           )}
         </div>
 
         <div className="lg:col-span-2 space-y-4">
           <ShippingSummaryStats rates={rates} countryCode={country} />
+          {error && <ErrorState variant="banner" title="Freight API Warning" message={error} onRetry={handleCalculate} isRetrying={loading} />}
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-200">
             <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-              <Truck className="w-4 h-4 text-teal-600" />
-              Available Shipping Carriers {rates.length > 0 && `(${rates.length})`}
+              <Truck className="w-4 h-4 text-[#0E8478]" /> Available Carriers {rates.length > 0 && `(${rates.length})`}
             </h2>
-            <ShippingFilterTabs
-              currentFilter={filter}
-              onFilterChange={setFilter}
-              counts={filterCounts}
-            />
+            <div className="flex flex-wrap items-center gap-2">
+              <ShippingFilterTabs currentFilter={filter} onFilterChange={setFilter} counts={filterCounts} />
+              <select
+                value={sortBy} onChange={(e) => setSortBy(e.target.value as 'cheapest' | 'fastest')}
+                aria-label="Sort shipping options"
+                className="bg-white border border-slate-200 rounded-lg px-2 py-1 text-[11px] font-semibold text-slate-700 focus:outline-none focus:border-[#0E8478]"
+              >
+                <option value="cheapest">Lowest Freight</option>
+                <option value="fastest">Fastest ETA</option>
+              </select>
+            </div>
           </div>
 
           {filteredRates.length === 0 && !loading && (
             <div className="py-14 text-center border-2 border-dashed border-slate-200 rounded-2xl bg-slate-50/50">
               <Truck className="w-10 h-10 text-slate-300 mx-auto mb-2" />
               <p className="text-xs font-semibold text-slate-600">No matching carriers found for this filter.</p>
-              <button
-                onClick={() => setFilter('all')}
-                className="mt-2 text-xs text-teal-600 font-bold hover:underline"
-              >
+              <button type="button" onClick={() => setFilter('all')} className="mt-2 text-xs text-[#0E8478] font-bold hover:underline">
                 Reset filters to see all {rates.length} lines
               </button>
             </div>
@@ -178,12 +178,7 @@ export const ShippingPage: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {filteredRates.map((rate) => (
-              <ShippingOptionCard
-                key={rate.logisticName}
-                rate={rate}
-                isSelected={selectedRate?.logisticName === rate.logisticName}
-                onSelect={() => setSelectedRate(rate)}
-              />
+              <ShippingOptionCard key={rate.logisticName} rate={rate} isSelected={selectedRate?.logisticName === rate.logisticName} onSelect={() => setSelectedRate(rate)} />
             ))}
           </div>
         </div>

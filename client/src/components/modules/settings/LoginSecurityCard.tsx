@@ -62,7 +62,7 @@ export const LoginSecurityCard: React.FC<LoginSecurityCardProps> = ({
             />
           </label>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input
               label="2FA Code Length (Digits)"
               type="number"
@@ -127,7 +127,7 @@ export const LoginSecurityCard: React.FC<LoginSecurityCardProps> = ({
             </p>
           )}
 
-          <div className="flex items-center gap-2 pt-1">
+          <div className="flex flex-wrap items-center gap-2 pt-1">
             <Button
               variant="primary"
               size="sm"

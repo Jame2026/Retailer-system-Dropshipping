@@ -1,5 +1,6 @@
 import React from 'react';
 import { formatCurrency } from '../../utils/formatCurrency.js';
+import { FREE_SHIPPING_THRESHOLD } from '../../utils/storeOrders.js';
 import { ShieldCheck, ArrowRight, ArrowLeft, Loader2 } from 'lucide-react';
 
 export interface CartFooterProps {
@@ -23,7 +24,7 @@ export const CartFooter: React.FC<CartFooterProps> = ({
           <span className="font-semibold text-slate-900">{formatCurrency(subtotal)}</span>
         </div>
         <div className="flex justify-between">
-          <span>Shipping {subtotal >= 75 && <span className="text-[#0E8478] font-semibold">(Free $75+)</span>}</span>
+          <span>Shipping {subtotal >= FREE_SHIPPING_THRESHOLD && <span className="text-[#0E8478] font-semibold">(Free ${FREE_SHIPPING_THRESHOLD}+)</span>}</span>
           <span className={`font-semibold ${shippingFee === 0 ? 'text-[#0E8478]' : 'text-slate-900'}`}>
             {shippingFee === 0 ? 'FREE' : formatCurrency(shippingFee)}
           </span>

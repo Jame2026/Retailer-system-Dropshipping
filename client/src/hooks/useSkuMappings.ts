@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { catalogService } from '../services/catalogService.js';
 import { SkuMapping } from '../types/catalog.types.js';
 
-export function useSkuMappings(page = 1, limit = 50) {
+export function useSkuMappings(page = 1, limit = 50, search?: string, filter?: string) {
   const [mappings, setMappings] = useState<SkuMapping[]>([]);
   const [total, setTotal] = useState<number>(0);
   const [loading, setLoading] = useState<boolean>(true);
@@ -12,7 +12,7 @@ export function useSkuMappings(page = 1, limit = 50) {
     try {
       setLoading(true);
       setError(null);
-      const data = await catalogService.getMappings(page, limit);
+      const data = await catalogService.getMappings(page, limit, search, filter);
       setMappings(data.items || []);
       setTotal(data.total || 0);
     } catch (err: any) {
@@ -20,7 +20,7 @@ export function useSkuMappings(page = 1, limit = 50) {
     } finally {
       setLoading(false);
     }
-  }, [page, limit]);
+  }, [page, limit, search, filter]);
 
   useEffect(() => {
     fetchMappings();

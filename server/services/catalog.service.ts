@@ -5,7 +5,9 @@ import {
   StorefrontProduct,
   StorefrontFilterOptions,
   buildStorefrontProductDetail,
+  matchesCatalogTag,
 } from './catalog.helpers.js';
+import { trendingService } from './trending.service.js';
 
 export type { StorefrontProduct, StorefrontFilterOptions };
 
@@ -13,18 +15,20 @@ export class CatalogService {
   async getStorefrontProducts(options: StorefrontFilterOptions = {}) {
     const page = Math.max(1, options.page || 1);
     const limit = Math.max(1, options.limit || 16);
+    const tagFilter = options.tag?.trim();
+    const hasTagFilter = Boolean(tagFilter);
 
     try {
       const cjResult = await cjProductService.listProducts({
         keyWord: options.search || undefined,
         categoryId: options.category && options.category.toLowerCase() !== 'all categories' ? options.category : undefined,
-        pageNum: page,
-        pageSize: limit,
+        pageNum: hasTagFilter ? 1 : page,
+        pageSize: hasTagFilter ? Math.max(limit * 4, 80) : limit,
         minPrice: options.minPrice,
         maxPrice: options.maxPrice,
       });
 
-      let products: StorefrontProduct[] = (cjResult.items || []).map((item) => ({
+      let products: StorefrontProduct[] = (cjResult.items || []).map((item: any) => ({
         id: item.id,
         sku: item.sku,
         title: item.title,
@@ -32,6 +36,8 @@ export class CatalogService {
         originalPrice: item.originalPrice,
         image: item.image,
         tag: (item.tag as any) || (item.wholesaleCost && item.wholesaleCost > 40 ? 'HOT' : 'NEW'),
+        isTrending: Boolean(item.isTrending),
+        isPopular: Boolean(item.isPopular),
         category: item.category || 'General',
         brand: item.brand || 'CJ Factory Wholesale',
         rating: item.rating || 4.8,
@@ -63,9 +69,30 @@ export class CatalogService {
         // Keep real CJ products
       }
 
-      if (options.tag) {
-        const queryTag = options.tag.toLowerCase();
-        products = products.filter((p) => p.tag && p.tag.toLowerCase().includes(queryTag));
+      if (tagFilter) {
+        products = products.filter((p) => matchesCatalogTag(p, tagFilter));
+        if (
+          products.length === 0 &&
+          tagFilter.toLowerCase() === 'trending' &&
+          !options.search &&
+          !options.category &&
+          options.minPrice === undefined &&
+          options.maxPrice === undefined
+        ) {
+          try {
+            const trendData = await trendingService.getTrending('US');
+            const seen = new Set<string>();
+            products = (trendData?.topics || [])
+              .flatMap((t) => t.products || [])
+              .filter((p) => {
+                if (!p?.id || seen.has(p.id)) return false;
+                seen.add(p.id);
+                return true;
+              });
+          } catch {
+            // Keep empty when trending feed is unavailable
+          }
+        }
       }
 
       if (options.sortBy) {
@@ -86,14 +113,26 @@ export class CatalogService {
         }
       }
 
-      const total = cjResult.total || products.length;
+      if (hasTagFilter) {
+        const total = products.length;
+        const start = (page - 1) * limit;
+        return {
+          items: products.slice(start, start + limit),
+          total,
+          page,
+          limit,
+          totalPages: Math.max(1, Math.ceil(total / limit)),
+        };
+      }
+
+      const total = products.length === 0 ? 0 : (cjResult.total || products.length);
 
       return {
         items: products,
         total,
         page,
         limit,
-        totalPages: Math.ceil(total / limit) || 1,
+        totalPages: total > 0 ? Math.ceil(total / limit) : 1,
       };
     } catch (error: any) {
       return {
@@ -122,29 +161,24 @@ export class CatalogService {
   async getStorefrontMeta() {
     return cjMemoryCache.fetchOrDedupe('sf_storefront_meta', 1800_000, async () => {
       try {
-        const cats = await cjProductService.getCategories();
+        const [cats, countRes] = await Promise.all([
+          cjProductService.getCategories(),
+          cjProductService.listProducts({ pageNum: 1, pageSize: 1 }).catch(() => ({ total: 0 })),
+        ]);
+        const totalProducts = countRes.total || 0;
         const categories = [
-          { name: 'All Categories', count: 4000, id: '' },
+          { name: 'All Categories', count: totalProducts, id: '' },
           ...cats.map((c) => ({
             name: c.categoryName,
-            count: (c.children?.length || 0) + 120,
+            count: c.children?.length || 0,
             id: c.categoryId,
           })),
         ];
 
         const brands = [
-          { name: 'All Brands', count: 6000 },
-          { name: 'CJ Factory Wholesale', count: 4200 },
-          { name: 'Global Direct Hub', count: 1800 },
+          { name: 'All Brands', count: totalProducts },
+          { name: 'CJ Factory Wholesale', count: totalProducts },
         ];
-
-        let totalProducts = 0;
-        try {
-          const countRes = await cjProductService.listProducts({ pageNum: 1, pageSize: 1 });
-          totalProducts = countRes.total || 0;
-        } catch {
-          totalProducts = 0;
-        }
 
         return {
           categories,

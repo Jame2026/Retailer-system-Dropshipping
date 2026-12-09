@@ -21,18 +21,18 @@ export const UserPortalHeader: React.FC<UserPortalHeaderProps> = ({
   const { setIsCartOpen } = useCart();
 
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-zinc-200">
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200">
       <div>
-        <h1 className="text-2xl font-bold text-zinc-900 tracking-tight">
+        <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
           {userName ? `Hi, ${userName}` : 'My Orders & Saved'}
         </h1>
-        <div className="flex items-center gap-3 mt-1 text-xs text-zinc-500">
+        <div className="flex items-center gap-3 mt-1 text-xs text-slate-500">
           <span>{totalSaved} saved</span>
           <span>·</span>
           <button
             type="button"
             onClick={() => setIsCartOpen(true)}
-            className="hover:text-zinc-900 underline-offset-2 hover:underline font-medium"
+            className="hover:text-[#0E8478] underline-offset-2 hover:underline font-medium"
           >
             {totalCartItems} in cart
           </button>
@@ -52,7 +52,7 @@ export const UserPortalHeader: React.FC<UserPortalHeaderProps> = ({
             <button
               type="button"
               onClick={onClearAllSaved}
-              className="px-3 py-2 rounded-lg bg-white border border-zinc-200 hover:border-rose-300 text-rose-600 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+              className="px-3 py-2 rounded-lg bg-white border border-slate-200 hover:border-rose-300 text-rose-600 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
             >
               <Trash2 className="w-3.5 h-3.5" /> Clear
             </button>
@@ -60,7 +60,7 @@ export const UserPortalHeader: React.FC<UserPortalHeaderProps> = ({
         )}
         <NavLink
           to="/shop"
-          className="px-3.5 py-2 rounded-lg bg-white border border-zinc-300 hover:border-zinc-900 text-zinc-900 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+          className="px-3.5 py-2 rounded-lg bg-white border border-slate-200 hover:border-[#0E8478] text-slate-700 hover:text-[#0E8478] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
         >
           <span>Shop</span>
           <ArrowRight className="w-3.5 h-3.5" />

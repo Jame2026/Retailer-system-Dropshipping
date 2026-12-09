@@ -21,7 +21,9 @@ export interface StorefrontProduct {
   originalPrice?: number;
   image: string;
   images?: string[];
-  tag?: 'NEW' | 'SALE' | 'HOT' | 'POPULAR';
+  tag?: 'NEW' | 'SALE' | 'HOT' | 'POPULAR' | 'Trending' | 'Popular';
+  isTrending?: boolean;
+  isPopular?: boolean;
   category: string;
   brand?: string;
   rating?: number;
@@ -84,4 +86,19 @@ export function buildStorefrontProductDetail(detail: CJProductDetail): Storefron
     wholesaleCost: detail.sellPrice,
     variants,
   };
+}
+
+export function matchesCatalogTag(
+  item: { tag?: string; isTrending?: boolean; isPopular?: boolean },
+  rawTag: string,
+): boolean {
+  const q = rawTag.trim().toLowerCase();
+  const itemTag = (item.tag || '').toLowerCase();
+  if (q === 'trending') {
+    return itemTag.includes('trending') || Boolean(item.isTrending) || itemTag === 'hot';
+  }
+  if (q === 'popular') {
+    return itemTag.includes('popular') || Boolean(item.isPopular) || itemTag === 'hot';
+  }
+  return itemTag.includes(q);
 }

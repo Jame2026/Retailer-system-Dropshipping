@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { useSearchParams, NavLink } from 'react-router-dom';
 import { useSavedProducts } from '../../context/SavedProductsContext.js';
 import { useCart } from '../../context/CartContext.js';
@@ -12,6 +12,7 @@ import { CustomerProfileCard } from '../../components/storefront/CustomerProfile
 import { BuyAgainGrid } from '../../components/storefront/BuyAgainGrid.js';
 import { ProductCard, ProductItem } from '../../components/storefront/ProductCard.js';
 import { ProductGridSkeleton } from '../../components/common/ProductGridSkeleton.js';
+import { ErrorState } from '../../components/common/ErrorState.js';
 import { ConfirmDialog } from '../../components/common/ConfirmDialog.js';
 import { Heart, Search, ShoppingBag, Sparkles, Package, User, RefreshCw, RotateCcw } from 'lucide-react';
 
@@ -32,6 +33,7 @@ export const UserPortalPage: React.FC = () => {
   const [confirmClearOpen, setConfirmClearOpen] = useState(false);
   const [exploreProducts, setExploreProducts] = useState<ProductItem[]>([]);
   const [loadingExplore, setLoadingExplore] = useState(false);
+  const [exploreError, setExploreError] = useState('');
 
   useEffect(() => {
     if (paramTab === 'orders' || paramTab === 'buy-again' || paramTab === 'explore' || paramTab === 'saved' || paramTab === 'profile') {
@@ -39,17 +41,19 @@ export const UserPortalPage: React.FC = () => {
     }
   }, [paramTab]);
 
-  const loadExplore = (forceRefresh = false) => {
+  const loadExplore = useCallback((forceRefresh = false) => {
     setLoadingExplore(true);
+    setExploreError('');
     catalogService
       .getStorefrontProducts({ limit: 8, sortBy: 'newest' }, forceRefresh)
       .then((res) => setExploreProducts(res.items || []))
+      .catch((err: any) => setExploreError(err?.message || 'Unable to load fresh arrivals.'))
       .finally(() => setLoadingExplore(false));
-  };
+  }, []);
 
   useEffect(() => {
     if (activeTab === 'explore') loadExplore(false);
-  }, [activeTab]);
+  }, [activeTab, loadExplore]);
 
   const switchTab = (tab: PortalTab) => {
     setActiveTab(tab);
@@ -66,12 +70,12 @@ export const UserPortalPage: React.FC = () => {
 
   const handleMoveAllToCart = () => {
     if (savedProducts.length === 0) return;
-    savedProducts.forEach((p) => addToCart(p, 1));
+    savedProducts.forEach((p, idx) => addToCart(p, 1, idx === savedProducts.length - 1));
     showToast('success', 'Moved to Cart', `Added all ${savedProducts.length} saved products to your cart.`);
   };
 
   return (
-    <div className="max-w-[1440px] w-full mx-auto px-4 sm:px-8 py-8 space-y-6 text-zinc-900 animate-page-in">
+    <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 space-y-6 text-slate-900 animate-page-in">
       <UserPortalHeader
         totalSaved={totalSaved} totalCartItems={totalCartItems} userName={user?.name}
         onMoveAllToCart={handleMoveAllToCart} onClearAllSaved={() => setConfirmClearOpen(true)}
@@ -88,9 +92,10 @@ export const UserPortalPage: React.FC = () => {
           ].map(({ id, label, icon: Icon }) => (
             <button
               key={id}
+              type="button"
               onClick={() => switchTab(id)}
               className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors ${
-                activeTab === id ? 'bg-blue-700 text-white' : 'bg-white border border-slate-200 text-slate-700 hover:border-blue-600 hover:text-blue-700'
+                activeTab === id ? 'bg-[#0E8478] text-white' : 'bg-white border border-slate-200 text-slate-700 hover:border-[#0E8478] hover:text-[#0E8478]'
               }`}
             >
               <Icon className="w-3.5 h-3.5" />
@@ -101,11 +106,11 @@ export const UserPortalPage: React.FC = () => {
 
         {activeTab === 'saved' && totalSaved > 0 && (
           <div className="relative w-full sm:w-64">
-            <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text" placeholder="Filter saved..." value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-8 pr-3 py-2 text-xs rounded-lg border border-zinc-200 bg-white focus:outline-none focus:border-zinc-900"
+              className="w-full pl-8 pr-3 py-2 text-xs rounded-lg border border-slate-200 bg-white focus:outline-none focus:border-[#0E8478]"
             />
           </div>
         )}
@@ -116,10 +121,10 @@ export const UserPortalPage: React.FC = () => {
           <CustomerOrdersList />
         ) : activeTab === 'buy-again' ? (
           !isAuthenticated ? (
-            <div className="py-14 text-center rounded-xl border border-zinc-200 bg-white p-8 space-y-3">
-              <RotateCcw className="w-8 h-8 text-zinc-700 mx-auto" />
-              <h3 className="text-sm font-bold text-zinc-900">Sign in to reorder past items</h3>
-              <NavLink to="/account/login" state={{ from: '/user?tab=buy-again' }} className="inline-flex items-center px-4 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white font-semibold text-xs">
+            <div className="py-14 text-center rounded-xl border border-slate-200 bg-white p-8 space-y-3">
+              <RotateCcw className="w-8 h-8 text-[#0E8478] mx-auto" />
+              <h3 className="text-sm font-bold text-slate-900">Sign in to reorder past items</h3>
+              <NavLink to="/account/login" state={{ from: '/user?tab=buy-again' }} className="inline-flex items-center px-4 py-2 rounded-lg bg-[#0E8478] hover:bg-[#0a6b61] text-white font-semibold text-xs">
                 Sign In
               </NavLink>
             </div>
@@ -130,22 +135,22 @@ export const UserPortalPage: React.FC = () => {
           <CustomerProfileCard />
         ) : activeTab === 'saved' ? (
           !isAuthenticated ? (
-            <div className="py-14 text-center rounded-xl border border-zinc-200 bg-white p-8 space-y-3">
-              <Heart className="w-8 h-8 text-zinc-700 mx-auto" />
-              <h3 className="text-sm font-bold text-zinc-900">Sign in to view saved items</h3>
-              <NavLink to="/account/login" state={{ from: '/user' }} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white font-semibold text-xs">
+            <div className="py-14 text-center rounded-xl border border-slate-200 bg-white p-8 space-y-3">
+              <Heart className="w-8 h-8 text-[#0E8478] mx-auto" />
+              <h3 className="text-sm font-bold text-slate-900">Sign in to view saved items</h3>
+              <NavLink to="/account/login" state={{ from: '/user' }} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0E8478] hover:bg-[#0a6b61] text-white font-semibold text-xs">
                 Sign In
               </NavLink>
             </div>
           ) : filteredSaved.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
               {filteredSaved.map((product) => <SavedProductCard key={product.id || product.sku} product={product} />)}
             </div>
           ) : (
-            <div className="py-16 text-center rounded-xl border border-zinc-200 bg-white p-8 space-y-3">
-              <Heart className="w-8 h-8 text-zinc-400 mx-auto" />
-              <h3 className="text-sm font-bold text-zinc-900">{searchQuery ? 'No matching items' : 'No saved items yet'}</h3>
-              <NavLink to="/shop" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-zinc-900 text-white font-semibold text-xs">
+            <div className="py-16 text-center rounded-xl border border-slate-200 bg-white p-8 space-y-3">
+              <Heart className="w-8 h-8 text-slate-400 mx-auto" />
+              <h3 className="text-sm font-bold text-slate-900">{searchQuery ? 'No matching items' : 'No saved items yet'}</h3>
+              <NavLink to="/shop" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0E8478] hover:bg-[#0a6b61] text-white font-semibold text-xs">
                 <ShoppingBag className="w-3.5 h-3.5" /> Browse Shop
               </NavLink>
             </div>
@@ -153,18 +158,19 @@ export const UserPortalPage: React.FC = () => {
         ) : (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-zinc-900">Fresh Arrivals</h3>
+              <h3 className="text-sm font-bold text-slate-900">Fresh Arrivals</h3>
               <div className="flex items-center gap-3">
-                <button type="button" onClick={() => loadExplore(true)} className="inline-flex items-center gap-1 text-xs font-semibold text-zinc-600 hover:text-zinc-900">
+                <button type="button" onClick={() => loadExplore(true)} className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-[#0E8478]">
                   <RefreshCw className={`w-3.5 h-3.5 ${loadingExplore ? 'animate-spin' : ''}`} /> Refresh
                 </button>
-                <NavLink to="/shop" className="text-xs font-semibold text-zinc-900 hover:underline">View All →</NavLink>
+                <NavLink to="/shop" className="text-xs font-semibold text-[#0E8478] hover:underline">View All →</NavLink>
               </div>
             </div>
+            {exploreError && <ErrorState variant="banner" title="Catalog Issue" message={exploreError} onRetry={() => loadExplore(true)} isRetrying={loadingExplore} />}
             {loadingExplore && exploreProducts.length === 0 ? (
-              <ProductGridSkeleton count={8} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5" />
+              <ProductGridSkeleton count={8} className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5" />
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
                 {exploreProducts.map((product) => <ProductCard key={product.id} product={product} />)}
               </div>
             )}
@@ -173,11 +179,8 @@ export const UserPortalPage: React.FC = () => {
       </div>
 
       <ConfirmDialog
-        open={confirmClearOpen}
-        title="Clear Saved Products"
-        message="Remove all saved items from your wishlist?"
-        confirmLabel="Clear All"
-        destructive
+        open={confirmClearOpen} title="Clear Saved Products"
+        message="Remove all saved items from your wishlist?" confirmLabel="Clear All" destructive
         onCancel={() => setConfirmClearOpen(false)}
         onConfirm={() => {
           clearSavedProducts();

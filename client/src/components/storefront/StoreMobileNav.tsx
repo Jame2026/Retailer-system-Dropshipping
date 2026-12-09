@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Search } from 'lucide-react';
+import { Heart, Package, Search, User, X } from 'lucide-react';
 
 export interface StoreNavLink {
   label: string;
@@ -32,68 +32,104 @@ export const StoreMobileNav: React.FC<StoreMobileNavProps> = ({
   userName,
   onLogout,
 }) => {
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   return (
-    <div className="md:hidden bg-white border-b border-slate-200 p-4 space-y-3 shadow-lg">
-      <form onSubmit={onSearchSubmit} className="relative mb-3">
+    <div className="md:hidden bg-white border-b border-slate-200 p-4 space-y-3 shadow-lg animate-fade-in">
+      <form
+        onSubmit={(e) => {
+          onSearchSubmit(e);
+          onClose();
+        }}
+        className="relative mb-2"
+      >
         <input
           type="text"
-          placeholder="Search..."
+          placeholder="Search products..."
+          aria-label="Search products"
           value={searchTerm}
           onChange={(e) => onSearchChange(e.target.value)}
-          className="w-full bg-slate-100 border border-slate-300 rounded-xl py-2 pl-4 pr-10 text-sm text-slate-900"
+          className="w-full bg-slate-50 border border-slate-200 focus:border-[#0E8478] focus:bg-white rounded-lg py-2 pl-3.5 pr-16 text-sm text-slate-900 focus:outline-none"
         />
-        <button type="submit" className="absolute right-3 top-2.5 text-teal-600">
+        {searchTerm && (
+          <button
+            type="button"
+            onClick={() => onSearchChange('')}
+            aria-label="Clear search"
+            className="absolute right-9 top-2.5 text-slate-400 hover:text-slate-700"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        )}
+        <button type="submit" aria-label="Search" className="absolute right-3 top-2.5 text-[#0E8478]">
           <Search className="w-4 h-4" />
         </button>
       </form>
 
-      {navLinks.map((link) => {
-        const active = isLinkActive(link.path);
-        return (
-          <Link
-            key={link.label}
-            to={link.path}
-            onClick={onClose}
-            className={`block py-2 text-sm font-semibold transition-colors ${
-              active ? 'text-teal-700 font-bold' : 'text-slate-700 hover:text-teal-600'
-            }`}
-          >
-            {link.label}
-          </Link>
-        );
-      })}
+      <div className="space-y-1">
+        {navLinks.map((link) => {
+          const active = isLinkActive(link.path);
+          return (
+            <Link
+              key={link.label}
+              to={link.path}
+              onClick={onClose}
+              className={`block py-2 px-2 rounded-lg text-sm font-medium transition-colors ${
+                active ? 'bg-[#f0faf9] text-[#0E8478] font-semibold' : 'text-slate-700 hover:text-[#0E8478] hover:bg-slate-50'
+              }`}
+            >
+              {link.label}
+            </Link>
+          );
+        })}
+      </div>
 
-      <div className="pt-2 border-t border-slate-200">
+      <div className="pt-2.5 border-t border-slate-200 space-y-1">
         {isAuthenticated ? (
           <>
-            <Link
-              to="/profile"
-              onClick={onClose}
-              className="block py-2 text-sm font-semibold text-slate-700 hover:text-teal-600"
-            >
-              My Profile {userName ? `(${userName})` : ''}
+            <Link to="/user?tab=orders" onClick={onClose} className="flex items-center gap-2 py-2 px-2 text-sm font-medium text-slate-700 hover:text-[#0E8478]">
+              <Package className="w-4 h-4" /> My Orders
+            </Link>
+            <Link to="/user?tab=saved" onClick={onClose} className="flex items-center gap-2 py-2 px-2 text-sm font-medium text-slate-700 hover:text-[#0E8478]">
+              <Heart className="w-4 h-4" /> Saved Items
+            </Link>
+            <Link to="/user?tab=profile" onClick={onClose} className="flex items-center gap-2 py-2 px-2 text-sm font-medium text-slate-700 hover:text-[#0E8478]">
+              <User className="w-4 h-4" /> Account {userName ? `(${userName})` : ''}
             </Link>
             <button
               type="button"
-              onClick={() => {
-                onClose();
-                onLogout();
-              }}
-              className="w-full text-left py-2 text-sm font-semibold text-rose-600 hover:text-rose-700"
+              onClick={() => { onClose(); onLogout(); }}
+              className="w-full text-left py-2 px-2 text-sm font-semibold text-rose-600 hover:text-rose-700"
             >
               Sign out
             </button>
           </>
         ) : (
-          <Link
-            to="/account/login"
-            onClick={onClose}
-            className="block py-2 text-sm font-bold text-teal-700 hover:text-teal-800"
-          >
-            Sign In / Register
-          </Link>
+          <div className="flex items-center gap-3 pt-1">
+            <Link
+              to="/account/login"
+              onClick={onClose}
+              className="flex-1 text-center py-2 rounded-lg bg-[#0E8478] hover:bg-[#0a6b61] text-white text-xs font-semibold transition-colors"
+            >
+              Sign In
+            </Link>
+            <Link
+              to="/account/login?mode=register"
+              onClick={onClose}
+              className="flex-1 text-center py-2 rounded-lg border border-slate-200 hover:border-[#0E8478] text-slate-700 hover:text-[#0E8478] text-xs font-semibold transition-colors"
+            >
+              Register
+            </Link>
+          </div>
         )}
       </div>
     </div>
