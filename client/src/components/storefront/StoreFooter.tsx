@@ -2,6 +2,7 @@ import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { useCart } from '../../context/CartContext.js';
 import { FREE_SHIPPING_THRESHOLD } from '../../utils/storeOrders.js';
+import { STORE_POLICY, POLICY_PAGES } from '../../config/storePolicy.js';
 
 export const StoreFooter: React.FC = () => {
   const { setIsCartOpen, totalItems } = useCart();
@@ -34,7 +35,7 @@ export const StoreFooter: React.FC = () => {
       </div>
 
       <div className="border-t border-slate-200 bg-[#F8FAFC]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 grid grid-cols-2 md:grid-cols-4 gap-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-8">
           <div className="space-y-2.5">
             <h4 className="font-semibold text-slate-900">Shop</h4>
             <ul className="space-y-1.5 text-slate-500">
@@ -63,6 +64,18 @@ export const StoreFooter: React.FC = () => {
               <li><NavLink to="/user?tab=orders" className="hover:text-[#0E8478]">Order Status</NavLink></li>
               <li><NavLink to="/user?tab=buy-again" className="hover:text-[#0E8478]">Buy Again</NavLink></li>
               <li><NavLink to="/user?tab=saved" className="hover:text-[#0E8478]">Saved Items</NavLink></li>
+              <li><NavLink to="/contact" className="hover:text-[#0E8478]">Contact Us</NavLink></li>
+            </ul>
+          </div>
+
+          <div className="space-y-2.5">
+            <h4 className="font-semibold text-slate-900">Policies</h4>
+            <ul className="space-y-1.5 text-slate-500">
+              {POLICY_PAGES.map((page) => (
+                <li key={page.to}>
+                  <NavLink to={page.to} className="hover:text-[#0E8478]">{page.label}</NavLink>
+                </li>
+              ))}
             </ul>
           </div>
 
@@ -83,8 +96,15 @@ export const StoreFooter: React.FC = () => {
 
         <div className="border-t border-slate-200">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3 text-[11px] text-slate-400">
-            <span>© {new Date().getFullYear()} VOISEN Direct Store</span>
-            <span>support@voisen-store.com</span>
+            <span>© {new Date().getFullYear()} {STORE_POLICY.storeName}</span>
+            <nav aria-label="Legal" className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <NavLink to="/policies/terms" className="hover:text-[#0E8478]">Terms</NavLink>
+              <NavLink to="/policies/privacy" className="hover:text-[#0E8478]">Privacy</NavLink>
+              <NavLink to="/policies/refunds" className="hover:text-[#0E8478]">Refunds</NavLink>
+              <a href={`mailto:${STORE_POLICY.supportEmail}`} className="hover:text-[#0E8478]">
+                {STORE_POLICY.supportEmail}
+              </a>
+            </nav>
           </div>
         </div>
       </div>

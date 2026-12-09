@@ -30,7 +30,8 @@ export const CartConfirmedView: React.FC<CartConfirmedViewProps> = ({
       <div>
         <h4 className="text-lg font-bold text-slate-900">Thank you for your order!</h4>
         <p className="text-xs text-slate-600 mt-1">
-          Order <span className="font-mono font-bold text-[#0E8478]">{orderNumber}</span> is placed inside the{' '}
+          Order <span className="font-mono font-bold text-[#0E8478]">{orderNumber}</span> is saved and{' '}
+          <strong>awaiting payment</strong>. Once it is paid it enters the{' '}
           <strong>6-hour protection window</strong> before dispatch.
         </p>
       </div>
@@ -38,7 +39,7 @@ export const CartConfirmedView: React.FC<CartConfirmedViewProps> = ({
       {orderSummary && (
         <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-left text-xs text-slate-600 space-y-1.5">
           <div className="flex items-center justify-between font-semibold text-slate-900">
-            <span>Total Paid</span>
+            <span>Amount Due</span>
             <span className="font-mono text-[#0E8478]">{formatCurrency(orderSummary.total)}</span>
           </div>
           {orderSummary.email && (

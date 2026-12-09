@@ -16,6 +16,7 @@ model Review {
 }
 
 enum OrderStatus {
+  PENDING_PAYMENT
   PENDING_HOLD
   HOLD_EXPIRED
   PROCESSING
@@ -70,6 +71,8 @@ model Order {
   totalShipping         Float         @default(0.0)
   totalTax              Float         @default(0.0)
   financialStatus       String        @default("paid")
+  paidAmountCents       Int?
+  paidAt                DateTime?
 
   status                OrderStatus   @default(PENDING_HOLD)
   holdExpiresAt         DateTime
@@ -95,6 +98,7 @@ model Order {
   updatedAt             DateTime      @updatedAt
 
   @@index([status])
+  @@index([financialStatus])
   @@index([holdExpiresAt])
   @@index([customerId])
   @@index([externalOrderId], map: "Order_shopifyOrderId_idx")

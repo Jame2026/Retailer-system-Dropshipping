@@ -28,6 +28,7 @@ export interface LiveOrder {
 }
 
 const STATUS_STYLES: Record<string, string> = {
+  PENDING_PAYMENT: 'bg-slate-100 text-slate-700 border-slate-300',
   PENDING_HOLD: 'bg-amber-50 text-amber-800 border-amber-200',
   HOLD_EXPIRED: 'bg-orange-50 text-orange-800 border-orange-200',
   PROCESSING: 'bg-[#f0faf9] text-[#0E8478] border-[#0E8478]/25',

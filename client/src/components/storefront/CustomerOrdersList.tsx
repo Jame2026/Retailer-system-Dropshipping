@@ -12,6 +12,7 @@ import { CustomerOrderCard, LiveOrder, LiveOrderItem } from './CustomerOrderCard
 
 const ORDER_FILTERS = [
   { id: 'ALL', label: 'All' },
+  { id: 'PENDING_PAYMENT', label: 'Awaiting Payment' },
   { id: 'PENDING_HOLD', label: 'On Hold' },
   { id: 'IN_PROGRESS', label: 'In Progress' },
   { id: 'SHIPPED', label: 'Shipped' },

@@ -26,6 +26,11 @@ export interface StoredCustomerOrder {
   items: Array<{ title: string; sku: string; quantity: number; price: number }>;
 }
 
+/**
+ * Display copy only — mirrors FREE_SHIPPING_THRESHOLD_CENTS / STANDARD_SHIPPING_FEE_CENTS in
+ * `server/services/cart.service.ts`, which is the authority for what is actually charged.
+ * Keep the two in step; a mismatch shows a wrong figure but cannot overcharge a customer.
+ */
 export const FREE_SHIPPING_THRESHOLD = 75;
 export const STANDARD_SHIPPING_FEE = 4.99;
 
@@ -74,85 +79,92 @@ export function validateShippingInfo(shipping: CustomerShippingInfo): string | n
   return null;
 }
 
+/**
+ * Place an order (DS-13/DS-14).
+ *
+ * Sends only what the customer chose — SKU, variant and quantity — plus the shipping
+ * address. Prices, shipping and the total are resolved by the server from the catalog
+ * and returned here, so a tampered browser cannot change what an order costs. The order
+ * is created awaiting payment; the Stripe redirect is added in DS-15.
+ */
 export async function submitCustomerOrder(params: {
   cart: CartItem[];
   shipping: CustomerShippingInfo;
-  subtotal: number;
-  shippingFee: number;
-  totalItems: number;
   customerId?: string | null;
-}): Promise<{ orderNumber: string; orderId: string }> {
-  const { cart, shipping, subtotal, shippingFee, totalItems, customerId } = params;
+}): Promise<{ orderNumber: string; orderId: string; subtotal: number; shipping: number; total: number }> {
+  const { cart, shipping } = params;
   saveShippingInfo(shipping);
 
-  const total = Number((subtotal + shippingFee).toFixed(2));
-  const cartSig = `${shipping.email.trim()}:${total}:${cart.map((c) => `${c.sku}x${c.quantity}`).join(',')}`;
-  const draftKey = 'voisen_pending_order_attempt';
-  let orderId = `store-order-${Date.now()}`;
-  let generatedOrderNum = `#${Math.floor(10000 + Math.random() * 89999)}`;
-
-  try {
-    const raw = sessionStorage.getItem(draftKey);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (parsed.cartSig === cartSig && Date.now() - parsed.ts < 120_000) {
-        orderId = parsed.orderId;
-        generatedOrderNum = parsed.generatedOrderNum;
-      }
-    }
-    sessionStorage.setItem(draftKey, JSON.stringify({ cartSig, orderId, generatedOrderNum, ts: Date.now() }));
-  } catch {
-    // Ignore sessionStorage errors
-  }
-
   const payload = {
-    id: orderId,
-    name: generatedOrderNum,
-    order_number: generatedOrderNum,
-    created_at: new Date().toISOString(),
-    email: shipping.email.trim(),
-    phone: shipping.phone.trim() || '+1 555-0100',
-    currency: 'USD',
-    total_price: total.toFixed(2),
-    subtotal_price: subtotal.toFixed(2),
-    financial_status: 'paid',
-    customerId: customerId || null,
-    shipping_address: {
+    shipping: {
       name: shipping.name.trim(),
+      email: shipping.email.trim(),
+      phone: shipping.phone.trim() || null,
       address1: shipping.address1.trim(),
-      address2: shipping.address2?.trim() || undefined,
+      address2: shipping.address2?.trim() || null,
       city: shipping.city.trim(),
       province: shipping.province.trim(),
-      province_code: shipping.province.trim().slice(0, 2).toUpperCase(),
       zip: shipping.zip.trim(),
-      country: shipping.countryCode,
-      country_code: shipping.countryCode,
-      phone: shipping.phone.trim() || '+1 555-0100',
+      countryCode: shipping.countryCode,
     },
-    line_items: cart.map((item, idx) => ({
-      id: `line-${Date.now()}-${idx + 1}`,
-      product_id: item.id,
-      variant_id: item.variantId || `var-${idx + 1}`,
-      variant_title: item.variantName,
-      title: item.title,
+    items: cart.map((item) => ({
+      productId: item.id || null,
       sku: item.sku,
+      variantId: item.variantId || null,
       quantity: item.quantity,
-      price: item.price,
     })),
   };
 
-  const res = await apiClient.post('/api/orders/simulate', payload);
+  const res = await apiClient.post('/api/orders/checkout', payload);
   const saved = res.data?.data;
-  try {
-    sessionStorage.removeItem(draftKey);
-  } catch {
-    // Ignore
+  if (!saved?.orderNumber) {
+    throw new Error('The order could not be confirmed. Please try again.');
   }
 
   return {
-    orderNumber: saved?.orderNumber || generatedOrderNum,
-    orderId: saved?.id || orderId,
+    orderNumber: saved.orderNumber,
+    orderId: saved.id,
+    subtotal: Number(saved.subtotal) || 0,
+    shipping: Number(saved.shipping) || 0,
+    total: Number(saved.total) || 0,
   };
+}
+
+export interface PricedCartLine {
+  productId: string;
+  sku: string;
+  variantId: string | null;
+  variantName: string | null;
+  title: string;
+  image: string | null;
+  quantity: number;
+  unitPrice: number;
+  lineTotal: number;
+}
+
+export interface PricedCart {
+  currency: string;
+  lines: PricedCartLine[];
+  subtotal: number;
+  shipping: number;
+  total: number;
+  freeShippingThreshold: number;
+}
+
+/**
+ * Ask the server what this cart costs. The returned total is the amount that will be
+ * charged; the locally computed figures are only a placeholder until this resolves.
+ */
+export async function priceCartOnServer(cart: CartItem[]): Promise<PricedCart> {
+  const res = await apiClient.post('/api/orders/price-cart', {
+    items: cart.map((item) => ({
+      productId: item.id || null,
+      sku: item.sku,
+      variantId: item.variantId || null,
+      quantity: item.quantity,
+    })),
+  });
+  return res.data?.data as PricedCart;
 }
 
 export function buildCartPayload(

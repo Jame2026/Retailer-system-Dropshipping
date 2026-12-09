@@ -31,7 +31,8 @@ export function errorHandler(
     return res.status(400).json({
       success: false,
       error: 'Validation failed',
-      details: err.errors.map((e) => ({
+      // zod 4 renamed ZodError.errors to .issues.
+      details: err.issues.map((e) => ({
         path: e.path.join('.'),
         message: e.message,
       })),

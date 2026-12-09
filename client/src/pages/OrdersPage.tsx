@@ -30,6 +30,7 @@ export const OrdersPage: React.FC = () => {
 
   const tabs = [
     { id: '', label: 'All Orders', countKey: 'ALL' },
+    { id: 'PENDING_PAYMENT', label: 'Awaiting Payment', countKey: 'PENDING_PAYMENT' },
     { id: 'PENDING_HOLD', label: 'On Hold (6h)', countKey: 'PENDING_HOLD' },
     { id: 'DISPATCHED_TO_SUPPLIER', label: 'Processing', countKey: 'PROCESSING' },
     { id: 'SHIPPED', label: 'Shipped', countKey: 'SHIPPED' },

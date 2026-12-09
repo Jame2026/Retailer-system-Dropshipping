@@ -2,6 +2,12 @@ export const ORDER_STATUS_CONFIG: Record<
   string,
   { label: string; color: string; bg: string; border: string }
 > = {
+  PENDING_PAYMENT: {
+    label: 'Awaiting Payment',
+    color: 'text-slate-700',
+    bg: 'bg-slate-100',
+    border: 'border-slate-300',
+  },
   PENDING_HOLD: {
     label: 'On Hold (6h)',
     color: 'text-amber-800',

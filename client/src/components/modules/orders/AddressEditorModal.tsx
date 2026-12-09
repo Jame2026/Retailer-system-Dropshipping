@@ -59,7 +59,8 @@ export const AddressEditorModal: React.FC<AddressEditorModalProps> = ({
     const result = addressEditSchema.safeParse(formData);
     if (!result.success) {
       const fieldErrors: Record<string, string> = {};
-      result.error.errors.forEach((err) => {
+      // zod 4 renamed ZodError.errors to .issues.
+      result.error.issues.forEach((err) => {
         if (err.path[0]) fieldErrors[String(err.path[0])] = err.message;
       });
       setErrors(fieldErrors);

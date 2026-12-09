@@ -12,6 +12,9 @@ import { prisma } from '../database/client.js';
 const S = OrderStatus;
 
 export const ORDER_TRANSITIONS: Readonly<Record<OrderStatus, readonly OrderStatus[]>> = {
+  // Unpaid. Only markOrderPaid (DS-14) moves an order out of here, and it is absent from
+  // DISPATCHABLE_STATUSES, so the hold-buffer worker can never send an unpaid order to a supplier.
+  [S.PENDING_PAYMENT]: [S.PENDING_HOLD, S.MANUAL_REVIEW, S.CANCELLED],
   [S.PENDING_HOLD]: [S.PROCESSING, S.HOLD_EXPIRED, S.MANUAL_REVIEW, S.CANCELLED],
   [S.HOLD_EXPIRED]: [S.PROCESSING, S.MANUAL_REVIEW, S.CANCELLED],
   [S.PROCESSING]: [S.DISPATCHED_TO_SUPPLIER, S.FAILED_BILLING, S.MANUAL_REVIEW, S.CANCELLED],
@@ -25,7 +28,10 @@ export const ORDER_TRANSITIONS: Readonly<Record<OrderStatus, readonly OrderStatu
   [S.REFUNDED]: [],
 };
 
-/** Statuses an order can be dispatched from. PROCESSING only counts when no dispatch holds the lock. */
+/**
+ * Statuses an order can be dispatched from. PROCESSING only counts when no dispatch holds the lock.
+ * PENDING_PAYMENT is deliberately absent: an unpaid order is never dispatched.
+ */
 export const DISPATCHABLE_STATUSES: readonly OrderStatus[] = [
   S.PENDING_HOLD,
   S.HOLD_EXPIRED,

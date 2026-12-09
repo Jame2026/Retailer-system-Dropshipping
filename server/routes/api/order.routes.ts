@@ -8,7 +8,14 @@ const router = Router();
 // Static routes first — must come before any /:id patterns
 router.get('/my', authAdmin, customerOrderController.getMyOrders.bind(customerOrderController));
 router.get('/my/products', authAdmin, customerOrderController.getPreviouslyOrderedProducts.bind(customerOrderController));
-router.post('/simulate', optionalAuth, orderController.simulateOrder.bind(orderController));
+// Public storefront checkout. Accepts SKUs + quantities only; the server prices the cart
+// and creates the order PENDING_PAYMENT. optionalAuth so a signed-in customer is linked.
+router.post('/price-cart', optionalAuth, orderController.priceCart.bind(orderController));
+router.post('/checkout', optionalAuth, orderController.checkout.bind(orderController));
+
+// Staff-only: trusts prices and `financial_status` in the body, so it can create an order
+// that is already paid. Never expose this to customers.
+router.post('/simulate', authAdmin, requireStaff, orderController.simulateOrder.bind(orderController));
 router.post('/override', authAdmin, requireStaff, orderController.manualOverride.bind(orderController));
 
 router.get('/', authAdmin, requireStaff, orderController.getOrders.bind(orderController));

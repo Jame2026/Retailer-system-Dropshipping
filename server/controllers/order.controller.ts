@@ -1,6 +1,13 @@
 import { Request, Response, NextFunction } from 'express';
 import { orderService } from '../services/order.service.js';
-import { manualOrderOverrideSchema, updateOrderAddressSchema } from '../validators/order.validator.js';
+import {
+  manualOrderOverrideSchema,
+  updateOrderAddressSchema,
+  checkoutSchema,
+  priceCartSchema,
+} from '../validators/order.validator.js';
+import { createCheckoutOrder } from '../services/order.checkout.js';
+import { cartService, fromCents } from '../services/cart.service.js';
 import { prisma } from '../database/client.js';
 import { AuthenticatedRequest, isStaffRole } from '../middleware/authAdmin.js';
 
@@ -153,6 +160,64 @@ export class OrderController {
       const validated = updateOrderAddressSchema.parse(req.body);
       const updated = await orderService.updateOrderAddress(id, validated);
       return res.status(200).json({ success: true, message: 'Address updated', data: updated });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  async priceCart(req: Request, res: Response, next: NextFunction) {
+    try {
+      const { items } = priceCartSchema.parse(req.body);
+      const cart = await cartService.priceCart({ items });
+
+      return res.status(200).json({
+        success: true,
+        data: {
+          currency: cart.currency,
+          lines: cart.lines.map((line) => ({
+            productId: line.productId,
+            sku: line.sku,
+            variantId: line.variantId,
+            variantName: line.variantName,
+            title: line.title,
+            image: line.image,
+            quantity: line.quantity,
+            unitPrice: fromCents(line.unitPriceCents),
+            lineTotal: fromCents(line.lineTotalCents),
+          })),
+          subtotal: fromCents(cart.subtotalCents),
+          shipping: fromCents(cart.shippingCents),
+          total: fromCents(cart.totalCents),
+          freeShippingThreshold: fromCents(cart.freeShippingThresholdCents),
+        },
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+  async checkout(req: AuthenticatedRequest, res: Response, next: NextFunction) {
+    try {
+      const input = checkoutSchema.parse(req.body);
+      const { order, cart } = await createCheckoutOrder({
+        shipping: input.shipping,
+        items: input.items,
+        customerId: req.user?.adminId || null,
+      });
+
+      return res.status(201).json({
+        success: true,
+        message: 'Order created and awaiting payment',
+        data: {
+          id: order.id,
+          orderNumber: order.orderNumber,
+          status: order.status,
+          financialStatus: order.financialStatus,
+          currency: cart.currency,
+          subtotal: fromCents(cart.subtotalCents),
+          shipping: fromCents(cart.shippingCents),
+          total: fromCents(cart.totalCents),
+        },
+      });
     } catch (error) {
       return next(error);
     }

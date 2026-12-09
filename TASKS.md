@@ -1,0 +1,212 @@
+# Dropship project – task tracker
+
+Stack **as built**: Node.js + TypeScript, Express 4.21, PostgreSQL via **Prisma**, zod,
+React/Vite client (`client/`), Express server (`server/`). Products from CJ Dropshipping.
+
+Status key: `[ ]` to do · `[~]` in progress · `[x]` done · `[!]` blocked
+
+**Critical path (do first):** DS-01 → DS-03 → DS-04/05 → DS-06/07 → DS-09/10 → DS-13/14 → DS-15/17/18 → DS-22
+
+> **Audit 2026-12-09.** The tracker (and the mirrored xlsx) had every task at "To do"; the code was
+> far ahead. Statuses below are from reading the code. Baseline at audit: `npm run type-check`
+> clean, `npm test` 87/87 pass.
+>
+> **Architecture differs from CLAUDE.md** — worth knowing before picking up a task:
+> - Prisma ORM + `prisma/migrations/`, not plain SQL + `pg`. Express 4, not 5.
+> - The pipeline was built to ingest **Shopify** orders (`Order.externalOrderId` is still mapped to
+>   the `shopifyOrderId` column) and already-paid orders. The storefront was added later on top.
+> - Order statuses are the fulfilment set (`PENDING_HOLD`/`PROCESSING`/`DISPATCHED_TO_SUPPLIER`/…),
+>   not the `pending_payment → paid → sent_to_cj` set in CLAUDE.md. DS-18 reconciles these.
+> - **No Stripe anywhere** — no package, no keys, no code. All of Phase 4 is unstarted.
+> - See DS-36: money is `Float` in the schema, which breaks the integer-cents rule.
+>
+> **Worked on 2026-12-09:** DS-13 and DS-14 (see those entries). After: 107 tests pass, typecheck clean.
+
+---
+
+## Phase 1 – Setup
+
+- [!] **DS-01 Activate Stripe account** (business details, payout bank, statement descriptor) · High · 1d
+  - Done when: account works in live mode and payouts reach your bank. Account is in your own or your company's name.
+  - Blocked: account-level task I can't do. No `STRIPE_*` keys exist yet, so DS-15/17/21 can't be verified live.
+- [x] **DS-02 Get CJ API access and test authentication** · High · 0.5d
+  - Done when: access token obtained and refreshed through the API; a test call returns products.
+  - `server/integrations/cj/cj.client.ts` handles token + refresh; `CJ_API_KEY` wired in `.env.example`.
+- [x] **DS-03 Scaffold the repo** (backend, frontend, env config) · High · 1d
+  - Done when: project runs locally; linting set up; README has setup steps.
+  - Root `npm run dev` runs DB + server + store + admin + worker; `type-check`/`lint` scripts; README documented.
+- [x] **DS-04 Database schema and migrations** · High · 1.5d · after DS-03
+  - Done when: tables exist; migrations run cleanly.
+  - 6 Prisma migrations apply cleanly. Model names differ: `Order`, `OrderItem`, `SkuMapping`,
+    `ProductVariant`, `Fulfillment`, `BillingTransaction`, `AdminUser`, `Coupon`, `SavedProduct`.
+  - Gaps vs. the original list: **no `payments` table and no `webhook_events` table** (both are DS-17).
+- [x] **DS-05 Secrets and environment config** · High · 0.5d · after DS-03
+  - Done when: Stripe secret key, webhook secret and CJ key live in .env (not committed), with separate test and live values.
+  - zod-validated `server/config/env.ts`; `.env` gitignored; `.env.example` complete **except Stripe** (DS-15).
+
+## Phase 2 – Catalog (CJ)
+
+- [x] **DS-06 CJ API client module** · High · 2d · after DS-02, DS-05
+  - Done when: token refresh, rate limit (1 req/sec), retries and errors handled in one place.
+  - `cj.client.ts` + `cj.limiter.ts`; product/order/sourcing modules on top; sandbox mode.
+- [x] **DS-07 Admin: search CJ products and import selected ones** · High · 2d · after DS-04, DS-06
+  - Done when: admin searches CJ, picks a product, and it is saved locally with its variants and images.
+  - `sourcing.controller.ts` + `CjProductsPage.tsx`; variants via `cj.variant.parser.ts` (4 tests).
+- [ ] **DS-08 Scheduled product sync** (cost, stock, images) · Medium · 1.5d · after DS-07
+  - Done when: job updates cost and stock; out-of-stock variants are hidden automatically.
+  - Not started. `server/jobs/` has holdBuffer, retryBilling and trackingSync only — no product sync.
+- [x] **DS-09 Pricing rules** (CJ cost + shipping + margin) · High · 1d · after DS-07
+  - Done when: selling price is calculated on the server; margin and rounding are configurable.
+  - `pricing.service.ts` (markup × cost + buffer, charm pricing), admin `PricingRulesPage.tsx`,
+    runtime-overridable via `AppSetting`. 3 tests.
+- [x] **DS-10 Shipping cost and delivery time by country** · Medium · 1.5d · after DS-06
+  - Done when: CJ freight calculation used at checkout; delivery estimate shown on the product page.
+  - `shipping.controller.ts` → CJ `freightCalculate`; shown on the product page.
+  - Note: the storefront *checkout* total used hardcoded client-side shipping, not this. Fixed in DS-14.
+
+## Phase 3 – Storefront
+
+- [x] **DS-11 Home, category and listing pages with search** · High · 2d · after DS-07
+  - Done when: paginated listing, category filter and search; works on mobile.
+  - `StorefrontHomePage.tsx`, `StorefrontCatalogPage.tsx`, pagination + filter bar + trending.
+- [x] **DS-12 Product detail page with variant selection** · High · 1.5d · after DS-11
+  - Done when: choosing a variant updates price, image and stock status.
+  - `StoreProductDetailPage.tsx`.
+- [x] **DS-13 Shopping cart** · High · 1.5d · after DS-12
+  - Done when: add/update/remove items; prices always recalculated from the database, never taken from the browser.
+  - Cart UI done (`CartContext`, `CartDrawer`, `CartItemRow`, `CartFooter`).
+  - **Fixed 2026-12-09:** the browser used to send `price`, `subtotal_price` and `total_price`, and
+    `ingestStoreOrder` stored them verbatim. New `server/services/cart.service.ts` prices every
+    line from the catalog variant → catalog product → active SKU mapping, in that order, and
+    refuses a line it cannot price rather than falling back to a client figure. All arithmetic is
+    in integer cents. `POST /api/orders/price-cart` exposes it so the storefront can display a
+    trustworthy total. Duplicate lines are merged before the per-line quantity cap is applied.
+  - Verified: 10 tests in `server/tests/cartPricing.test.ts`; live `price-cart` call returns
+    31.75 × 2 = 63.50 + 4.99 shipping = 68.49 from the database.
+- [x] **DS-14 Checkout form** (email, shipping address) · High · 1d · after DS-10, DS-13
+  - Done when: validates address and country; shows shipping and total before payment; creates the order as `pending_payment`.
+  - Form + address validation + `addressNormalizer` done.
+  - **Fixed 2026-12-09.** Checkout used to post `financial_status: 'paid'` from the browser to a
+    **public** `POST /api/orders/simulate`, so anyone could have an unpaid $0.01 order dispatched
+    to CJ by `holdBuffer.worker` six hours later. Now:
+    - `POST /api/orders/checkout` takes an address plus `{sku, variantId?, quantity}` and nothing
+      else — the schema has nowhere to put a price or a financial status.
+    - Orders are created `PENDING_PAYMENT` / `financialStatus: 'pending'`. `PENDING_PAYMENT` is a
+      new `OrderStatus` that is absent from `DISPATCHABLE_STATUSES`, so no worker can ship it.
+    - `markOrderPaid()` in `server/services/order.checkout.ts` is the single gate out of
+      `PENDING_PAYMENT`. It compares the captured amount in cents and the currency against the
+      order, sends any mismatch to `MANUAL_REVIEW`, ignores duplicates, and restamps the 6-hour
+      hold from the moment of payment. DS-17's verified Stripe webhook will be its only caller.
+    - `POST /api/orders/simulate` is now `authAdmin + requireStaff`; it still trusts its payload,
+      so it is a staff/dev tool only.
+  - Migration `20261209120000_add_pending_payment_status` (new enum value, `paidAmountCents`,
+    `paidAt`, `financialStatus` index) applied and verified on the `dropship` database.
+  - Verified: 10 tests in `server/tests/checkoutPayment.test.ts`, plus live probes — `/simulate`
+    now 401; a checkout sending `price: 0.01`, `total_price: 0.01`, `financial_status: 'paid'`
+    stored `totalPrice 68.49`, `item.price 31.75`, `PENDING_PAYMENT`, and the hold worker's own
+    query does not return it.
+  - **Not yet:** nothing can pay an order until DS-15/17, so storefront orders now correctly sit
+    at `PENDING_PAYMENT` and never dispatch. Use the staff `/simulate` endpoint to exercise the
+    fulfilment pipeline in the meantime.
+
+## Phase 4 – Payment (Stripe)
+
+- [!] **DS-15 Create Stripe Checkout Session from the order** · High · 1.5d · after DS-05, DS-14
+  - Done when: line items built from the saved order; `order_id` in metadata; customer sent to Stripe's hosted page.
+  - Not started — no `stripe` package, no keys. Blocked on DS-01 for live verification.
+  - Ready for it: DS-14 leaves a priced `PENDING_PAYMENT` order to build the session from, and
+    `markOrderPaid(orderId, { amountCents, currency })` to call once the webhook is verified.
+- [ ] **DS-16 Payment success and cancel pages** · Medium · 0.5d · after DS-15
+- [!] **DS-17 Stripe webhook endpoint** · High · 2d · after DS-15
+  - Done when: raw body + signature verified; handles `checkout.session.completed` and async payment succeeded/failed; event IDs saved in `webhook_events` so duplicates are ignored.
+  - Not started. No `webhook_events` table yet. A verified CJ webhook with HMAC exists
+    (`verifyCjWebhook.ts`) and is a good model to follow. Blocked on DS-01 for live verification.
+- [ ] **DS-18 Order status flow** · High · 1d · after DS-17
+  - Done when: pending_payment → paid → sent_to_cj → shipped → delivered, plus cancelled and refunded; every change logged.
+  - Partly in place: `order.stateMachine.ts` is a single compare-and-set gate with an explicit
+    transition table (8 tests) — but it has no payment states and **history is logged, not stored**.
+    Remaining: add the payment states (started in DS-14) and an order status history table.
+- [ ] **DS-19 Refunds from admin through the Stripe API** · Medium · 1d · after DS-18, DS-27
+- [ ] **DS-20 Dispute (chargeback) handling and alerts** · Medium · 0.5d · after DS-17
+- [!] **DS-21 Payment testing with Stripe CLI and test cards** · High · 1d · after DS-17
+  - Blocked on DS-01 (test keys).
+
+## Phase 5 – Fulfilment
+
+- [~] **DS-22 Place CJ order after payment is confirmed** · High · 2d · after DS-06, DS-17
+  - Done when: triggered only by a verified webhook; retries on failure; admin alerted if the CJ order fails.
+  - Dispatch itself is solid: `order.dispatcher.ts` + `order.dispatchPlan.ts`, a dispatch lock so a
+    double click / worker / retry can't send twice, strict SKU mapping, manual-review fallback,
+    `retryBilling.job.ts` backoff, admin notification. 10+ tests.
+  - **Not satisfied:** the trigger is the 6-hour hold-buffer timer, not a verified payment. Needs DS-17.
+- [~] **DS-23 Pay CJ orders** (CJ balance) · High · 1d · after DS-22
+  - `payBalance` called in dispatch; `BillingTransaction` records attempts; `FAILED_BILLING` + retry job.
+  - Remaining: low-CJ-balance alert.
+- [x] **DS-24 Tracking number sync** · High · 1.5d · after DS-22
+  - Done when: CJ webhook or polling saves the tracking number and marks the order shipped.
+  - Both: `trackingSync.job.ts` polling + HMAC-verified `POST /webhooks/cj` (`cjWebhook.test.ts`).
+- [ ] **DS-25 Customer emails** · Medium · 1.5d · after DS-18
+  - Not started. `notification.service.ts` is **in-app only** — no SMTP/provider, nothing is emailed.
+- [x] **DS-26 Customer order tracking page** · Low · 1d · after DS-24
+  - `UserPortalPage.tsx` + `GET /api/orders/my`; signed-in customers see status and tracking.
+
+## Phase 6 – Admin
+
+- [x] **DS-27 Admin login and roles** · High · 1d · after DS-04
+  - Done when: admin area protected; passwords hashed; only admins can open /admin.
+  - bcrypt + JWT, TOTP 2FA (RFC 6238 vectors tested), Google sign-in, rate limits,
+    `authAdmin`/`requireStaff` roles, `ProtectedRoute`. `authLockdown.test.ts`.
+- [x] **DS-28 Admin orders list and detail** · High · 2d · after DS-18, DS-27
+  - Done when: shows payment status, CJ order status and tracking; retry button for failed CJ orders.
+  - `OrdersPage.tsx` / `OrderDetailPage.tsx`; retry, sync-CJ, cancel, address edit, manual override.
+  - Shows `financialStatus`, but it is not yet backed by a real payment (DS-17).
+- [~] **DS-29 Admin product management** · Medium · 1d · after DS-07, DS-27
+  - `SkuMapping.isActive` enable/disable + price override via `CatalogPage.tsx`.
+  - Remaining: edit title/description.
+- [~] **DS-30 Sales and margin report** · Low · 1.5d · after DS-28
+  - `DashboardPage.tsx` has revenue/cost/margin charts on real data.
+  - Remaining: Stripe fees (needs DS-17) and per-month breakdown.
+
+## Phase 7 – Launch
+
+- [x] **DS-31 Store policy pages** · High · 0.5d
+  - Done when: shipping times, refund/return policy, terms, privacy and contact pages are live.
+  - Done 2026-12-09. Five pages at `/policies/shipping`, `/policies/refunds`, `/policies/terms`,
+    `/policies/privacy` and `/contact`, plus redirects from the usual short URLs
+    (`/terms`, `/privacy`, `/returns`, `/refunds`, `/shipping`, `/policies`) so an external
+    link never 404s. Linked from a new footer *Policies* column and the footer legal bar.
+  - `client/src/config/storePolicy.ts` is the single source of truth. Figures are imported from
+    the code that enforces them rather than retyped, so the pages cannot drift from reality: the
+    free-shipping threshold and flat fee come from `cart.service.ts`, and the 6-hour change
+    window mirrors `HOLD_BUFFER_HOURS`.
+  - The privacy page describes what the code actually does — the exact fields stored, bcrypt
+    password hashing, the three recipients (CJ, Stripe, Google sign-in), and the fact that the
+    store sets no analytics or advertising cookies (verified: no tracker scripts anywhere).
+  - **5 details are deliberately left as visible placeholders** — registered business name,
+    registered address, governing law, support phone, returns address. They render in amber as
+    `[Registered business name]` and a dev-only banner lists them. Nothing about the business
+    identity is invented. Fill them in `storePolicy.ts` before launch.
+  - Verified: `npm run verify:policies -- <origin>` drives headless Chrome over CDP — 16 checks
+    (5 pages render with the right heading and no console errors, 6 redirects, 5 footer links)
+    all pass. Pass `--strict` to also fail while placeholders remain; it correctly exits 1 today.
+- [~] **DS-32 Security hardening** · High · 1d · after DS-17
+  - Done: `express-rate-limit` (api/login/otp), zod validators, CORS allowlist, pino redaction,
+    HMAC webhook verification, `errorHandler`.
+  - Remaining: HTTPS/deploy (DS-33), CSRF protection, and the public-endpoint hole DS-13/14 fixes.
+- [ ] **DS-33 Deploy and switch to live Stripe keys** · High · 1d · after DS-21, DS-32
+  - Dockerfiles + `docker-compose.yml` + `DOCKER.md` exist; not deployed.
+- [ ] **DS-34 Live end-to-end test order** · High · 0.5d · after DS-33
+- [~] **DS-35 Logging, monitoring and error alerts** · Medium · 1d · after DS-33
+  - pino structured logging + in-app admin notifications on failed dispatch.
+  - Remaining: external error alerting, log retention, failed-webhook alerts.
+
+## Added during the audit
+
+- [ ] **DS-36 Store money as integer cents** · High · 2d
+  - Done when: no `Float` money column remains; all arithmetic is on integers; existing rows migrated.
+  - CLAUDE.md: "Money is stored as integer cents. Never use floats for totals." The schema uses
+    `Float` for `Order.totalPrice`, `subtotalPrice`, `totalShipping`, `totalTax`, `supplierTotalCost`,
+    `OrderItem.price`, `SkuMapping` costs/prices and `BillingTransaction` amounts.
+  - Schema-wide change (migration + backfill + server + client + dashboard), so it is its own task.
+    New code written from DS-13 on does its arithmetic in integer cents and only converts at the
+    Prisma boundary, to avoid adding more float math before the migration.

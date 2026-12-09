@@ -12,6 +12,7 @@ export const orders = new Map<string, Row>();
 export const items = new Map<string, Row[]>();
 export const mappings = new Map<string, Record<string, any>>();
 export const fulfillments: Row[] = [];
+export const appSettings = new Map<string, string>();
 
 function matchValue(actual: any, cond: any): boolean {
   if (cond === null) return actual === null || actual === undefined;
@@ -72,6 +73,14 @@ export const fakeOrder = {
 };
 
 export const fakeSkuMapping = {
+  async findMany({ where }: any = {}) {
+    const wanted = where?.storeSku?.in as string[] | undefined;
+    return [...mappings.values()].filter((m) => {
+      if (wanted && !wanted.includes(m.storeSku)) return false;
+      if (where?.isActive !== undefined && m.isActive !== where.isActive) return false;
+      return true;
+    }).map((m) => ({ ...m }));
+  },
   async findUnique({ where }: any) {
     const m = mappings.get(where.storeSku);
     if (!m) return null;
@@ -94,11 +103,27 @@ export const fakeFulfillment = {
   },
 };
 
+// Without this, code that reads a runtime setting opens a real connection and the
+// test only passes because the lookup is wrapped in a try/catch.
+export const fakeAppSetting = {
+  async findUnique({ where }: any) {
+    const value = appSettings.get(where.key);
+    return value === undefined ? null : { key: where.key, value };
+  },
+  async findMany({ where }: any = {}) {
+    const prefix = where?.key?.startsWith as string | undefined;
+    return [...appSettings.entries()]
+      .filter(([key]) => !prefix || key.startsWith(prefix))
+      .map(([key, value]) => ({ key, value }));
+  },
+};
+
 export async function installFakes() {
   const { prisma } = await import('../../database/client.js');
   Object.defineProperty(prisma, 'order', { value: fakeOrder, configurable: true });
   Object.defineProperty(prisma, 'skuMapping', { value: fakeSkuMapping, configurable: true });
   Object.defineProperty(prisma, 'fulfillment', { value: fakeFulfillment, configurable: true });
+  Object.defineProperty(prisma, 'appSetting', { value: fakeAppSetting, configurable: true });
 }
 
 let n = 0;
@@ -153,6 +178,7 @@ export function seedMapping(storeSku: string, partial: Record<string, any> = {})
 }
 
 export function resetStore() {
+  appSettings.clear();
   orders.clear();
   items.clear();
   mappings.clear();

@@ -87,7 +87,13 @@ export const CustomerAuthForm: React.FC<CustomerAuthFormProps> = ({
             placeholder={mode === 'register' ? 'Password (8+ chars, letters & numbers)' : 'Password'}
             value={password} onChange={(e) => onChangePassword(e.target.value)} onBlur={() => onTouch('password')}
             className={`${fieldClass(touched.password, validPassword)} pr-10`}
-            autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
+            autoComplete={
+              /* These are the standard HTML autocomplete tokens, not credentials — they tell a
+                 password manager whether to offer a saved password or generate a new one.
+                 Removing them would break password managers, so this is not a finding.
+                 safe-anything:ignore secret.hardcoded-password */
+              mode === 'register' ? 'new-password' : 'current-password'
+            }
           />
           <button
             type="button" onClick={() => setShowPass((v) => !v)}

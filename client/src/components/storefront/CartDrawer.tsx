@@ -11,7 +11,7 @@ import { CheckoutForm } from './CheckoutForm.js';
 import { CartConfirmedView } from './CartConfirmedView.js';
 import {
   CustomerShippingInfo, EMPTY_SHIPPING_INFO, FREE_SHIPPING_THRESHOLD, STANDARD_SHIPPING_FEE,
-  loadSavedShippingInfo, validateShippingInfo, submitCustomerOrder,
+  loadSavedShippingInfo, validateShippingInfo, submitCustomerOrder, priceCartOnServer, PricedCart,
 } from '../../utils/storeOrders.js';
 
 export const CartDrawer: React.FC = () => {
@@ -32,6 +32,9 @@ export const CartDrawer: React.FC = () => {
     orderNumber: string; email: string; city: string; total: number;
   } | null>(null);
   const [syncedUserId, setSyncedUserId] = useState<string | null>(user?.id ?? null);
+  // The server's own price for this cart. Null until it answers, or if it cannot be reached,
+  // in which case the locally estimated figures are shown instead.
+  const [serverCart, setServerCart] = useState<PricedCart | null>(null);
 
   useEffect(() => {
     if (!isAuthenticated || !user?.email) {
@@ -47,6 +50,20 @@ export const CartDrawer: React.FC = () => {
         : { ...EMPTY_SHIPPING_INFO, name: user.name || '', email: user.email };
     });
   }, [isAuthenticated, user?.id, user?.email, user?.name, syncedUserId]);
+
+  // Confirm the real total with the server as soon as the customer reaches checkout, so the
+  // figures they approve are the ones that will be charged rather than a local estimate.
+  useEffect(() => {
+    if (step !== 'checkout' || cart.length === 0) {
+      setServerCart(null);
+      return;
+    }
+    let cancelled = false;
+    priceCartOnServer(cart)
+      .then((priced) => { if (!cancelled) setServerCart(priced); })
+      .catch(() => { if (!cancelled) setServerCart(null); });
+    return () => { cancelled = true; };
+  }, [step, cart]);
 
   const handleClose = useCallback(() => {
     setIsCartOpen(false);
@@ -88,18 +105,20 @@ export const CartDrawer: React.FC = () => {
     try {
       setIsCheckingOut(true);
       setFormError(null);
-      const { orderNumber } = await submitCustomerOrder({
-        cart, shipping, subtotal, shippingFee, totalItems, customerId: user?.id ?? null,
+      // The server prices the cart and returns the authoritative total; the figures
+      // shown in the drawer up to this point are an estimate.
+      const { orderNumber, total } = await submitCustomerOrder({
+        cart, shipping, customerId: user?.id ?? null,
       });
       setCreatedOrder({
         orderNumber,
         email: shipping.email.trim(),
         city: shipping.city.trim(),
-        total: Number((subtotal + shippingFee).toFixed(2)),
+        total,
       });
       clearCart();
       setStep('cart');
-      showToast('success', 'Order Confirmed!', `Order ${orderNumber} is placed and protected.`);
+      showToast('success', 'Order Placed', `Order ${orderNumber} is awaiting payment.`);
     } catch (err: any) {
       const msg = err?.response?.data?.error || err?.message || 'Unable to submit order. Please try again.';
       setFormError(msg);
@@ -188,8 +207,8 @@ export const CartDrawer: React.FC = () => {
 
         {cart.length > 0 && !createdOrder && (
           <CartFooter
-            subtotal={subtotal}
-            shippingFee={shippingFee}
+            subtotal={serverCart?.subtotal ?? subtotal}
+            shippingFee={serverCart?.shipping ?? shippingFee}
             isCheckingOut={isCheckingOut}
             step={step}
             onBack={() => { setStep('cart'); setFormError(null); }}

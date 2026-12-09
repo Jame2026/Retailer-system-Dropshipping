@@ -15,6 +15,11 @@ import { StoreProductDetailPage } from './pages/storefront/StoreProductDetailPag
 import { NotFoundPage } from './pages/storefront/NotFoundPage.js';
 import { UserPortalPage } from './pages/storefront/UserPortalPage.js';
 import { CustomerAuthPage } from './pages/storefront/CustomerAuthPage.js';
+import { ShippingPolicyPage } from './pages/storefront/ShippingPolicyPage.js';
+import { RefundPolicyPage } from './pages/storefront/RefundPolicyPage.js';
+import { TermsPage } from './pages/storefront/TermsPage.js';
+import { PrivacyPage } from './pages/storefront/PrivacyPage.js';
+import { ContactPage } from './pages/storefront/ContactPage.js';
 
 import { AdminLoginPage } from './pages/AdminLoginPage.js';
 import { ProfilePage } from './pages/ProfilePage.js';
@@ -44,7 +49,8 @@ export const App: React.FC = () => {
     <AuthProvider>
       <NotificationProvider>
         <CartProvider>
-          <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+          {/* The v6 `future` flags are the default behaviour in react-router v7, so they are gone. */}
+          <BrowserRouter>
             <SavedProductsProvider>
               <Routes>
                 {allowStore && (
@@ -55,6 +61,20 @@ export const App: React.FC = () => {
                       <Route path="/shop/:id" element={<StoreProductDetailPage />} />
                       <Route path="/user" element={<UserPortalPage />} />
                       <Route path="/client" element={<Navigate to="/user" replace />} />
+
+                      {/* Store policies (DS-31). Stripe reviews these during account activation. */}
+                      <Route path="/policies/shipping" element={<ShippingPolicyPage />} />
+                      <Route path="/policies/refunds" element={<RefundPolicyPage />} />
+                      <Route path="/policies/terms" element={<TermsPage />} />
+                      <Route path="/policies/privacy" element={<PrivacyPage />} />
+                      <Route path="/contact" element={<ContactPage />} />
+                      {/* Common alternative URLs, so an external link never 404s. */}
+                      <Route path="/policies" element={<Navigate to="/policies/shipping" replace />} />
+                      <Route path="/shipping" element={<Navigate to="/policies/shipping" replace />} />
+                      <Route path="/returns" element={<Navigate to="/policies/refunds" replace />} />
+                      <Route path="/refunds" element={<Navigate to="/policies/refunds" replace />} />
+                      <Route path="/terms" element={<Navigate to="/policies/terms" replace />} />
+                      <Route path="/privacy" element={<Navigate to="/policies/privacy" replace />} />
                       {mode === 'storefront' && <Route path="*" element={<NotFoundPage />} />}
                     </Route>
                     <Route path="/account/login" element={<CustomerAuthPage />} />
