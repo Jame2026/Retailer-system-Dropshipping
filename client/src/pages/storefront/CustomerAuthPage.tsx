@@ -101,8 +101,8 @@ export const CustomerAuthPage: React.FC = () => {
 
         <div className="px-7 py-6 space-y-5">
           {hasPendingSave && (
-            <div className="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-[#f0faf9] border border-[#0E8478]/25 text-[#0E8478] text-xs font-medium">
-              <Heart className="w-4 h-4 fill-[#0E8478] text-[#0E8478] shrink-0" />
+            <div className="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-[#f0faf9] border border-[#0E8478]/25 text-[#0a6b61] text-xs font-medium">
+              <Heart className="w-4 h-4 fill-[#0E8478] text-[#0a6b61] shrink-0" />
               Sign in to finish saving your selected product.
             </div>
           )}
@@ -130,8 +130,8 @@ export const CustomerAuthPage: React.FC = () => {
 
           <GoogleLoginButton onSession={finishAuth} onError={setError} />
 
-          <p className="text-center text-[11px] text-slate-400 pt-1">
-            <Link to="/" className="text-[#0E8478] hover:underline font-medium">
+          <p className="text-center text-xs text-slate-600 pt-1">
+            <Link to="/" className="text-[#0a6b61] hover:underline font-medium">
               ← Back to Store
             </Link>
           </p>

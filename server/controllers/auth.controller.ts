@@ -80,38 +80,6 @@ export class AuthController {
     }
   }
 
-  static async getMe(req: AuthenticatedRequest, res: Response, next: NextFunction) {
-    try {
-      if (!req.user?.adminId) {
-        return res.status(401).json({ success: false, error: 'Unauthorized' });
-      }
-
-      const user = await (prisma as any).adminUser.findUnique({
-        where: { id: req.user.adminId },
-        select: {
-          id: true,
-          email: true,
-          name: true,
-          role: true,
-          isActive: true,
-          lastLoginAt: true,
-          createdAt: true,
-        },
-      });
-
-      if (!user || !user.isActive) {
-        return res.status(404).json({ success: false, error: 'Admin user not found' });
-      }
-
-      return res.status(200).json({
-        success: true,
-        user,
-      });
-    } catch (error) {
-      return next(error);
-    }
-  }
-
   static async listUsers(req: AuthenticatedRequest, res: Response, next: NextFunction) {
     try {
       const users = await (prisma as any).adminUser.findMany({

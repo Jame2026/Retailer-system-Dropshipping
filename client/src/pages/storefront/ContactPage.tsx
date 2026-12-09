@@ -12,13 +12,13 @@ export const ContactPage: React.FC = () => (
     <PolicySection heading="How to reach us">
       <dl className="grid sm:grid-cols-2 gap-3">
         <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-1">
-          <dt className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-            <Mail className="w-3.5 h-3.5 text-[#0E8478]" /> Email
+          <dt className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-500">
+            <Mail className="w-3.5 h-3.5 text-[#0a6b61]" /> Email
           </dt>
           <dd>
             <a
               href={`mailto:${P.supportEmail}`}
-              className="text-sm font-semibold text-[#0E8478] hover:underline break-all"
+              className="text-sm font-semibold text-[#0a6b61] hover:underline break-all"
             >
               {P.supportEmail}
             </a>
@@ -26,8 +26,8 @@ export const ContactPage: React.FC = () => (
         </div>
 
         <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-1">
-          <dt className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-            <Clock className="w-3.5 h-3.5 text-[#0E8478]" /> Support hours
+          <dt className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-500">
+            <Clock className="w-3.5 h-3.5 text-[#0a6b61]" /> Support hours
           </dt>
           <dd className="text-sm text-slate-700">
             <PolicyValue detail={P.supportHours} />
@@ -35,8 +35,8 @@ export const ContactPage: React.FC = () => (
         </div>
 
         <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-1">
-          <dt className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-            <Phone className="w-3.5 h-3.5 text-[#0E8478]" /> Phone
+          <dt className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-500">
+            <Phone className="w-3.5 h-3.5 text-[#0a6b61]" /> Phone
           </dt>
           <dd className="text-sm text-slate-700">
             <PolicyValue detail={P.supportPhone} />
@@ -44,8 +44,8 @@ export const ContactPage: React.FC = () => (
         </div>
 
         <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-1">
-          <dt className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-            <MapPin className="w-3.5 h-3.5 text-[#0E8478]" /> Registered address
+          <dt className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-500">
+            <MapPin className="w-3.5 h-3.5 text-[#0a6b61]" /> Registered address
           </dt>
           <dd className="text-sm text-slate-700">
             <PolicyValue detail={P.registeredAddress} />
@@ -64,8 +64,8 @@ export const ContactPage: React.FC = () => (
           to="/user?tab=orders"
           className="group rounded-xl border border-slate-200 bg-white p-3.5 hover:border-[#0E8478] transition-colors"
         >
-          <p className="flex items-center gap-1.5 text-sm font-semibold text-slate-900 group-hover:text-[#0E8478]">
-            <PackageSearch className="w-4 h-4 text-[#0E8478]" /> Track or cancel an order
+          <p className="flex items-center gap-1.5 text-sm font-semibold text-slate-900 group-hover:text-[#0a6b61]">
+            <PackageSearch className="w-4 h-4 text-[#0a6b61]" /> Track or cancel an order
           </p>
           <p className="text-xs text-slate-500 mt-1">
             See live status and tracking, and cancel for free within {P.changeWindowHours} hours of
@@ -77,8 +77,8 @@ export const ContactPage: React.FC = () => (
           to="/policies/refunds"
           className="group rounded-xl border border-slate-200 bg-white p-3.5 hover:border-[#0E8478] transition-colors"
         >
-          <p className="flex items-center gap-1.5 text-sm font-semibold text-slate-900 group-hover:text-[#0E8478]">
-            <RotateCcw className="w-4 h-4 text-[#0E8478]" /> Start a return
+          <p className="flex items-center gap-1.5 text-sm font-semibold text-slate-900 group-hover:text-[#0a6b61]">
+            <RotateCcw className="w-4 h-4 text-[#0a6b61]" /> Start a return
           </p>
           <p className="text-xs text-slate-500 mt-1">
             {P.returnWindowDays} days from delivery. Read what qualifies before you ship anything
@@ -115,11 +115,11 @@ export const ContactPage: React.FC = () => (
     <PolicySection heading="Privacy and legal enquiries">
       <p>
         Data access or deletion requests, and anything about our{' '}
-        <NavLink to="/policies/privacy" className="text-[#0E8478] font-semibold hover:underline">
+        <NavLink to="/policies/privacy" className="text-[#0a6b61] font-semibold hover:underline">
           Privacy policy
         </NavLink>{' '}
         or{' '}
-        <NavLink to="/policies/terms" className="text-[#0E8478] font-semibold hover:underline">
+        <NavLink to="/policies/terms" className="text-[#0a6b61] font-semibold hover:underline">
           Terms of Service
         </NavLink>
         , go to the same address — put "Privacy" or "Legal" in the subject line and it will be routed

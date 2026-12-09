@@ -35,13 +35,13 @@ export const StoreUserMenu: React.FC = () => {
           <User className="w-4 h-4" />
         </div>
         <div className="text-xs leading-tight">
-          <span className="text-[11px] text-slate-400 block">Welcome!</span>
+          <span className="text-xs text-slate-600 block">Welcome!</span>
           <div className="flex items-center gap-1 text-slate-700 font-medium">
-            <Link to="/account/login" state={{ from }} className="hover:text-[#0E8478]">
+            <Link to="/account/login" state={{ from }} className="hover:text-[#0a6b61]">
               Sign in
             </Link>
             <span className="text-slate-300">|</span>
-            <Link to="/account/login?mode=register" state={{ from }} className="hover:text-[#0E8478]">
+            <Link to="/account/login?mode=register" state={{ from }} className="hover:text-[#0a6b61]">
               Register
             </Link>
           </div>
@@ -59,36 +59,36 @@ export const StoreUserMenu: React.FC = () => {
         aria-haspopup="menu"
         className="flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-slate-50 transition-colors"
       >
-        <div className="w-8 h-8 rounded-full bg-[#f0faf9] border border-[#0E8478]/25 flex items-center justify-center text-[#0E8478] font-bold text-xs">
+        <div className="w-8 h-8 rounded-full bg-[#f0faf9] border border-[#0E8478]/25 flex items-center justify-center text-[#0a6b61] font-bold text-xs">
           {user.name?.[0]?.toUpperCase() || <User className="w-4 h-4" />}
         </div>
         <div className="text-left leading-tight hidden lg:block">
-          <span className="text-[10px] text-slate-400 block">Account</span>
+          <span className="text-xs text-slate-600 block">Account</span>
           <span className="text-xs font-semibold text-slate-800">{user.name?.split(' ')[0] || 'Shopper'}</span>
         </div>
-        <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`} />
+        <ChevronDown className={`w-3.5 h-3.5 text-slate-600 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
 
       {open && (
         <div role="menu" className="absolute right-0 mt-2 w-52 bg-white border border-slate-200 rounded-xl shadow-lg py-1.5 z-50 animate-fade-in">
           <div className="px-3.5 py-2 border-b border-slate-100">
             <p className="text-xs font-semibold text-slate-900 truncate">{user.name || 'Account'}</p>
-            <p className="text-[11px] text-slate-500 truncate">{user.email}</p>
+            <p className="text-xs text-slate-500 truncate">{user.email}</p>
           </div>
-          <Link role="menuitem" to="/user?tab=orders" onClick={() => setOpen(false)} className="flex items-center gap-2.5 px-3.5 py-2 text-xs text-slate-700 hover:bg-[#f0faf9] hover:text-[#0E8478]">
+          <Link role="menuitem" to="/user?tab=orders" onClick={() => setOpen(false)} className="flex items-center gap-2.5 px-3.5 py-2 text-xs text-slate-700 hover:bg-[#f0faf9] hover:text-[#0a6b61]">
             <Package className="w-3.5 h-3.5" /> My Orders
           </Link>
-          <Link role="menuitem" to="/user?tab=saved" onClick={() => setOpen(false)} className="flex items-center gap-2.5 px-3.5 py-2 text-xs text-slate-700 hover:bg-[#f0faf9] hover:text-[#0E8478]">
+          <Link role="menuitem" to="/user?tab=saved" onClick={() => setOpen(false)} className="flex items-center gap-2.5 px-3.5 py-2 text-xs text-slate-700 hover:bg-[#f0faf9] hover:text-[#0a6b61]">
             <Heart className="w-3.5 h-3.5" /> Saved Items
           </Link>
-          <Link role="menuitem" to="/user?tab=buy-again" onClick={() => setOpen(false)} className="flex items-center gap-2.5 px-3.5 py-2 text-xs text-slate-700 hover:bg-[#f0faf9] hover:text-[#0E8478]">
+          <Link role="menuitem" to="/user?tab=buy-again" onClick={() => setOpen(false)} className="flex items-center gap-2.5 px-3.5 py-2 text-xs text-slate-700 hover:bg-[#f0faf9] hover:text-[#0a6b61]">
             <RefreshCw className="w-3.5 h-3.5" /> Buy Again
           </Link>
-          <Link role="menuitem" to="/user?tab=profile" onClick={() => setOpen(false)} className="flex items-center gap-2.5 px-3.5 py-2 text-xs text-slate-700 hover:bg-[#f0faf9] hover:text-[#0E8478]">
+          <Link role="menuitem" to="/user?tab=profile" onClick={() => setOpen(false)} className="flex items-center gap-2.5 px-3.5 py-2 text-xs text-slate-700 hover:bg-[#f0faf9] hover:text-[#0a6b61]">
             <User className="w-3.5 h-3.5" /> Account Settings
           </Link>
           {env.VITE_APP_MODE === 'all' && user.role !== 'customer' && (
-            <Link role="menuitem" to="/admin" onClick={() => setOpen(false)} className="flex items-center gap-2.5 px-3.5 py-2 text-xs font-semibold text-[#0E8478] hover:bg-[#f0faf9]">
+            <Link role="menuitem" to="/admin" onClick={() => setOpen(false)} className="flex items-center gap-2.5 px-3.5 py-2 text-xs font-semibold text-[#0a6b61] hover:bg-[#f0faf9]">
               <Shield className="w-3.5 h-3.5" /> Admin Portal
             </Link>
           )}

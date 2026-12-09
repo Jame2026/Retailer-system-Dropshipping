@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 export interface LogoProps {
   className?: string;
@@ -17,6 +17,11 @@ export const Logo: React.FC<LogoProps> = ({
   mode = 'admin',
   inverted = false,
 }) => {
+  // The emblem files are not in client/public yet, and a missing one previously
+  // rendered as the browser's broken-image glyph on every page. Fall back to the
+  // wordmark's own initial until the real asset is added.
+  const [emblemFailed, setEmblemFailed] = useState(false);
+
   const iconSizes = {
     sm: 'w-6 h-6',
     md: 'w-8 h-8',
@@ -51,9 +56,9 @@ export const Logo: React.FC<LogoProps> = ({
 
   if (mode === 'storefront') {
     const storeSizes = {
-      sm: { box: 'w-7 h-7 rounded-lg', title: 'text-sm', sub: 'text-[9px]' },
-      md: { box: 'w-9 h-9 rounded-xl', title: 'text-base', sub: 'text-[10px]' },
-      lg: { box: 'w-10 h-10 rounded-xl', title: 'text-lg', sub: 'text-[10px]' },
+      sm: { box: 'w-7 h-7 rounded-lg', title: 'text-sm', sub: 'text-[11px]' },
+      md: { box: 'w-9 h-9 rounded-xl', title: 'text-base', sub: 'text-[11px]' },
+      lg: { box: 'w-10 h-10 rounded-xl', title: 'text-lg', sub: 'text-[11px]' },
       xl: { box: 'w-12 h-12 rounded-2xl', title: 'text-2xl', sub: 'text-xs' },
     }[size];
 
@@ -68,11 +73,18 @@ export const Logo: React.FC<LogoProps> = ({
             inverted ? 'bg-slate-700/60' : 'bg-zinc-900'
           }`}
         >
-          <img
-            src="/voisen-logo-emblem.png"
-            alt="VOISEN Direct Store Logo"
-            className="w-full h-full object-contain p-0.5"
-          />
+          {emblemFailed ? (
+            <span aria-hidden="true" className="font-black text-white leading-none">
+              V
+            </span>
+          ) : (
+            <img
+              src="/voisen-logo-emblem.png"
+              alt="VOISEN Direct Store Logo"
+              onError={() => setEmblemFailed(true)}
+              className="w-full h-full object-contain p-0.5"
+            />
+          )}
         </div>
         {showText && (
           <div className="flex flex-col text-left select-none">

@@ -24,8 +24,8 @@ export const CartFooter: React.FC<CartFooterProps> = ({
           <span className="font-semibold text-slate-900">{formatCurrency(subtotal)}</span>
         </div>
         <div className="flex justify-between">
-          <span>Shipping {subtotal >= FREE_SHIPPING_THRESHOLD && <span className="text-[#0E8478] font-semibold">(Free ${FREE_SHIPPING_THRESHOLD}+)</span>}</span>
-          <span className={`font-semibold ${shippingFee === 0 ? 'text-[#0E8478]' : 'text-slate-900'}`}>
+          <span>Shipping {subtotal >= FREE_SHIPPING_THRESHOLD && <span className="text-[#0a6b61] font-semibold">(Free ${FREE_SHIPPING_THRESHOLD}+)</span>}</span>
+          <span className={`font-semibold ${shippingFee === 0 ? 'text-[#0a6b61]' : 'text-slate-900'}`}>
             {shippingFee === 0 ? 'FREE' : formatCurrency(shippingFee)}
           </span>
         </div>
@@ -52,8 +52,8 @@ export const CartFooter: React.FC<CartFooterProps> = ({
         </button>
       </div>
 
-      <div className="flex items-center justify-center gap-1.5 text-[10px] text-slate-400">
-        <ShieldCheck className="w-3.5 h-3.5 text-[#0E8478]" />
+      <div className="flex items-center justify-center gap-1.5 text-xs text-slate-600">
+        <ShieldCheck className="w-3.5 h-3.5 text-[#0a6b61]" />
         <span>6-Hour Change or Cancel Protection</span>
       </div>
     </div>

@@ -32,7 +32,7 @@ export const UserPortalHeader: React.FC<UserPortalHeaderProps> = ({
           <button
             type="button"
             onClick={() => setIsCartOpen(true)}
-            className="hover:text-[#0E8478] underline-offset-2 hover:underline font-medium"
+            className="hover:text-[#0a6b61] underline-offset-2 hover:underline font-medium"
           >
             {totalCartItems} in cart
           </button>
@@ -60,7 +60,7 @@ export const UserPortalHeader: React.FC<UserPortalHeaderProps> = ({
         )}
         <NavLink
           to="/shop"
-          className="px-3.5 py-2 rounded-lg bg-white border border-slate-200 hover:border-[#0E8478] text-slate-700 hover:text-[#0E8478] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+          className="px-3.5 py-2 rounded-lg bg-white border border-slate-200 hover:border-[#0E8478] text-slate-700 hover:text-[#0a6b61] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
         >
           <span>Shop</span>
           <ArrowRight className="w-3.5 h-3.5" />

@@ -13,19 +13,6 @@ export interface CustomerShippingInfo {
   countryCode: string;
 }
 
-export interface StoredCustomerOrder {
-  id: string;
-  orderNumber: string;
-  totalPrice: number;
-  status: string;
-  holdExpiresAt?: string;
-  createdAt: string;
-  shippingName: string;
-  shippingCity: string;
-  itemCount: number;
-  items: Array<{ title: string; sku: string; quantity: number; price: number }>;
-}
-
 /**
  * Display copy only — mirrors FREE_SHIPPING_THRESHOLD_CENTS / STANDARD_SHIPPING_FEE_CENTS in
  * `server/services/cart.service.ts`, which is the authority for what is actually charged.

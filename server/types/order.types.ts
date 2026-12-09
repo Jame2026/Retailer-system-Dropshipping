@@ -54,25 +54,6 @@ export interface StoreOrderPayload {
   line_items: StoreLineItem[];
 }
 
-export interface OrderInspectionDTO {
-  id: string;
-  externalOrderId: string;
-  orderNumber: string;
-  customerEmail: string;
-  status: string;
-  totalPrice: number;
-  holdExpiresAt: Date;
-  supplierOrderId?: string | null;
-  supplierType?: string | null;
-  items: Array<{
-    title: string;
-    storeSku: string;
-    quantity: number;
-    price: number;
-    mappedSupplierSku?: string | null;
-  }>;
-}
-
 export interface CreateSkuMappingDTO {
   storeSku: string;
   productName: string;

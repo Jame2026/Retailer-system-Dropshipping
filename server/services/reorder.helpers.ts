@@ -1,39 +1,18 @@
 import { AppError } from '../middleware/errorHandler.js';
 import { catalogService, StorefrontProduct } from './catalog.service.js';
+import type { CartLine } from '../shared/contracts.js';
+import type { PreviouslyOrderedProduct as SharedPreviouslyOrderedProduct } from '../shared/contracts.js';
 
 const FALLBACK_PRODUCT_IMAGE =
   'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&q=80';
 export const MAX_CATALOG_LOOKUPS = 24;
 const LOOKUP_BATCH_SIZE = 6;
 
-export interface ReorderCartItem {
-  id: string;
-  sku: string;
-  variantId?: string;
-  variantName?: string;
-  title: string;
-  price: number;
-  originalPrice?: number;
-  image: string;
-  quantity: number;
-  category?: string;
-}
+/** A reorder builds cart lines, so this is the shared cart-line contract. */
+export type ReorderCartItem = CartLine;
 
-export interface PreviouslyOrderedProduct {
-  id: string;
-  sku: string;
-  variantId?: string;
-  variantName?: string;
-  title: string;
-  price: number;
-  originalPrice?: number;
-  image: string;
-  category: string;
-  lastOrderedAt: string;
-  lastOrderNumber: string;
-  timesOrdered: number;
-  totalQuantity: number;
-}
+/** Shared with the storefront. */
+export type PreviouslyOrderedProduct = SharedPreviouslyOrderedProduct;
 
 export interface StoredOrderItemInput {
   externalProductId: string | null;

@@ -1,17 +1,9 @@
 import { CJProductDetail } from '../integrations/cj/cj.product.js';
 import { pricingService } from './pricing.service.js';
+import type { StorefrontProductVariant as SharedStorefrontProductVariant } from '../shared/contracts.js';
 
-export interface StorefrontProductVariant {
-  vid: string;
-  name: string;
-  sku: string;
-  price: number;
-  image?: string;
-  inventory?: number;
-  color?: string;
-  size?: string;
-  attributes?: Record<string, string>;
-}
+/** Shared with the storefront. */
+export type StorefrontProductVariant = SharedStorefrontProductVariant;
 
 export interface StorefrontProduct {
   id: string;

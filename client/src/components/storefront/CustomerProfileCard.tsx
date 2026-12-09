@@ -6,7 +6,7 @@ import { useNotification } from '../../context/NotificationContext.js';
 import { authService } from '../../services/authService.js';
 
 const INPUT_CLASS =
-  'w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#0E8478] focus:ring-2 focus:ring-[#0E8478]/10 transition-colors';
+  'w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 placeholder-slate-500 focus:outline-none focus:border-[#0E8478] focus:ring-2 focus:ring-[#0E8478]/10 transition-colors';
 
 export const CustomerProfileCard: React.FC = () => {
   const { isAuthenticated, user, token, setSession } = useAuth();
@@ -28,7 +28,7 @@ export const CustomerProfileCard: React.FC = () => {
   if (!isAuthenticated || !user) {
     return (
       <div className="py-14 text-center rounded-xl border border-slate-200 bg-white p-8 space-y-3">
-        <User className="w-8 h-8 text-[#0E8478] mx-auto" />
+        <User className="w-8 h-8 text-[#0a6b61] mx-auto" />
         <h3 className="text-sm font-bold text-slate-900">Sign in to manage your account</h3>
         <NavLink
           to="/account/login"
@@ -93,7 +93,7 @@ export const CustomerProfileCard: React.FC = () => {
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <form onSubmit={handleSaveName} className="bg-white rounded-xl border border-slate-200 p-6 space-y-4">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-lg bg-[#f0faf9] text-[#0E8478] flex items-center justify-center">
+          <div className="w-9 h-9 rounded-lg bg-[#f0faf9] text-[#0a6b61] flex items-center justify-center">
             <User className="w-4 h-4" />
           </div>
           <div>
@@ -119,7 +119,7 @@ export const CustomerProfileCard: React.FC = () => {
       <form onSubmit={handleChangePassword} className="bg-white rounded-xl border border-slate-200 p-6 space-y-3.5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-lg bg-[#f0faf9] text-[#0E8478] flex items-center justify-center">
+            <div className="w-9 h-9 rounded-lg bg-[#f0faf9] text-[#0a6b61] flex items-center justify-center">
               <Lock className="w-4 h-4" />
             </div>
             <div>
@@ -130,7 +130,7 @@ export const CustomerProfileCard: React.FC = () => {
           <button
             type="button"
             onClick={() => setShowPasswords((v) => !v)}
-            className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-[#0E8478]"
+            className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-[#0a6b61]"
           >
             {showPasswords ? <><EyeOff className="w-3.5 h-3.5" /> Hide</> : <><Eye className="w-3.5 h-3.5" /> Show</>}
           </button>
@@ -150,14 +150,14 @@ export const CustomerProfileCard: React.FC = () => {
         </div>
 
         {newPassword && (
-          <div className="flex flex-wrap gap-3 text-[11px]">
+          <div className="flex flex-wrap gap-3 text-xs">
             {[
               { ok: hasLen, label: '8+ chars' },
               { ok: hasLetter, label: 'Letters' },
               { ok: hasNumber, label: 'Numbers' },
               { ok: Boolean(confirmPassword) && newPassword === confirmPassword, label: 'Matches' },
             ].map((rule) => (
-              <span key={rule.label} className={`inline-flex items-center gap-1 font-medium ${rule.ok ? 'text-[#0E8478]' : 'text-slate-400'}`}>
+              <span key={rule.label} className={`inline-flex items-center gap-1 font-medium ${rule.ok ? 'text-[#0a6b61]' : 'text-slate-600'}`}>
                 <Check className="w-3 h-3" /> {rule.label}
               </span>
             ))}

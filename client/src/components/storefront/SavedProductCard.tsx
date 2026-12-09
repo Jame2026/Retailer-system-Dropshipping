@@ -35,7 +35,7 @@ export const SavedProductCard: React.FC<SavedProductCardProps> = ({ product }) =
     <div className="group bg-white rounded-xl border border-slate-200 hover:border-[#0E8478]/60 hover:shadow-md transition-all duration-200 flex flex-col justify-between overflow-hidden">
       <div className="relative aspect-square w-full bg-slate-50/70 p-4 overflow-hidden">
         {product.tag && (
-          <span className="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider rounded bg-[#f0faf9] border border-[#0E8478]/25 text-[#0E8478]">
+          <span className="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 text-xs font-semibold uppercase tracking-wider rounded bg-[#f0faf9] border border-[#0E8478]/25 text-[#0a6b61]">
             {product.tag}
           </span>
         )}
@@ -53,7 +53,7 @@ export const SavedProductCard: React.FC<SavedProductCardProps> = ({ product }) =
         <button
           type="button"
           onClick={() => removeSavedProduct(product.id || product.sku)}
-          className="absolute top-2.5 right-2.5 z-10 w-8 h-8 rounded-full bg-white/95 hover:bg-rose-50 text-slate-400 hover:text-rose-600 border border-slate-200 shadow-sm flex items-center justify-center transition-colors"
+          className="absolute top-2.5 right-2.5 z-10 w-8 h-8 rounded-full bg-white/95 hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200 shadow-sm flex items-center justify-center transition-colors"
           title="Remove"
           aria-label="Remove saved product"
         >
@@ -63,10 +63,10 @@ export const SavedProductCard: React.FC<SavedProductCardProps> = ({ product }) =
 
       <div className="p-4 flex flex-col justify-between flex-1 space-y-3">
         <div>
-          <span className="text-[10px] uppercase tracking-wider text-[#0E8478] font-semibold block mb-1 truncate">
+          <span className="text-xs uppercase tracking-wider text-[#0a6b61] font-semibold block mb-1 truncate">
             {formatCategoryLabel(product.category, 'General')}
           </span>
-          <NavLink to={productUrl} className="text-xs font-semibold text-slate-900 line-clamp-2 leading-relaxed hover:text-[#0E8478] transition-colors" title={product.title}>
+          <NavLink to={productUrl} className="text-xs font-semibold text-slate-900 line-clamp-2 leading-relaxed hover:text-[#0a6b61] transition-colors" title={product.title}>
             {product.title}
           </NavLink>
         </div>
@@ -75,7 +75,7 @@ export const SavedProductCard: React.FC<SavedProductCardProps> = ({ product }) =
           <div className="flex flex-col font-mono">
             <span className="text-sm font-bold text-slate-900">{formatCurrency(product.price)}</span>
             {product.originalPrice && product.originalPrice > product.price && (
-              <span className="text-[10px] text-slate-400 line-through">{formatCurrency(product.originalPrice)}</span>
+              <span className="text-xs text-slate-600 line-through">{formatCurrency(product.originalPrice)}</span>
             )}
           </div>
 
@@ -84,7 +84,7 @@ export const SavedProductCard: React.FC<SavedProductCardProps> = ({ product }) =
             onClick={handleAdd}
             disabled={added}
             className={`px-3 py-1.5 rounded-lg font-semibold text-xs flex items-center gap-1.5 transition-colors ${
-              added ? 'bg-[#0E8478] text-white' : 'bg-[#f0faf9] hover:bg-[#0E8478] text-[#0E8478] hover:text-white'
+              added ? 'bg-[#0E8478] text-white' : 'bg-[#f0faf9] hover:bg-[#0E8478] text-[#0a6b61] hover:text-white'
             }`}
           >
             {added ? (

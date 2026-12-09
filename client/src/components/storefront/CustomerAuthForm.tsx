@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Eye, EyeOff, ArrowRight, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
 
 const INPUT_BASE =
-  'w-full px-3.5 py-2.5 text-sm rounded-xl border bg-white text-slate-900 placeholder-slate-400 focus:outline-none transition-colors';
+  'w-full px-3.5 py-2.5 text-sm rounded-xl border bg-white text-slate-900 placeholder-slate-500 focus:outline-none transition-colors';
 
 function fieldClass(touched: boolean, valid: boolean): string {
   if (!touched) return `${INPUT_BASE} border-slate-200 focus:border-[#0E8478] focus:ring-2 focus:ring-[#0E8478]/10`;
@@ -52,11 +52,11 @@ export const CustomerAuthForm: React.FC<CustomerAuthFormProps> = ({
             />
             {touched.name && (
               <span className="absolute right-3 top-1/2 -translate-y-1/2">
-                {validName ? <CheckCircle2 className="w-4 h-4 text-[#0E8478]" /> : <AlertCircle className="w-4 h-4 text-rose-500" />}
+                {validName ? <CheckCircle2 className="w-4 h-4 text-[#0a6b61]" /> : <AlertCircle className="w-4 h-4 text-rose-500" />}
               </span>
             )}
           </div>
-          {touched.name && !validName && <p className="text-[11px] text-rose-500 pl-1">Enter your full name</p>}
+          {touched.name && !validName && <p className="text-xs text-rose-500 pl-1">Enter your full name</p>}
         </div>
       )}
 
@@ -71,11 +71,11 @@ export const CustomerAuthForm: React.FC<CustomerAuthFormProps> = ({
           />
           {touched.email && (
             <span className="absolute right-3 top-1/2 -translate-y-1/2">
-              {validEmail ? <CheckCircle2 className="w-4 h-4 text-[#0E8478]" /> : <AlertCircle className="w-4 h-4 text-rose-500" />}
+              {validEmail ? <CheckCircle2 className="w-4 h-4 text-[#0a6b61]" /> : <AlertCircle className="w-4 h-4 text-rose-500" />}
             </span>
           )}
         </div>
-        {touched.email && !validEmail && <p className="text-[11px] text-rose-500 pl-1">Enter a valid email address</p>}
+        {touched.email && !validEmail && <p className="text-xs text-rose-500 pl-1">Enter a valid email address</p>}
       </div>
 
       <div className="space-y-1">
@@ -99,13 +99,13 @@ export const CustomerAuthForm: React.FC<CustomerAuthFormProps> = ({
             type="button" onClick={() => setShowPass((v) => !v)}
             aria-label={showPass ? 'Hide password' : 'Show password'}
             aria-pressed={showPass}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 transition-colors"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 hover:text-slate-700 transition-colors"
           >
             {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
           </button>
         </div>
         {touched.password && !validPassword && (
-          <p className="text-[11px] text-rose-500 pl-1">
+          <p className="text-xs text-rose-500 pl-1">
             {mode === 'register' ? 'Use at least 8 characters with letters and numbers' : 'Password must be at least 6 characters'}
           </p>
         )}
@@ -114,7 +114,7 @@ export const CustomerAuthForm: React.FC<CustomerAuthFormProps> = ({
             {[1, 2, 3].map((n) => (
               <div key={n} className={`h-1 flex-1 rounded-full transition-colors ${password.length >= n * 4 ? 'bg-[#0E8478]' : 'bg-slate-200'}`} />
             ))}
-            <span className="text-[10px] text-slate-500 ml-1">
+            <span className="text-xs text-slate-500 ml-1">
               {password.length < 8 ? 'Fair' : password.length < 12 ? 'Good' : 'Strong'}
             </span>
           </div>
@@ -140,9 +140,9 @@ export const CustomerAuthForm: React.FC<CustomerAuthFormProps> = ({
       </button>
 
       {mode === 'login' && (
-        <p className="text-center text-[11px] text-slate-400">
+        <p className="text-center text-xs text-slate-600">
           Need help?{' '}
-          <a href="mailto:support@voisen-store.com" className="text-[#0E8478] hover:underline font-medium">
+          <a href="mailto:support@voisen-store.com" className="text-[#0a6b61] hover:underline font-medium">
             Contact support
           </a>
         </p>

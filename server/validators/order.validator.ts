@@ -71,8 +71,6 @@ export const priceCartSchema = z.object({
   items: z.array(checkoutItemSchema).min(1, 'At least one item is required').max(24),
 });
 
-export type CheckoutRequest = z.infer<typeof checkoutSchema>;
-
 export const manualOrderOverrideSchema = z.object({
   orderId: z.string().uuid(),
   action: z.enum(['RELEASE_NOW', 'CANCEL', 'RETRY_DISPATCH', 'SWITCH_SUPPLIER', 'SET_MANUAL_REVIEW']),

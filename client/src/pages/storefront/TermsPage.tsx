@@ -52,7 +52,7 @@ export const TermsPage: React.FC = () => (
       <p>
         Every order is held for <strong>{P.changeWindowHours} hours</strong> before dispatch so you can
         cancel or correct it. See the{' '}
-        <NavLink to="/policies/shipping" className="text-[#0E8478] font-semibold hover:underline">
+        <NavLink to="/policies/shipping" className="text-[#0a6b61] font-semibold hover:underline">
           Shipping policy
         </NavLink>
         .
@@ -76,7 +76,7 @@ export const TermsPage: React.FC = () => (
       <p>
         Delivery times are estimates, not guarantees. Ownership and risk of loss pass to you on
         delivery. Shipping costs, destinations and delivery estimates are set out in the{' '}
-        <NavLink to="/policies/shipping" className="text-[#0E8478] font-semibold hover:underline">
+        <NavLink to="/policies/shipping" className="text-[#0a6b61] font-semibold hover:underline">
           Shipping policy
         </NavLink>
         , which forms part of these terms. Shipping is free on orders of{' '}
@@ -87,7 +87,7 @@ export const TermsPage: React.FC = () => (
     <PolicySection heading="6. Returns and refunds">
       <p>
         Returns are governed by our{' '}
-        <NavLink to="/policies/refunds" className="text-[#0E8478] font-semibold hover:underline">
+        <NavLink to="/policies/refunds" className="text-[#0a6b61] font-semibold hover:underline">
           Returns &amp; Refunds policy
         </NavLink>
         , which also forms part of these terms. Nothing in these terms limits the statutory rights you
@@ -159,7 +159,7 @@ export const TermsPage: React.FC = () => (
     <PolicySection heading="14. Contact">
       <p>
         Questions about these terms:{' '}
-        <a href={`mailto:${P.supportEmail}`} className="text-[#0E8478] font-semibold hover:underline">
+        <a href={`mailto:${P.supportEmail}`} className="text-[#0a6b61] font-semibold hover:underline">
           {P.supportEmail}
         </a>
         .

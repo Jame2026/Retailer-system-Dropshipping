@@ -10,11 +10,7 @@
  * Needs the storefront served at `origin` (default http://localhost:5173), e.g.
  * `npm run dev:store --prefix client` or `npm run preview --prefix client`.
  */
-import { spawn } from 'node:child_process';
-import os from 'node:os';
-import path from 'node:path';
-import fs from 'node:fs';
-import { setTimeout as sleep } from 'node:timers/promises';
+import { openBrowser, sleep } from './lib/cdp.mjs';
 
 const args = process.argv.slice(2);
 const strict = args.includes('--strict');
@@ -39,20 +35,6 @@ const REDIRECTS = [
   { from: '/policies', to: '/policies/shipping' },
 ];
 
-const CHROME =
-  process.env.CHROME_PATH ||
-  [
-    'C:/Program Files/Google/Chrome/Application/chrome.exe',
-    'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
-    '/usr/bin/google-chrome',
-    '/usr/bin/chromium',
-  ].find((p) => fs.existsSync(p));
-
-if (!CHROME) {
-  console.error('no chrome found — set CHROME_PATH');
-  process.exit(2);
-}
-
 try {
   const res = await fetch(origin + '/', { redirect: 'manual' });
   if (!res.ok && res.status < 300) throw new Error(`HTTP ${res.status}`);
@@ -61,58 +43,19 @@ try {
   process.exit(2);
 }
 
-const port = 9600 + Math.floor(Math.random() * 200);
-const profileDir = path.join(os.tmpdir(), `retailer-policy-check-${port}`);
-const chrome = spawn(
-  CHROME,
-  [
-    '--headless',
-    '--disable-gpu',
-    '--no-sandbox',
-    '--no-first-run',
-    '--disable-extensions',
-    `--user-data-dir=${profileDir}`,
-    `--remote-debugging-port=${port}`,
-    'about:blank',
-  ],
-  { stdio: 'ignore' }
-);
-
-const socket = new WebSocket(await waitForTarget(port));
-let id = 0;
-const pending = new Map();
 let consoleErrors = [];
 
-socket.addEventListener('message', (ev) => {
-  const msg = JSON.parse(ev.data);
-  if (msg.id && pending.has(msg.id)) {
-    const { resolve, reject } = pending.get(msg.id);
-    pending.delete(msg.id);
-    msg.error ? reject(new Error(JSON.stringify(msg.error))) : resolve(msg.result);
-    return;
-  }
-  if (msg.method === 'Runtime.exceptionThrown') {
-    consoleErrors.push(msg.params?.exceptionDetails?.text || 'uncaught exception');
-  }
-  if (msg.method === 'Runtime.consoleAPICalled' && msg.params?.type === 'error') {
-    consoleErrors.push((msg.params.args || []).map((a) => a.value ?? a.description ?? '?').join(' '));
-  }
+const { send, close } = await openBrowser({
+  label: 'policy-check',
+  onEvent: (method, params) => {
+    if (method === 'Runtime.exceptionThrown') {
+      consoleErrors.push(params?.exceptionDetails?.text || 'uncaught exception');
+    }
+    if (method === 'Runtime.consoleAPICalled' && params?.type === 'error') {
+      consoleErrors.push((params.args || []).map((a) => a.value ?? a.description ?? '?').join(' '));
+    }
+  },
 });
-
-const send = (method, params = {}) =>
-  new Promise((resolve, reject) => {
-    const callId = ++id;
-    pending.set(callId, { resolve, reject });
-    socket.send(JSON.stringify({ id: callId, method, params }));
-  });
-
-await new Promise((resolve, reject) => {
-  socket.addEventListener('open', resolve, { once: true });
-  socket.addEventListener('error', reject, { once: true });
-});
-
-await send('Page.enable');
-await send('Runtime.enable');
 
 const evaluate = async (expression) => {
   const { result } = await send('Runtime.evaluate', { expression, returnByValue: true });
@@ -201,20 +144,5 @@ if (placeholders.size) {
 
 console.log(failures === 0 ? '\nAll policy page checks passed.\n' : `\n${failures} check(s) failed.\n`);
 
-chrome.kill();
-socket.close();
+close();
 process.exit(failures === 0 ? 0 : 1);
-
-async function waitForTarget(portNum) {
-  for (let i = 0; i < 60; i++) {
-    try {
-      const res = await fetch(`http://127.0.0.1:${portNum}/json/list`);
-      const page = (await res.json()).find((t) => t.type === 'page');
-      if (page?.webSocketDebuggerUrl) return page.webSocketDebuggerUrl;
-    } catch {
-      // chrome not up yet
-    }
-    await sleep(500);
-  }
-  throw new Error('chrome devtools never came up');
-}

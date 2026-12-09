@@ -3,6 +3,18 @@ import { CJProductVariant, CJProductDetail } from './cj.types.js';
 import { formatCategoryBreadcrumb, resolveCjCategoryId } from './cj.category.mapper.js';
 import { parseCjVariantAttributes, parseVariantInventory } from './cj.variant.parser.js';
 
+/**
+ * Shown when a supplier item has no image of its own. An inline SVG rather than a
+ * stock photograph: a photo of an unrelated object presented in a product slot is
+ * a picture of something the shop does not sell.
+ */
+export const PRODUCT_IMAGE_PLACEHOLDER =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E" +
+  "%3Crect width='600' height='600' fill='rgb(241,245,249)'/%3E" +
+  "%3Cg fill='none' stroke='rgb(148,163,184)' stroke-width='12' stroke-linecap='round' stroke-linejoin='round'%3E" +
+  "%3Crect x='195' y='205' width='210' height='190' rx='16'/%3E" +
+  "%3Cpath d='M195 345l55-50 45 40 60-65 50 55'/%3E%3Ccircle cx='258' cy='258' r='18'/%3E%3C/g%3E%3C/svg%3E";
+
 export { resolveCjCategoryId, formatCategoryBreadcrumb };
 
 export function parsePrice(priceVal: any): number {
@@ -70,14 +82,17 @@ export function transformCjListItem(item: any, queryContextCategoryId?: string) 
     sku: item.sku || item.productSku || String(item.id || item.pid),
     title,
     price: pricing.sellingPrice,
-    originalPrice: Math.round(pricing.sellingPrice * 1.6 * 100) / 100,
-    image: item.bigImage || item.productImage || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&q=80',
+    // No originalPrice. CJ does not return a prior selling price, and a "was" price
+    // derived from our own markup is a discount that never happened: the storefront
+    // would show a strikethrough and a percentage off against a figure nobody paid.
+    image: item.bigImage || item.productImage || PRODUCT_IMAGE_PLACEHOLDER,
     tag,
     isTrending: Boolean(item.isHot || matchesUsTrending),
     isPopular: Boolean(matchesUsTrending || item.isHot),
     category,
     brand: 'CJ Factory Wholesale',
-    rating: 4.8,
+    // No rating. CJ's list endpoint returns none, and a constant shown as a star
+    // rating is invented social proof on every product in the catalogue.
     supplierPid: String(item.id || item.pid),
     wholesaleCost,
   };

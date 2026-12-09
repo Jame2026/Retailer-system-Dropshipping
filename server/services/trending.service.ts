@@ -7,12 +7,6 @@ export interface TrendingTopic {
   relatedQuery?: string;
 }
 
-export interface TrendingResult {
-  geo: string;
-  topics: TrendingTopic[];
-  fetchedAt: string;
-}
-
 // Parse Google Trends RSS XML without a DOM parser (Node built-in)
 function parseRss(xml: string): TrendingTopic[] {
   const items: TrendingTopic[] = [];
@@ -53,11 +47,9 @@ async function productsForKeyword(keyword: string) {
       sku: item.sku,
       title: item.title,
       price: item.price,
-      originalPrice: item.originalPrice,
       image: item.image,
       category: item.category || 'General',
       tag: 'Trending',
-      rating: item.rating || 4.8,
     }));
   } catch {
     return [];

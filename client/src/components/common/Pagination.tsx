@@ -119,7 +119,7 @@ export const Pagination: React.FC<PaginationProps> = ({
                 {pNum}
               </button>
             ) : (
-              <span key={idx} className="px-1 text-slate-400">
+              <span key={idx} className="px-1 text-slate-600">
                 {pNum}
               </span>
             )

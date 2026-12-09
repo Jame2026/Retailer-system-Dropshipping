@@ -40,7 +40,7 @@ export class CatalogService {
         isPopular: Boolean(item.isPopular),
         category: item.category || 'General',
         brand: item.brand || 'CJ Factory Wholesale',
-        rating: item.rating || 4.8,
+        rating: item.rating,
         wholesaleCost: item.wholesaleCost,
         inStock: true,
       }));
@@ -108,7 +108,13 @@ export class CatalogService {
             break;
           case 'featured':
           default:
-            products.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+            // Was a sort on rating, but every rating was the same hard-coded 4.8, so it
+            // ordered nothing. Use the supplier's own trending/popular flags instead.
+            products.sort(
+              (a, b) =>
+                (Number(b.isTrending) + Number(b.isPopular)) -
+                (Number(a.isTrending) + Number(a.isPopular))
+            );
             break;
         }
       }

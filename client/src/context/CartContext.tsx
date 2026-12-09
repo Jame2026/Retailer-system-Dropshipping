@@ -1,17 +1,8 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import type { CartLine } from '../../../server/shared/contracts.js';
 
-export interface CartItem {
-  id: string;
-  sku: string;
-  variantId?: string;
-  variantName?: string;
-  title: string;
-  price: number;
-  originalPrice?: number;
-  image: string;
-  quantity: number;
-  category?: string;
-}
+/** The cart line contract the API speaks. One definition, shared. */
+export type CartItem = CartLine;
 
 interface CartContextValue {
   cart: CartItem[];

@@ -78,7 +78,7 @@ export const BuyAgainGrid: React.FC = () => {
   if (products.length === 0) {
     return (
       <div className="text-center py-14 bg-white rounded-xl border border-slate-200 p-8 space-y-3">
-        <Package className="w-8 h-8 text-slate-400 mx-auto" />
+        <Package className="w-8 h-8 text-slate-600 mx-auto" />
         <h3 className="text-sm font-bold text-slate-900">No past items yet</h3>
         <Link
           to="/shop"
@@ -103,7 +103,7 @@ export const BuyAgainGrid: React.FC = () => {
             className="group bg-white rounded-xl border border-slate-200 hover:border-[#0E8478]/60 hover:shadow-md transition-all duration-200 flex flex-col justify-between overflow-hidden"
           >
             <Link to={productUrl} className="relative aspect-square w-full bg-slate-50/70 p-4 overflow-hidden block">
-              <span className="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 text-[10px] font-semibold rounded bg-white/95 text-slate-700 border border-slate-200">
+              <span className="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 text-xs font-semibold rounded bg-white/95 text-slate-700 border border-slate-200">
                 {item.timesOrdered}× ordered
               </span>
               <img
@@ -122,22 +122,22 @@ export const BuyAgainGrid: React.FC = () => {
             <div className="p-4 flex flex-col justify-between flex-1 space-y-3">
               <div>
                 <div className="flex items-center justify-between gap-2 mb-1">
-                  <span className="text-[10px] uppercase tracking-wider text-[#0E8478] font-semibold truncate">
+                  <span className="text-xs uppercase tracking-wider text-[#0a6b61] font-semibold truncate">
                     {formatCategoryLabel(item.category, 'General')}
                   </span>
-                  <span className="text-[10px] text-slate-400 shrink-0">
+                  <span className="text-xs text-slate-600 shrink-0">
                     {new Date(item.lastOrderedAt).toLocaleDateString()}
                   </span>
                 </div>
                 <Link
                   to={productUrl}
-                  className="text-xs font-semibold text-slate-900 line-clamp-2 leading-relaxed hover:text-[#0E8478] transition-colors"
+                  className="text-xs font-semibold text-slate-900 line-clamp-2 leading-relaxed hover:text-[#0a6b61] transition-colors"
                   title={item.title}
                 >
                   {item.title}
                 </Link>
                 {item.variantName && (
-                  <p className="text-[11px] text-slate-500 mt-1 truncate">
+                  <p className="text-xs text-slate-500 mt-1 truncate">
                     {item.variantName}
                   </p>
                 )}
@@ -149,7 +149,7 @@ export const BuyAgainGrid: React.FC = () => {
                     {formatCurrency(item.price)}
                   </span>
                   {item.originalPrice && item.originalPrice > item.price && (
-                    <span className="text-[10px] text-slate-400 line-through">
+                    <span className="text-xs text-slate-600 line-through">
                       {formatCurrency(item.originalPrice)}
                     </span>
                   )}
@@ -162,7 +162,7 @@ export const BuyAgainGrid: React.FC = () => {
                   className={`px-3 py-1.5 rounded-lg font-semibold text-xs flex items-center gap-1.5 transition-colors ${
                     isAdded
                       ? 'bg-[#0E8478] text-white'
-                      : 'bg-[#f0faf9] hover:bg-[#0E8478] text-[#0E8478] hover:text-white'
+                      : 'bg-[#f0faf9] hover:bg-[#0E8478] text-[#0a6b61] hover:text-white'
                   }`}
                 >
                   {isAdded ? (

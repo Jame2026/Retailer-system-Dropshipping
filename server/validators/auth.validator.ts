@@ -81,8 +81,6 @@ export const updateSettingsSchema = z
   .strict()
   .partial();
 
-export type UpdateSettingsInput = z.infer<typeof updateSettingsSchema>;
-
 export const STAFF_ROLES = ['superadmin', 'operator', 'support'] as const;
 
 export const registerStaffSchema = z.object({

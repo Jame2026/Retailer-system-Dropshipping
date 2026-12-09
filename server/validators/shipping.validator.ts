@@ -15,5 +15,3 @@ export const calculateFreightSchema = z.object({
     )
     .min(1),
 });
-
-export type CalculateFreightInput = z.infer<typeof calculateFreightSchema>;

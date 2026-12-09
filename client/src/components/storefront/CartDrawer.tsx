@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { useCart } from '../../context/CartContext.js';
 import { useAuth } from '../../context/AuthContext.js';
 import { useNotification } from '../../context/NotificationContext.js';
@@ -74,17 +74,50 @@ export const CartDrawer: React.FC = () => {
     }
   }, [setIsCartOpen, createdOrder, cart.length]);
 
+  const panelRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     if (!isCartOpen) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+
+    // aria-modal tells a screen reader the rest of the page is inert, so focus has to
+    // actually behave that way: move it in, keep Tab inside, and hand it back on close.
+    const opener = document.activeElement as HTMLElement | null;
+    const focusables = () =>
+      Array.from(
+        panelRef.current?.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        ) ?? []
+      ).filter((el) => el.offsetParent !== null);
+
+    focusables()[0]?.focus();
+
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') handleClose();
+      if (e.key === 'Escape') {
+        handleClose();
+        return;
+      }
+      if (e.key !== 'Tab') return;
+      const items = focusables();
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement as HTMLElement | null;
+      if (e.shiftKey && (active === first || !panelRef.current?.contains(active))) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && active === last) {
+        e.preventDefault();
+        first.focus();
+      }
     };
+
     window.addEventListener('keydown', onKey);
     return () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKey);
+      opener?.focus?.();
     };
   }, [isCartOpen, handleClose]);
 
@@ -132,10 +165,13 @@ export const CartDrawer: React.FC = () => {
     <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label="Shopping Cart">
       <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm animate-backdrop-in" onClick={handleClose} />
 
-      <div className="relative w-full max-w-md bg-white text-slate-900 h-full shadow-2xl flex flex-col z-10 border-l border-slate-200 animate-drawer-in">
+      <div
+        ref={panelRef}
+        className="relative w-full max-w-md bg-white text-slate-900 h-full shadow-2xl flex flex-col z-10 border-l border-slate-200 animate-drawer-in"
+      >
         <div className="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between bg-[#F8FAFC]">
           <div className="flex items-center gap-2.5">
-            <ShoppingBag className="w-5 h-5 text-[#0E8478]" />
+            <ShoppingBag className="w-5 h-5 text-[#0a6b61]" />
             <h3 className="font-bold text-sm uppercase tracking-wider text-slate-900">
               {createdOrder ? 'Order Confirmed' : step === 'checkout' ? 'Checkout' : `Cart (${totalItems})`}
             </h3>
@@ -144,7 +180,7 @@ export const CartDrawer: React.FC = () => {
             type="button"
             onClick={handleClose}
             aria-label="Close cart drawer"
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 hover:bg-slate-200/60 transition-colors"
+            className="p-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -153,11 +189,11 @@ export const CartDrawer: React.FC = () => {
         {cart.length > 0 && !createdOrder && (
           <div className="px-5 py-2.5 bg-[#f0faf9] border-b border-[#0E8478]/15 space-y-1.5">
             <div className="flex items-center gap-2 text-xs font-medium text-slate-700">
-              <Truck className="w-3.5 h-3.5 text-[#0E8478] shrink-0" />
+              <Truck className="w-3.5 h-3.5 text-[#0a6b61] shrink-0" />
               {remainingForFree === 0 ? (
-                <span className="text-[#0E8478] font-semibold">You&apos;ve unlocked FREE tracked shipping!</span>
+                <span className="text-[#0a6b61] font-semibold">You&apos;ve unlocked FREE tracked shipping!</span>
               ) : (
-                <span>Add <strong className="text-[#0E8478]">{formatCurrency(remainingForFree)}</strong> more for FREE shipping</span>
+                <span>Add <strong className="text-[#0a6b61]">{formatCurrency(remainingForFree)}</strong> more for FREE shipping</span>
               )}
             </div>
             <div className="w-full h-1.5 rounded-full bg-white border border-[#0E8478]/20 overflow-hidden">
@@ -178,7 +214,7 @@ export const CartDrawer: React.FC = () => {
               onContinue={handleClose}
             />
           ) : cart.length === 0 ? (
-            <div className="py-20 text-center text-slate-400 space-y-3">
+            <div className="py-20 text-center text-slate-600 space-y-3">
               <ShoppingBag className="w-12 h-12 mx-auto text-slate-300 stroke-[1.5]" />
               <p className="text-sm font-semibold text-slate-700">Your cart is empty</p>
               <p className="text-xs text-slate-500">Browse our catalog and add items to order.</p>

@@ -129,7 +129,6 @@ export const HOLD_BUFFER_HOURS = 6;
 
 export const DEFAULT_MARKUP_MULTIPLIER = 2.5;
 export const DEFAULT_SHIPPING_BUFFER_USD = 3.0;
-export const DEFAULT_SHIPPING_COST_USD = 3.5;
 export const FALLBACK_PRODUCT_IMAGE =
   'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&q=80';
 

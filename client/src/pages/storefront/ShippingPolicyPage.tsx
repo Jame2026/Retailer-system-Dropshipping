@@ -47,7 +47,7 @@ export const ShippingPolicyPage: React.FC = () => (
       </p>
       <p>
         Cancel or review an order from{' '}
-        <NavLink to="/user?tab=orders" className="text-[#0E8478] font-semibold hover:underline">
+        <NavLink to="/user?tab=orders" className="text-[#0a6b61] font-semibold hover:underline">
           your orders page
         </NavLink>
         .
@@ -91,7 +91,7 @@ export const ShippingPolicyPage: React.FC = () => (
     <PolicySection heading="Tracking">
       <p>
         We email a tracking number as soon as the carrier scans your parcel, and it also appears on{' '}
-        <NavLink to="/user?tab=orders" className="text-[#0E8478] font-semibold hover:underline">
+        <NavLink to="/user?tab=orders" className="text-[#0a6b61] font-semibold hover:underline">
           your orders page
         </NavLink>
         . Tracking can take a few days to show its first movement — that is normal and does not mean
@@ -118,11 +118,11 @@ export const ShippingPolicyPage: React.FC = () => (
     <PolicySection heading="Lost, late or damaged parcels">
       <p>
         If tracking has not moved for 10 business days, or your parcel arrives damaged, email us at{' '}
-        <a href={`mailto:${P.supportEmail}`} className="text-[#0E8478] font-semibold hover:underline">
+        <a href={`mailto:${P.supportEmail}`} className="text-[#0a6b61] font-semibold hover:underline">
           {P.supportEmail}
         </a>{' '}
         with your order number and, for damage, a photo. We will replace or refund it — see our{' '}
-        <NavLink to="/policies/refunds" className="text-[#0E8478] font-semibold hover:underline">
+        <NavLink to="/policies/refunds" className="text-[#0a6b61] font-semibold hover:underline">
           Returns &amp; Refunds policy
         </NavLink>
         .

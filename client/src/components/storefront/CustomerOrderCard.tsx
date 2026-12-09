@@ -31,7 +31,7 @@ const STATUS_STYLES: Record<string, string> = {
   PENDING_PAYMENT: 'bg-slate-100 text-slate-700 border-slate-300',
   PENDING_HOLD: 'bg-amber-50 text-amber-800 border-amber-200',
   HOLD_EXPIRED: 'bg-orange-50 text-orange-800 border-orange-200',
-  PROCESSING: 'bg-[#f0faf9] text-[#0E8478] border-[#0E8478]/25',
+  PROCESSING: 'bg-[#f0faf9] text-[#0a6b61] border-[#0E8478]/25',
   DISPATCHED_TO_SUPPLIER: 'bg-emerald-50 text-emerald-800 border-emerald-200',
   SUPPLIER_PROCESSING: 'bg-teal-50 text-teal-800 border-teal-200',
   SHIPPED: 'bg-teal-50 text-teal-800 border-teal-200',
@@ -73,15 +73,15 @@ export const CustomerOrderCard: React.FC<CustomerOrderCardProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <span className="font-mono font-bold text-sm text-slate-900">{order.orderNumber}</span>
-          <span className="text-xs text-slate-400 ml-2">{new Date(order.createdAt).toLocaleString()}</span>
+          <span className="text-xs text-slate-600 ml-2">{new Date(order.createdAt).toLocaleString()}</span>
         </div>
         <div className="flex items-center gap-2">
           {holdRemaining && (
-            <span className="text-[11px] font-medium text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+            <span className="text-xs font-medium text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
               {holdRemaining}
             </span>
           )}
-          <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${statusClass}`}>
+          <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold border ${statusClass}`}>
             {order.status.replace(/_/g, ' ')}
           </span>
         </div>
@@ -96,13 +96,13 @@ export const CustomerOrderCard: React.FC<CustomerOrderCardProps> = ({
             <div key={idx} className="flex items-center justify-between gap-3 py-1">
               <div className="min-w-0 flex-1">
                 {productSlug ? (
-                  <NavLink to={`/shop/${encodeURIComponent(productSlug)}`} className="font-semibold text-slate-800 hover:text-[#0E8478] transition-colors">
+                  <NavLink to={`/shop/${encodeURIComponent(productSlug)}`} className="font-semibold text-slate-800 hover:text-[#0a6b61] transition-colors">
                     {item.quantity}× {item.title}
                   </NavLink>
                 ) : (
                   <span>{item.quantity}× {item.title}</span>
                 )}
-                {item.variantTitle && <span className="text-[11px] text-slate-400 ml-1.5">({item.variantTitle})</span>}
+                {item.variantTitle && <span className="text-xs text-slate-600 ml-1.5">({item.variantTitle})</span>}
               </div>
               <div className="flex items-center gap-3 shrink-0">
                 <span className="font-mono text-slate-800">{formatCurrency(item.price * item.quantity)}</span>
@@ -110,7 +110,7 @@ export const CustomerOrderCard: React.FC<CustomerOrderCardProps> = ({
                   type="button"
                   onClick={() => onBuyAgainItem(order.id, item, idx)}
                   disabled={isItemBusy || isOrderReordering}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-[#0E8478] hover:border-[#0E8478] hover:text-white text-slate-700 text-[11px] font-semibold disabled:opacity-50 transition-colors"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-[#0E8478] hover:border-[#0E8478] hover:text-white text-slate-700 text-xs font-semibold disabled:opacity-50 transition-colors"
                 >
                   <RotateCcw className={`w-3 h-3 ${isItemBusy ? 'animate-spin' : ''}`} />
                   {isItemBusy ? 'Adding...' : 'Buy Again'}
@@ -123,12 +123,12 @@ export const CustomerOrderCard: React.FC<CustomerOrderCardProps> = ({
 
       <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
         <span className="text-slate-500 flex items-center gap-1.5">
-          <Clock className="w-3.5 h-3.5 text-[#0E8478]" />
+          <Clock className="w-3.5 h-3.5 text-[#0a6b61]" />
           Ship to: {order.shippingName}{order.shippingCity ? ` (${order.shippingCity})` : ''}
         </span>
         <div className="flex items-center gap-3">
           {tracking && (
-            <a href={trackingHref} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[#0E8478] hover:underline font-mono font-semibold">
+            <a href={trackingHref} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[#0a6b61] hover:underline font-mono font-semibold">
               <Truck className="w-3.5 h-3.5" /> {tracking.trackingNumber} <ExternalLink className="w-3 h-3" />
             </a>
           )}

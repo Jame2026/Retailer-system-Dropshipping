@@ -1,20 +1,10 @@
 import { env } from '../config/env.js';
 import { prisma } from '../database/client.js';
 import { logger } from '../utils/logger.js';
+import type { AppSettings as SharedAppSettings } from '../shared/contracts.js';
 
-export interface AppSettings {
-  'auth.otpLength': number;
-  'auth.otpStepSeconds': number;
-  'auth.otpWindowSteps': number;
-  'auth.otpSessionTtlMinutes': number;
-  'auth.requireOtp': boolean;
-  'rateLimit.api.windowSec': number;
-  'rateLimit.api.max': number;
-  'rateLimit.login.windowSec': number;
-  'rateLimit.login.max': number;
-  'rateLimit.otp.windowSec': number;
-  'rateLimit.otp.max': number;
-}
+/** Shared with the admin client. */
+export type AppSettings = SharedAppSettings;
 
 export type SettingKey = keyof AppSettings;
 export type SettingValue = number | boolean;

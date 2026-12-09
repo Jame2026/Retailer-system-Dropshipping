@@ -1,5 +1,6 @@
 import apiClient from './api.client.js';
 import { ApiResponse } from '../types/api.types.js';
+import type { AppSettings } from '../../../server/shared/contracts.js';
 
 export interface AdminProfile {
   id: string;
@@ -28,19 +29,8 @@ export interface AuthSession {
   user: AdminProfile;
 }
 
-export interface DynamicSettings {
-  'auth.otpLength': number;
-  'auth.otpStepSeconds': number;
-  'auth.otpWindowSteps': number;
-  'auth.otpSessionTtlMinutes': number;
-  'auth.requireOtp': boolean;
-  'rateLimit.api.windowSec': number;
-  'rateLimit.api.max': number;
-  'rateLimit.login.windowSec': number;
-  'rateLimit.login.max': number;
-  'rateLimit.otp.windowSec': number;
-  'rateLimit.otp.max': number;
-}
+/** Shared with the API. */
+export type DynamicSettings = AppSettings;
 
 export const authService = {
 

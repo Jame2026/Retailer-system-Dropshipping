@@ -1,33 +1,17 @@
 import { apiClient } from './api.client.js';
+import type { CartItem } from '../context/CartContext.js';
+import type { PreviouslyOrderedProduct as SharedPreviouslyOrderedProduct } from '../../../server/shared/contracts.js';
 
-export interface ReorderCartItem {
-  id: string;
-  sku: string;
-  variantId?: string;
-  variantName?: string;
-  title: string;
-  price: number;
-  originalPrice?: number;
-  image: string;
-  quantity: number;
-  category?: string;
-}
+/**
+ * A reorder produces cart lines, so this is the cart's own item shape. It was a
+ * byte-identical copy; an alias keeps the name this module's callers use while
+ * leaving one definition to maintain. `import type` emits no runtime import, so
+ * the service still does not pull in the React context.
+ */
+export type ReorderCartItem = CartItem;
 
-export interface PreviouslyOrderedProduct {
-  id: string;
-  sku: string;
-  variantId?: string;
-  variantName?: string;
-  title: string;
-  price: number;
-  originalPrice?: number;
-  image: string;
-  category: string;
-  lastOrderedAt: string;
-  lastOrderNumber: string;
-  timesOrdered: number;
-  totalQuantity: number;
-}
+/** Shared with the API. */
+export type PreviouslyOrderedProduct = SharedPreviouslyOrderedProduct;
 
 export interface ReorderOrderResult {
   orderId: string;

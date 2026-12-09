@@ -73,8 +73,21 @@ body {
   .py-0\.2 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
 }
 
+/*
+ * The named list below only covered this file's own animations, which left Tailwind's
+ * built-ins (animate-pulse, animate-spin) and every transition-* utility still moving.
+ * The catch-all handles those. It costs nothing for anyone who has not asked for less
+ * motion, so it is not scoped to one surface.
+ */
 @media (prefers-reduced-motion: reduce) {
   .animate-shimmer,.animate-backdrop-in,.animate-card-modal,.animate-scale-up,
   .animate-drawer-in,.animate-page-in,.animate-fade-up,.animate-slide-up,
   .animate-fade-in { animation: none; }
+
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

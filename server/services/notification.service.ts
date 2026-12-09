@@ -1,15 +1,8 @@
 import { prisma } from '../database/client.js';
+import type { AdminNotification as SharedAdminNotification } from '../shared/contracts.js';
 
-export interface AdminNotification {
-  id: string;
-  type: 'order' | 'alert' | 'shipping' | 'sourcing';
-  severity: 'info' | 'success' | 'warning' | 'error';
-  title: string;
-  message: string;
-  link: string;
-  createdAt: string;
-  read: boolean;
-}
+/** Shared with the admin client. */
+export type AdminNotification = SharedAdminNotification;
 
 export interface NotificationsFeed {
   items: AdminNotification[];

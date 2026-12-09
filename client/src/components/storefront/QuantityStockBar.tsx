@@ -73,7 +73,7 @@ export const QuantityStockBar: React.FC<QuantityStockBarProps> = ({
             value={draft}
             onChange={(e) => handleInputChange(e.target.value)}
             onBlur={commitDraft}
-            className="w-11 text-center text-xs font-mono font-bold bg-transparent text-slate-900 focus:outline-none"
+            className="w-11 text-center text-xs font-mono font-bold bg-transparent text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0E8478] focus-visible:ring-offset-1 rounded-md"
           />
           <button
             type="button"
@@ -87,7 +87,7 @@ export const QuantityStockBar: React.FC<QuantityStockBarProps> = ({
         </div>
       </div>
 
-      <div className="flex items-center gap-2 text-[11px]">
+      <div className="flex items-center gap-2 text-xs">
         {quantity > 1 && !isOutOfStock && (
           <span className="font-mono font-bold text-slate-700">
             Total: {formatCurrency(unitPrice * quantity)}

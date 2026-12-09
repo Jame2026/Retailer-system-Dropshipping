@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext.js';
 import { NotificationProvider } from './context/NotificationContext.js';
@@ -7,31 +7,47 @@ import { SavedProductsProvider } from './context/SavedProductsContext.js';
 import { ProtectedRoute } from './components/auth/ProtectedRoute.js';
 import { env } from './config/env.js';
 
-import { AdminLayout } from './components/layout/AdminLayout.js';
+// Eager: the shopping funnel itself. These are what a first visit paints, so putting
+// them behind a dynamic import would add a round trip to the page we most want fast.
 import { StorefrontLayout } from './components/layout/StorefrontLayout.js';
 import { StorefrontHomePage } from './pages/storefront/StorefrontHomePage.js';
 import { StorefrontCatalogPage } from './pages/storefront/StorefrontCatalogPage.js';
 import { StoreProductDetailPage } from './pages/storefront/StoreProductDetailPage.js';
 import { NotFoundPage } from './pages/storefront/NotFoundPage.js';
-import { UserPortalPage } from './pages/storefront/UserPortalPage.js';
-import { CustomerAuthPage } from './pages/storefront/CustomerAuthPage.js';
-import { ShippingPolicyPage } from './pages/storefront/ShippingPolicyPage.js';
-import { RefundPolicyPage } from './pages/storefront/RefundPolicyPage.js';
-import { TermsPage } from './pages/storefront/TermsPage.js';
-import { PrivacyPage } from './pages/storefront/PrivacyPage.js';
-import { ContactPage } from './pages/storefront/ContactPage.js';
 
-import { AdminLoginPage } from './pages/AdminLoginPage.js';
-import { ProfilePage } from './pages/ProfilePage.js';
-import { DashboardPage } from './pages/DashboardPage.js';
-import { OrdersPage } from './pages/OrdersPage.js';
-import { OrderDetailPage } from './pages/OrderDetailPage.js';
-import { CatalogPage } from './pages/CatalogPage.js';
-import { PricingRulesPage } from './pages/PricingRulesPage.js';
-import { SourcingPage } from './pages/SourcingPage.js';
-import { CjProductsPage } from './pages/CjProductsPage.js';
-import { ShippingPage } from './pages/ShippingPage.js';
-import { SettingsPage } from './pages/SettingsPage.js';
+// Lazy: everything a shopper does not need in order to browse and buy. The admin
+// surface alone is eleven pages; shipping it to every customer was most of the bundle.
+const UserPortalPage = lazy(() => import('./pages/storefront/UserPortalPage.js').then((m) => ({ default: m.UserPortalPage })));
+const CustomerAuthPage = lazy(() => import('./pages/storefront/CustomerAuthPage.js').then((m) => ({ default: m.CustomerAuthPage })));
+const ShippingPolicyPage = lazy(() => import('./pages/storefront/ShippingPolicyPage.js').then((m) => ({ default: m.ShippingPolicyPage })));
+const RefundPolicyPage = lazy(() => import('./pages/storefront/RefundPolicyPage.js').then((m) => ({ default: m.RefundPolicyPage })));
+const TermsPage = lazy(() => import('./pages/storefront/TermsPage.js').then((m) => ({ default: m.TermsPage })));
+const PrivacyPage = lazy(() => import('./pages/storefront/PrivacyPage.js').then((m) => ({ default: m.PrivacyPage })));
+const ContactPage = lazy(() => import('./pages/storefront/ContactPage.js').then((m) => ({ default: m.ContactPage })));
+
+const AdminLayout = lazy(() => import('./components/layout/AdminLayout.js').then((m) => ({ default: m.AdminLayout })));
+const AdminLoginPage = lazy(() => import('./pages/AdminLoginPage.js').then((m) => ({ default: m.AdminLoginPage })));
+const ProfilePage = lazy(() => import('./pages/ProfilePage.js').then((m) => ({ default: m.ProfilePage })));
+const DashboardPage = lazy(() => import('./pages/DashboardPage.js').then((m) => ({ default: m.DashboardPage })));
+const OrdersPage = lazy(() => import('./pages/OrdersPage.js').then((m) => ({ default: m.OrdersPage })));
+const OrderDetailPage = lazy(() => import('./pages/OrderDetailPage.js').then((m) => ({ default: m.OrderDetailPage })));
+const CatalogPage = lazy(() => import('./pages/CatalogPage.js').then((m) => ({ default: m.CatalogPage })));
+const PricingRulesPage = lazy(() => import('./pages/PricingRulesPage.js').then((m) => ({ default: m.PricingRulesPage })));
+const SourcingPage = lazy(() => import('./pages/SourcingPage.js').then((m) => ({ default: m.SourcingPage })));
+const CjProductsPage = lazy(() => import('./pages/CjProductsPage.js').then((m) => ({ default: m.CjProductsPage })));
+const ShippingPage = lazy(() => import('./pages/ShippingPage.js').then((m) => ({ default: m.ShippingPage })));
+const SettingsPage = lazy(() => import('./pages/SettingsPage.js').then((m) => ({ default: m.SettingsPage })));
+
+/**
+ * Shown while a lazy route's chunk arrives. It reserves the viewport height rather
+ * than collapsing, so swapping it for the real page does not shift the layout.
+ */
+const RouteFallback: React.FC = () => (
+  <div className="min-h-screen flex items-center justify-center bg-white" role="status" aria-live="polite">
+    <span className="sr-only">Loading</span>
+    <span className="w-6 h-6 rounded-full border-2 border-slate-200 border-t-[#0E8478] animate-spin" aria-hidden="true" />
+  </div>
+);
 
 export const App: React.FC = () => {
   const mode = env.VITE_APP_MODE;
@@ -52,6 +68,7 @@ export const App: React.FC = () => {
           {/* The v6 `future` flags are the default behaviour in react-router v7, so they are gone. */}
           <BrowserRouter>
             <SavedProductsProvider>
+              <Suspense fallback={<RouteFallback />}>
               <Routes>
                 {allowStore && (
                   <>
@@ -111,6 +128,7 @@ export const App: React.FC = () => {
                   </Route>
                 ) : null}
               </Routes>
+              </Suspense>
             </SavedProductsProvider>
           </BrowserRouter>
         </CartProvider>

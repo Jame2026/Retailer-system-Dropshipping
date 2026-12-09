@@ -15,7 +15,7 @@ export const NotFoundPage: React.FC = () => {
   return (
     <main className="flex-1 flex items-center justify-center px-4 py-20 bg-[#F8FAFC]">
       <div className="max-w-md w-full bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-5 shadow-sm">
-        <span className="inline-block px-3 py-1 rounded-full bg-[#f0faf9] border border-[#0E8478]/20 text-[#0E8478] text-xs font-bold">
+        <span className="inline-block px-3 py-1 rounded-full bg-[#f0faf9] border border-[#0E8478]/20 text-[#0a6b61] text-xs font-bold">
           404 · Not Found
         </span>
         <div className="space-y-1.5">
@@ -25,14 +25,14 @@ export const NotFoundPage: React.FC = () => {
           </p>
         </div>
 
-        <form onSubmit={handleSearch} className="flex rounded-lg border border-slate-200 overflow-hidden focus-within:border-[#0E8478]">
+        <form onSubmit={handleSearch} className="flex rounded-lg border border-slate-200 overflow-hidden focus-within:border-[#0E8478] focus-within:ring-2 focus-within:ring-[#0E8478]/30">
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search products instead..."
             aria-label="Search products"
-            className="flex-1 px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none"
+            className="flex-1 px-3 py-2 text-xs text-slate-900 placeholder-slate-500 focus:outline-none"
           />
           <button
             type="submit"
@@ -46,7 +46,7 @@ export const NotFoundPage: React.FC = () => {
         <div className="flex flex-wrap justify-center gap-2.5">
           <NavLink
             to="/"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-200 hover:border-[#0E8478] text-slate-700 hover:text-[#0E8478] text-xs font-semibold transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-200 hover:border-[#0E8478] text-slate-700 hover:text-[#0a6b61] text-xs font-semibold transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" /> Back Home
           </NavLink>

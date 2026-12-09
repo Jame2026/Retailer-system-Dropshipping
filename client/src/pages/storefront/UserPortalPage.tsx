@@ -95,7 +95,7 @@ export const UserPortalPage: React.FC = () => {
               type="button"
               onClick={() => switchTab(id)}
               className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors ${
-                activeTab === id ? 'bg-[#0E8478] text-white' : 'bg-white border border-slate-200 text-slate-700 hover:border-[#0E8478] hover:text-[#0E8478]'
+                activeTab === id ? 'bg-[#0E8478] text-white' : 'bg-white border border-slate-200 text-slate-700 hover:border-[#0E8478] hover:text-[#0a6b61]'
               }`}
             >
               <Icon className="w-3.5 h-3.5" />
@@ -106,11 +106,12 @@ export const UserPortalPage: React.FC = () => {
 
         {activeTab === 'saved' && totalSaved > 0 && (
           <div className="relative w-full sm:w-64">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-slate-600 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text" placeholder="Filter saved..." value={searchQuery}
+              aria-label="Filter saved items"
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-8 pr-3 py-2 text-xs rounded-lg border border-slate-200 bg-white focus:outline-none focus:border-[#0E8478]"
+              className="w-full pl-8 pr-3 py-2 text-xs rounded-lg border border-slate-200 bg-white focus:outline-none focus:border-[#0a6b61] focus:ring-2 focus:ring-[#0E8478]/30"
             />
           </div>
         )}
@@ -122,7 +123,7 @@ export const UserPortalPage: React.FC = () => {
         ) : activeTab === 'buy-again' ? (
           !isAuthenticated ? (
             <div className="py-14 text-center rounded-xl border border-slate-200 bg-white p-8 space-y-3">
-              <RotateCcw className="w-8 h-8 text-[#0E8478] mx-auto" />
+              <RotateCcw className="w-8 h-8 text-[#0a6b61] mx-auto" />
               <h3 className="text-sm font-bold text-slate-900">Sign in to reorder past items</h3>
               <NavLink to="/account/login" state={{ from: '/user?tab=buy-again' }} className="inline-flex items-center px-4 py-2 rounded-lg bg-[#0E8478] hover:bg-[#0a6b61] text-white font-semibold text-xs">
                 Sign In
@@ -136,7 +137,7 @@ export const UserPortalPage: React.FC = () => {
         ) : activeTab === 'saved' ? (
           !isAuthenticated ? (
             <div className="py-14 text-center rounded-xl border border-slate-200 bg-white p-8 space-y-3">
-              <Heart className="w-8 h-8 text-[#0E8478] mx-auto" />
+              <Heart className="w-8 h-8 text-[#0a6b61] mx-auto" />
               <h3 className="text-sm font-bold text-slate-900">Sign in to view saved items</h3>
               <NavLink to="/account/login" state={{ from: '/user' }} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0E8478] hover:bg-[#0a6b61] text-white font-semibold text-xs">
                 Sign In
@@ -148,7 +149,7 @@ export const UserPortalPage: React.FC = () => {
             </div>
           ) : (
             <div className="py-16 text-center rounded-xl border border-slate-200 bg-white p-8 space-y-3">
-              <Heart className="w-8 h-8 text-slate-400 mx-auto" />
+              <Heart className="w-8 h-8 text-slate-600 mx-auto" />
               <h3 className="text-sm font-bold text-slate-900">{searchQuery ? 'No matching items' : 'No saved items yet'}</h3>
               <NavLink to="/shop" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0E8478] hover:bg-[#0a6b61] text-white font-semibold text-xs">
                 <ShoppingBag className="w-3.5 h-3.5" /> Browse Shop
@@ -160,10 +161,10 @@ export const UserPortalPage: React.FC = () => {
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-bold text-slate-900">Fresh Arrivals</h3>
               <div className="flex items-center gap-3">
-                <button type="button" onClick={() => loadExplore(true)} className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-[#0E8478]">
+                <button type="button" onClick={() => loadExplore(true)} className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-[#0a6b61]">
                   <RefreshCw className={`w-3.5 h-3.5 ${loadingExplore ? 'animate-spin' : ''}`} /> Refresh
                 </button>
-                <NavLink to="/shop" className="text-xs font-semibold text-[#0E8478] hover:underline">View All →</NavLink>
+                <NavLink to="/shop" className="text-xs font-semibold text-[#0a6b61] hover:underline">View All →</NavLink>
               </div>
             </div>
             {exploreError && <ErrorState variant="banner" title="Catalog Issue" message={exploreError} onRetry={() => loadExplore(true)} isRetrying={loadingExplore} />}

@@ -12,7 +12,7 @@ export const PrivacyPage: React.FC = () => (
       <p>
         The data controller for {P.storeName} is <PolicyValue detail={P.legalEntity} />, at{' '}
         <PolicyValue detail={P.registeredAddress} />. For any privacy question or request, email{' '}
-        <a href={`mailto:${P.supportEmail}`} className="text-[#0E8478] font-semibold hover:underline">
+        <a href={`mailto:${P.supportEmail}`} className="text-[#0a6b61] font-semibold hover:underline">
           {P.supportEmail}
         </a>
         .
@@ -142,7 +142,7 @@ export const PrivacyPage: React.FC = () => (
       />
       <p>
         Email{' '}
-        <a href={`mailto:${P.supportEmail}`} className="text-[#0E8478] font-semibold hover:underline">
+        <a href={`mailto:${P.supportEmail}`} className="text-[#0a6b61] font-semibold hover:underline">
           {P.supportEmail}
         </a>{' '}
         and we will respond within one month. You can also complain to the data protection authority
@@ -161,7 +161,7 @@ export const PrivacyPage: React.FC = () => (
       <p>
         If we change how we use your data we will update this page and its date. For a significant
         change affecting you, we will email account holders. See also our{' '}
-        <NavLink to="/policies/terms" className="text-[#0E8478] font-semibold hover:underline">
+        <NavLink to="/policies/terms" className="text-[#0a6b61] font-semibold hover:underline">
           Terms of Service
         </NavLink>
         .

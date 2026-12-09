@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "plus jakarta sans",
+        "createdAt": "2026-12-09T12:45:56.151Z",
+        "reason": "user confirmed: asked directly during this session's polish pass whether to change the typeface and chose 'Keep Plus Jakarta Sans'"
+      }
+    ]
+  }
+}

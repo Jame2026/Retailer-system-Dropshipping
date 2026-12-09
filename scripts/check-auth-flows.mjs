@@ -1,8 +1,4 @@
-import { spawn } from 'node:child_process';
-import os from 'node:os';
-import path from 'node:path';
-import fs from 'node:fs';
-import { setTimeout as sleep } from 'node:timers/promises';
+import { openBrowser, sleep } from './lib/cdp.mjs';
 
 const origin = process.argv[2] || 'http://localhost:5173';
 const stamp = Date.now().toString(36);
@@ -12,54 +8,7 @@ const account = {
   name: `Flow Tester ${stamp}`,
 };
 
-const CHROME =
-  process.env.CHROME_PATH ||
-  [
-    'C:/Program Files/Google/Chrome/Application/chrome.exe',
-    'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
-    '/usr/bin/google-chrome',
-    '/usr/bin/chromium',
-  ].find((p) => fs.existsSync(p));
-
-if (!CHROME) {
-  console.error('no chrome found — set CHROME_PATH');
-  process.exit(2);
-}
-
-const port = 9600 + Math.floor(Math.random() * 150);
-const profileDir = path.join(os.tmpdir(), `retailer-auth-flows-${port}`);
-const chrome = spawn(
-  CHROME,
-  [
-    '--headless', '--disable-gpu', '--no-sandbox', '--no-first-run', '--disable-extensions',
-    `--user-data-dir=${profileDir}`, `--remote-debugging-port=${port}`, 'about:blank',
-  ],
-  { stdio: 'ignore' }
-);
-
-const socket = new WebSocket(await waitForTarget(port));
-let id = 0;
-const pending = new Map();
-socket.addEventListener('message', (ev) => {
-  const msg = JSON.parse(ev.data);
-  if (msg.id && pending.has(msg.id)) {
-    const { resolve, reject } = pending.get(msg.id);
-    pending.delete(msg.id);
-    msg.error ? reject(new Error(JSON.stringify(msg.error))) : resolve(msg.result);
-  }
-});
-const send = (method, params = {}) =>
-  new Promise((resolve, reject) => {
-    const callId = ++id;
-    pending.set(callId, { resolve, reject });
-    socket.send(JSON.stringify({ id: callId, method, params }));
-  });
-await new Promise((resolve, reject) => {
-  socket.addEventListener('open', resolve, { once: true });
-  socket.addEventListener('error', reject, { once: true });
-});
-await send('Page.enable');
-await send('Runtime.enable');
+const { send, close } = await openBrowser({ label: 'auth-flows' });
 
 const evaluate = async (expression, awaitPromise = false) => {
   const { result } = await send('Runtime.evaluate', { expression, awaitPromise, returnByValue: true });
@@ -176,8 +125,7 @@ if (afterLogin.path === '/admin/login' && !afterLogin.hasToken) {
   failures.push(`login ended on ${afterLogin.path} without a session or OTP hand-off`);
 }
 
-chrome.kill();
-socket.close();
+close();
 
 if (failures.length) {
   console.log('\nFAILURES:');
@@ -186,18 +134,3 @@ if (failures.length) {
 }
 console.log('\nflows OK');
 process.exit(0);
-
-async function waitForTarget(portNum) {
-  for (let i = 0; i < 60; i++) {
-    try {
-      const res = await fetch(`http://127.0.0.1:${portNum}/json/list`);
-      const targets = await res.json();
-      const page = targets.find((t) => t.type === 'page');
-      if (page?.webSocketDebuggerUrl) return page.webSocketDebuggerUrl;
-    } catch {
-
-    }
-    await sleep(500);
-  }
-  throw new Error('chrome devtools never came up');
-}

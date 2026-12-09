@@ -15,12 +15,12 @@ export const HomeTrustBar: React.FC = () => (
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {ITEMS.map(({ icon: Icon, title, desc }) => (
           <div key={title} className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 bg-[#f0faf9] text-[#0E8478]">
+            <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 bg-[#f0faf9] text-[#0a6b61]">
               <Icon className="w-4 h-4" />
             </div>
             <div className="leading-tight">
               <p className="text-xs font-semibold text-slate-900">{title}</p>
-              <p className="text-[11px] text-slate-500">{desc}</p>
+              <p className="text-xs text-slate-500">{desc}</p>
             </div>
           </div>
         ))}

@@ -1,4 +1,5 @@
 import { SupplierType } from './order.types.js';
+import type { PricingCalculationResult } from '../../../server/shared/contracts.js';
 
 export interface SkuMapping {
   id: string;
@@ -56,20 +57,8 @@ export interface PricingRulesDTO {
   applyToExistingMappings?: boolean;
 }
 
-export interface PricingRulesSaveResponse {
-  data: PricingRulesDTO;
-  updatedCount?: number;
-}
-
-export interface PricingFormulaResult {
-  sellingPrice: number;
-  baseCost: number;
-  shippingCost: number;
-  multiplier: number;
-  buffer: number;
-  profitMarginUsd: number;
-  marginPercent: number;
-}
+/** Shared with the API. */
+export type PricingFormulaResult = PricingCalculationResult;
 
 export interface SourcingRequestDTO {
   productUrl: string;

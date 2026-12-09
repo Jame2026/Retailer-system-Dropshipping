@@ -1,5 +1,6 @@
 import { CONSTANTS } from '../config/constants.js';
 import prisma from '../database/client.js';
+import type { PricingCalculationResult as SharedPricingCalculationResult } from '../shared/contracts.js';
 
 export interface PricingCalculationInput {
   baseCost: number;
@@ -9,15 +10,8 @@ export interface PricingCalculationInput {
   charmPricing?: boolean;
 }
 
-export interface PricingCalculationResult {
-  sellingPrice: number;
-  baseCost: number;
-  shippingCost: number;
-  multiplier: number;
-  buffer: number;
-  profitMarginUsd: number;
-  marginPercent: number;
-}
+/** Shared with the admin client. */
+export type PricingCalculationResult = SharedPricingCalculationResult;
 
 export class PricingService {
   private globalMultiplier: number = CONSTANTS.DEFAULT_MARKUP_MULTIPLIER;

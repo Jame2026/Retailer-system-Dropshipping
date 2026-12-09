@@ -1,15 +1,8 @@
 import { apiClient } from './api.client.js';
 
-export interface AdminNotificationItem {
-  id: string;
-  type: 'order' | 'alert' | 'shipping' | 'sourcing';
-  severity: 'info' | 'success' | 'warning' | 'error';
-  title: string;
-  message: string;
-  link: string;
-  createdAt: string;
-  read: boolean;
-}
+import type { AdminNotification } from '../../../server/shared/contracts.js';
+
+export type AdminNotificationItem = AdminNotification;
 
 export interface NotificationsFeedResponse {
   items: AdminNotificationItem[];

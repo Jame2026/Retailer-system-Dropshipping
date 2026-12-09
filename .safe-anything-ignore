@@ -1,0 +1,5 @@
+# Vendored tooling, not application code and never served to a user.
+# Impeccable's live-mode browser bundle writes its own hardcoded SVG icon constants
+# with innerHTML, which trips code.xss-inner-html 29 times. The values are literals
+# in that file, not input, and the file runs only in the local design tool.
+.claude/skills/impeccable/scripts/

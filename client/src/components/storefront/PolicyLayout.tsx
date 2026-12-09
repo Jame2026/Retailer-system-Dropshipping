@@ -27,7 +27,7 @@ export const PolicySection: React.FC<{ heading: string; children: ReactNode }> =
 export const PolicyList: React.FC<{ items: ReactNode[] }> = ({ items }) => (
   <ul className="space-y-1.5 pl-4">
     {items.map((item, i) => (
-      <li key={i} className="list-disc marker:text-[#0E8478]">
+      <li key={i} className="list-disc marker:text-[#0a6b61]">
         {item}
       </li>
     ))}
@@ -55,7 +55,7 @@ export const PolicyLayout: React.FC<PolicyLayoutProps> = ({ title, intro, childr
                 `px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
                   isActive
                     ? 'bg-[#0E8478] border-[#0E8478] text-white'
-                    : 'bg-white border-slate-200 text-slate-600 hover:border-[#0E8478] hover:text-[#0E8478]'
+                    : 'bg-white border-slate-200 text-slate-600 hover:border-[#0E8478] hover:text-[#0a6b61]'
                 }`
               }
             >
@@ -68,7 +68,7 @@ export const PolicyLayout: React.FC<PolicyLayoutProps> = ({ title, intro, childr
           <header className="space-y-2 pb-5 border-b border-slate-200">
             <h1 className="text-2xl font-black tracking-tight text-slate-900">{title}</h1>
             <p className="text-sm text-slate-600 leading-relaxed">{intro}</p>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-xs text-slate-600">
               {STORE_POLICY.storeName} · Last updated {STORE_POLICY.lastUpdated}
             </p>
           </header>
