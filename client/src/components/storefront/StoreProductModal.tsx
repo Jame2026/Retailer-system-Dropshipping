@@ -37,7 +37,7 @@ export const StoreProductModal: React.FC<StoreProductModalProps> = ({ product, i
     setLoading(true);
     setLoadError(null);
     catalogService
-      .getStorefrontProductById(product.id)
+      .getStorefrontProductById(product.id, true)
       .then((res) => {
         if (!mounted || !res) return;
         setDetail(res);
@@ -94,6 +94,7 @@ export const StoreProductModal: React.FC<StoreProductModalProps> = ({ product, i
   });
 
   const handleAdd = (openDrawer: boolean) => {
+    if (loading || (typeof selectedVariant?.inventory === 'number' && selectedVariant.inventory <= 0)) return;
     addToCart(buildCartPayload(), quantity, openDrawer);
     if (openDrawer) onClose();
     else {

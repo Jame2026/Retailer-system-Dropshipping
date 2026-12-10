@@ -14,21 +14,24 @@ export function useProductDetail(id?: string) {
   const [activeImage, setActiveImage] = useState('');
   const [quantity, setQuantity] = useState(1);
   const initializedRef = useRef<string | null>(null);
+  const forceRefreshRef = useRef(false);
 
   const { data, isLoading, error, refetch } = useQuery<ProductDetailData>({
     queryKey: queryKeys.catalog.storefrontProduct(id || ''),
     queryFn: async () => {
       if (!id) return { product: null, related: [] };
-      const res = await catalogService.getStorefrontProductById(id, false);
+      const forceRefresh = forceRefreshRef.current;
+      forceRefreshRef.current = false;
+      const res = await catalogService.getStorefrontProductById(id, forceRefresh);
       if (!res) return { product: null, related: [] };
 
       let related: ProductItem[] = [];
       try {
-        const relRes = await catalogService.getStorefrontProducts({ category: res.category || undefined, limit: 5 });
+        const relRes = await catalogService.getStorefrontProducts({ category: res.category || undefined, limit: 5 }, forceRefresh);
         const same = (relRes.items || []).filter((p) => p.id !== id).slice(0, 4);
         if (same.length > 0) related = same;
         else {
-          const fallbackRes = await catalogService.getStorefrontProducts({ limit: 5 });
+          const fallbackRes = await catalogService.getStorefrontProducts({ limit: 5 }, forceRefresh);
           related = (fallbackRes.items || []).filter((p) => p.id !== id).slice(0, 4);
         }
       } catch {
@@ -43,8 +46,11 @@ export function useProductDetail(id?: string) {
   const related = data?.related ?? [];
 
   useEffect(() => {
-    if (!product || !id) return;
-    if (initializedRef.current === id) return;
+    initializedRef.current = null;
+  }, [id]);
+
+  useEffect(() => {
+    if (!product || !id || product.id !== id || initializedRef.current === id) return;
     initializedRef.current = id;
     const firstAvailable = product.variants?.length
       ? (product.variants.find((v) => (v.inventory ?? 1) > 0) || product.variants[0])
@@ -54,11 +60,8 @@ export function useProductDetail(id?: string) {
     setQuantity(1);
   }, [product, id]);
 
-  useEffect(() => {
-    initializedRef.current = null;
-  }, [id]);
-
-  const loadProduct = useCallback(async (_forceRefresh = false) => {
+  const loadProduct = useCallback(async (forceRefresh = false) => {
+    if (forceRefresh) forceRefreshRef.current = true;
     await refetch();
   }, [refetch]);
 
@@ -75,4 +78,4 @@ export function useProductDetail(id?: string) {
     setQuantity,
     loadProduct,
   };
-}
+}

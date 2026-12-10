@@ -154,5 +154,5 @@ export function isAttributeChoiceInStock(
     ? siblingMatches
     : variants.filter((v) => getVariantAttrs(v)[attrKey] === attrValue);
 
-  return pool.some((v) => v.inventory === undefined || v.inventory > 0);
+  return pool.some((v) => typeof v.inventory !== 'number' || v.inventory > 0);
 }

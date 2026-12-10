@@ -42,6 +42,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, viewMode = 'g
 
   useEffect(() => { setImgSrc(product.image); }, [product.image]);
 
+  const allVariantsOutOfStock = !!product.variants?.length && product.variants.every((variant) => typeof variant.inventory === 'number' && variant.inventory <= 0);
+
   const discountPct = product.originalPrice && product.originalPrice > product.price
     ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
     : 0;
@@ -102,9 +104,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, viewMode = 'g
                 className="px-3 py-2 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:border-primary hover:text-primary-dark transition-colors">
                 Quick View
               </button>
-              <button type="button" onClick={handleAdd} disabled={added}
-                className="px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors bg-primary hover:bg-primary-dark text-white">
-                {added ? <><Check className="w-3.5 h-3.5" /> Added</> : <><ShoppingBag className="w-3.5 h-3.5" /> Add to Cart</>}
+              <button type="button" onClick={handleAdd} disabled={added || allVariantsOutOfStock}
+                className={`px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors disabled:opacity-60 disabled:cursor-not-allowed ${allVariantsOutOfStock ? 'bg-slate-100 text-slate-500 border border-slate-200' : 'bg-primary hover:bg-primary-dark text-white'}`}>
+                {allVariantsOutOfStock ? 'Out of Stock' : added ? <><Check className="w-3.5 h-3.5" /> Added</> : <><ShoppingBag className="w-3.5 h-3.5" /> Add to Cart</>}
               </button>
             </div>
           </div>
@@ -186,14 +188,16 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, viewMode = 'g
             <button
               type="button"
               onClick={handleAdd}
-              disabled={added}
-              className={`w-full py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${
+              disabled={added || allVariantsOutOfStock}
+              className={`w-full py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors disabled:opacity-60 disabled:cursor-not-allowed ${
                 added
                   ? 'bg-primary text-white border border-primary'
+                  : allVariantsOutOfStock
+                  ? 'bg-slate-100 text-slate-500 border border-slate-200'
                   : 'bg-primary-tint text-primary-dark border border-primary/25 hover:bg-primary hover:text-white hover:border-primary'
               }`}
             >
-              {added ? <><Check className="w-3.5 h-3.5" /> Added to Cart</> : <><ShoppingBag className="w-3.5 h-3.5" /> Add to Cart</>}
+              {allVariantsOutOfStock ? 'Out of Stock' : added ? <><Check className="w-3.5 h-3.5" /> Added to Cart</> : <><ShoppingBag className="w-3.5 h-3.5" /> Add to Cart</>}
             </button>
           </div>
         </div>

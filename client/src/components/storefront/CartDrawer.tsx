@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { X, ShoppingBag, Truck } from 'lucide-react';
 import { formatCurrency } from '../../utils/formatCurrency.js';
 import { CartItemRow } from './CartItemRow.js';

@@ -24,7 +24,7 @@ Status key: `[ ]` to do · `[~]` in progress · `[x]` done · `[!]` blocked
 >
 > **Worked on 2026-12-09:** DS-13 and DS-14 (see those entries). After: 107 tests pass, typecheck clean.
 > **Worked on 2026-12-10 (backend review):** DS-37, DS-38, DS-39 (see "Added during the backend review"). After: 125 tests pass, server typecheck clean, 0 production vulnerabilities.
-> **Worked on 2026-12-10 (storefront Phase 1):** checkout now uses local demo payment only, server cart pricing gates checkout, pending-order reuse is fingerprinted, and payment policy claims are corrected. `npm test` covers 149 server tests + 4 storefront regression tests; root type-check, lint script, and production build pass.
+> **Worked on 2026-12-10 (storefront Phase 1):** checkout now uses local demo payment only, server cart pricing gates checkout, pending-order reuse is fingerprinted, and payment policy claims are corrected. `npm test` covers 149 server tests + 8 storefront regression tests; root type-check, lint script, and production build pass.
 
 ---
 

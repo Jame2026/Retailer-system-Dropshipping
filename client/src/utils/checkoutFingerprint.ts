@@ -1,4 +1,4 @@
-﻿export interface CheckoutFingerprintCartItem {
+export interface CheckoutFingerprintCartItem {
   id: string; sku: string; variantId?: string | null; quantity: number;
 }
 export interface CheckoutFingerprintShipping {

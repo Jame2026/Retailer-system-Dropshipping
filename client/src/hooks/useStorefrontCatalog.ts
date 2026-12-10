@@ -4,18 +4,12 @@ import { useQuery } from '@tanstack/react-query';
 import { ProductItem } from '../components/storefront/ProductCard.js';
 import { catalogService, StorefrontMeta } from '../services/catalogService.js';
 import { queryKeys } from '../query/queryKeys.js';
+import { parseStorefrontQueryParams, STOREFRONT_SORT_OPTIONS, StorefrontSortOption } from '../utils/storefrontQueryParams.js';
 
 export function useStorefrontCatalog() {
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const categoryParam = searchParams.get('category') || '';
-  const searchParam = searchParams.get('search') || '';
-  const tagParam = searchParams.get('tag') || '';
-  const sortParam = searchParams.get('sortBy') || 'featured';
-  const maxPriceParam = Number(searchParams.get('maxPrice')) || 300;
-  const pageParam = Math.max(1, Number(searchParams.get('page')) || 1);
-  const parsedLimit = Number(searchParams.get('limit'));
-  const pageSize = [12, 24, 48].includes(parsedLimit) ? parsedLimit : 12;
+  const { category: categoryParam, search: searchParam, tag: tagParam, sortBy: sortParam, maxPrice: maxPriceParam, page: pageParam, pageSize } = parseStorefrontQueryParams(searchParams);
 
   const [maxPriceSlider, setMaxPriceSlider] = useState<number>(maxPriceParam);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
@@ -54,9 +48,15 @@ export function useStorefrontCatalog() {
     staleTime: 5 * 60_000,
   });
 
+  const forceRefreshRef = useRef(false);
+
   const productsQuery = useQuery({
     queryKey: queryKeys.catalog.storefrontProducts(productParams as Record<string, unknown>),
-    queryFn: () => catalogService.getStorefrontProducts(productParams),
+    queryFn: () => {
+      const forceRefresh = forceRefreshRef.current;
+      forceRefreshRef.current = false;
+      return catalogService.getStorefrontProducts(productParams, forceRefresh);
+    },
   });
 
   const products = productsQuery.data?.items || [];
@@ -66,9 +66,10 @@ export function useStorefrontCatalog() {
   const isRefreshing = productsQuery.isFetching && !productsQuery.isLoading;
   const error = (productsQuery.error as Error | null)?.message ?? null;
 
-  const fetchProducts = useCallback(async (_forceRefresh = false) => {
+  const fetchProducts = useCallback(async (forceRefresh = false) => {
+    if (forceRefresh) forceRefreshRef.current = true;
     await productsQuery.refetch();
-  }, [productsQuery]);
+  }, [productsQuery.refetch]);
 
   const updateParams = (mutate: (next: URLSearchParams) => void, resetPage = true) => {
     setSearchParams((prev) => {
@@ -104,24 +105,28 @@ export function useStorefrontCatalog() {
       else next.delete('category');
     }),
     setMaxPriceImmediate: (price: number) => {
-      setMaxPriceSlider(price);
+      const safePrice = Math.max(10, Math.min(300, Math.round(price / 5) * 5));
+      setMaxPriceSlider(safePrice);
       updateParams((next) => {
-        if (price < 300) next.set('maxPrice', String(price));
+        if (safePrice < 300) next.set('maxPrice', String(safePrice));
         else next.delete('maxPrice');
       });
     },
     setSortBy: (sort: string) => updateParams((next) => {
-      if (sort && sort !== 'featured') next.set('sortBy', sort);
+      const safeSort = STOREFRONT_SORT_OPTIONS.includes(sort as StorefrontSortOption) ? sort : 'featured';
+      if (safeSort !== 'featured') next.set('sortBy', safeSort);
       else next.delete('sortBy');
     }),
     clearSearch: () => updateParams((next) => next.delete('search')),
     clearTag: () => updateParams((next) => next.delete('tag')),
     setPage: (p: number) => updateParams((next) => {
-      if (p > 1) next.set('page', String(p));
+      const safePage = Number.isSafeInteger(p) ? Math.max(1, p) : 1;
+      if (safePage > 1) next.set('page', String(safePage));
       else next.delete('page');
     }, false),
     setPageSize: (size: number) => updateParams((next) => {
-      if (size !== 12) next.set('limit', String(size));
+      const safeSize = [12, 24, 48].includes(size) ? size : 12;
+      if (safeSize !== 12) next.set('limit', String(safeSize));
       else next.delete('limit');
     }, true),
     resetFilters: () => {
@@ -129,4 +134,4 @@ export function useStorefrontCatalog() {
       setSearchParams({});
     },
   };
-}
+}

@@ -165,7 +165,7 @@ export function buildCartPayload(
     variantId: variant?.vid,
     variantName: variant?.name,
     title: product.title,
-    price: variant?.price || product.price,
+    price: variant?.price ?? product.price,
     originalPrice: product.originalPrice,
     image: variant?.image || product.image,
     category: product.category,

@@ -7,6 +7,7 @@ export interface QuantityStockBarProps {
   onChangeQuantity: (qty: number) => void;
   stockCount?: number;
   unitPrice: number;
+  loading?: boolean;
 }
 
 export const QuantityStockBar: React.FC<QuantityStockBarProps> = ({
@@ -14,9 +15,11 @@ export const QuantityStockBar: React.FC<QuantityStockBarProps> = ({
   onChangeQuantity,
   stockCount,
   unitPrice,
+  loading = false,
 }) => {
   const maxQuantity = stockCount !== undefined ? Math.max(0, stockCount) : 99;
   const isOutOfStock = stockCount !== undefined && stockCount <= 0;
+  const isUnavailable = loading || isOutOfStock;
   const [draft, setDraft] = useState(String(quantity));
 
   useEffect(() => {
@@ -24,6 +27,7 @@ export const QuantityStockBar: React.FC<QuantityStockBarProps> = ({
   }, [quantity]);
 
   const clampQty = (next: number) => {
+    if (isUnavailable) return;
     if (maxQuantity <= 0) {
       onChangeQuantity(1);
       setDraft('1');
@@ -36,6 +40,7 @@ export const QuantityStockBar: React.FC<QuantityStockBarProps> = ({
   };
 
   const handleInputChange = (val: string) => {
+    if (isUnavailable) return;
     if (!/^\d*$/.test(val)) return;
     setDraft(val);
     if (val !== '') {
@@ -47,6 +52,7 @@ export const QuantityStockBar: React.FC<QuantityStockBarProps> = ({
   };
 
   const commitDraft = () => {
+    if (isUnavailable) return;
     const parsed = Number(draft);
     clampQty(draft === '' || !Number.isFinite(parsed) ? 1 : parsed);
   };
@@ -59,7 +65,7 @@ export const QuantityStockBar: React.FC<QuantityStockBarProps> = ({
           <button
             type="button"
             aria-label="Decrease quantity"
-            disabled={isOutOfStock || quantity <= 1}
+            disabled={isUnavailable || quantity <= 1}
             onClick={() => clampQty(quantity - 1)}
             className="px-2.5 py-1.5 text-slate-600 hover:bg-slate-200/60 disabled:opacity-40"
           >
@@ -69,7 +75,7 @@ export const QuantityStockBar: React.FC<QuantityStockBarProps> = ({
             type="text"
             inputMode="numeric"
             aria-label="Quantity"
-            disabled={isOutOfStock}
+            disabled={isUnavailable}
             value={draft}
             onChange={(e) => handleInputChange(e.target.value)}
             onBlur={commitDraft}
@@ -78,7 +84,7 @@ export const QuantityStockBar: React.FC<QuantityStockBarProps> = ({
           <button
             type="button"
             aria-label="Increase quantity"
-            disabled={isOutOfStock || quantity >= maxQuantity}
+            disabled={isUnavailable || quantity >= maxQuantity}
             onClick={() => clampQty(quantity + 1)}
             className="px-2.5 py-1.5 text-slate-600 hover:bg-slate-200/60 disabled:opacity-40"
           >
@@ -88,21 +94,25 @@ export const QuantityStockBar: React.FC<QuantityStockBarProps> = ({
       </div>
 
       <div className="flex items-center gap-2 text-xs">
-        {quantity > 1 && !isOutOfStock && (
+        {quantity > 1 && !isUnavailable && (
           <span className="font-mono font-bold text-slate-700">
             Total: {formatCurrency(unitPrice * quantity)}
           </span>
         )}
         <span
           className={`px-2 py-0.5 rounded-full font-semibold ${
-            isOutOfStock
+            loading
+              ? 'bg-slate-100 text-slate-600'
+              : isOutOfStock
               ? 'bg-rose-50 text-rose-700'
               : stockCount !== undefined && stockCount <= 10
               ? 'bg-amber-50 text-amber-800'
               : 'bg-emerald-50 text-emerald-700'
           }`}
         >
-          {isOutOfStock
+          {loading
+            ? 'Checking stock...'
+            : isOutOfStock
             ? 'Out of Stock'
             : stockCount !== undefined
             ? `${stockCount} available`

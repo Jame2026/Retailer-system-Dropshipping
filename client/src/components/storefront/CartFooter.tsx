@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { formatCurrency } from '../../utils/formatCurrency.js';
 import { FREE_SHIPPING_THRESHOLD } from '../../utils/storeOrders.js';
 import { ArrowRight, ArrowLeft, Loader2, ShieldCheck } from 'lucide-react';

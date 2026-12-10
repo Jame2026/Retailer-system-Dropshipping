@@ -17,6 +17,8 @@ export interface CatalogActiveFiltersProps {
   onResetAll: () => void;
 }
 
+const SORT_LABELS: Record<string, string> = { featured: 'Featured', 'price-asc': 'Price: Low to High', 'price-desc': 'Price: High to Low', newest: 'Newest' };
+
 export const CatalogActiveFilters: React.FC<CatalogActiveFiltersProps> = ({
   selectedCategory, searchQuery, activeTag, maxPrice, sortBy, categoriesList,
   onClearCategory, onClearSearch, onClearTag, onClearMaxPrice, onClearSort, onResetAll,
