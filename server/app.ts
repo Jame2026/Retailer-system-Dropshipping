@@ -1,5 +1,6 @@
 import express, { Express, Request, Response } from 'express';
 import cors from 'cors';
+import helmet from 'helmet';
 import routes from './routes/index.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { captureRawBody } from './middleware/verifyCjWebhook.js';
@@ -19,6 +20,10 @@ const ALLOWED_ORIGINS: string[] =
 
 export function createApp(): Express {
   const app = express();
+
+  // Number of reverse proxies in front of the API (0 = none). Needed for correct client IPs.
+  app.set('trust proxy', env.TRUST_PROXY);
+  app.use(helmet());
 
   app.use(
     cors({

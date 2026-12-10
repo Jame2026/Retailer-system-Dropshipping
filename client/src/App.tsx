@@ -27,6 +27,8 @@ const ContactPage = lazy(() => import('./pages/storefront/ContactPage.js').then(
 const PaymentMethodsPage = lazy(() => import('./pages/storefront/PaymentMethodsPage.js').then((m) => ({ default: m.PaymentMethodsPage })));
 const PaymentReturnPage = lazy(() => import('./pages/storefront/PaymentReturnPage.js').then((m) => ({ default: m.PaymentReturnPage })));
 
+const CheckoutResultPage = lazy(() => import('./pages/storefront/CheckoutResultPage.js').then((m) => ({ default: m.CheckoutResultPage })));
+const DemoPaymentPage = lazy(() => import('./pages/storefront/DemoPaymentPage.js').then((m) => ({ default: m.DemoPaymentPage })));
 const AdminLayout = lazy(() => import('./components/layout/AdminLayout.js').then((m) => ({ default: m.AdminLayout })));
 const AdminLoginPage = lazy(() => import('./pages/AdminLoginPage.js').then((m) => ({ default: m.AdminLoginPage })));
 const ProfilePage = lazy(() => import('./pages/ProfilePage.js').then((m) => ({ default: m.ProfilePage })));
@@ -81,6 +83,9 @@ export const App: React.FC = () => {
                       <Route path="/" element={<StorefrontHomePage />} />
                       <Route path="/shop" element={<StorefrontCatalogPage />} />
                       <Route path="/shop/:id" element={<StoreProductDetailPage />} />
+                      <Route path="/checkout/demo" element={<DemoPaymentPage />} />
+                      <Route path="/checkout/success" element={<CheckoutResultPage success />} />
+                      <Route path="/checkout/cancel" element={<CheckoutResultPage success={false} />} />
                       <Route path="/user" element={<UserPortalPage />} />
                       <Route path="/client" element={<Navigate to="/user" replace />} />
 

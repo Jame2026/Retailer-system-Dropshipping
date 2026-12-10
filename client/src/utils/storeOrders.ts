@@ -74,49 +74,47 @@ export function validateShippingInfo(shipping: CustomerShippingInfo): string | n
  * and returned here, so a tampered browser cannot change what an order costs. The order
  * is created awaiting payment; the Stripe redirect is added in DS-15.
  */
+export interface PendingStoreOrder {
+  orderNumber: string; orderId: string; email: string; subtotal: number; shipping: number; total: number;
+}
+
+/** Creates or resumes an unpaid order. Payment is handled separately by the demo checkout page. */
 export async function submitCustomerOrder(params: {
-  cart: CartItem[];
-  shipping: CustomerShippingInfo;
-  customerId?: string | null;
-}): Promise<{ orderNumber: string; orderId: string; subtotal: number; shipping: number; total: number }> {
+  cart: CartItem[]; shipping: CustomerShippingInfo; customerId?: string | null;
+}): Promise<PendingStoreOrder> {
   const { cart, shipping } = params;
   saveShippingInfo(shipping);
+  const pendingKey = 'voisen_pending_payment_order';
+  try {
+    const pending = JSON.parse(localStorage.getItem(pendingKey) || 'null');
+    if (pending?.orderId && pending?.email?.toLowerCase() === shipping.email.trim().toLowerCase()) return pending as PendingStoreOrder;
+  } catch { /* Ignore malformed local pending-order data and create a fresh order. */ }
 
   const payload = {
     shipping: {
-      name: shipping.name.trim(),
-      email: shipping.email.trim(),
-      phone: shipping.phone.trim() || null,
-      address1: shipping.address1.trim(),
-      address2: shipping.address2?.trim() || null,
-      city: shipping.city.trim(),
-      province: shipping.province.trim(),
-      zip: shipping.zip.trim(),
-      countryCode: shipping.countryCode,
+      name: shipping.name.trim(), email: shipping.email.trim(), phone: shipping.phone.trim() || null,
+      address1: shipping.address1.trim(), address2: shipping.address2?.trim() || null,
+      city: shipping.city.trim(), province: shipping.province.trim(), zip: shipping.zip.trim(), countryCode: shipping.countryCode,
     },
-    items: cart.map((item) => ({
-      productId: item.id || null,
-      sku: item.sku,
-      variantId: item.variantId || null,
-      quantity: item.quantity,
-    })),
+    items: cart.map((item) => ({ productId: item.id || null, sku: item.sku, variantId: item.variantId || null, quantity: item.quantity })),
   };
-
   const res = await apiClient.post('/api/orders/checkout', payload);
   const saved = res.data?.data;
-  if (!saved?.orderNumber) {
-    throw new Error('The order could not be confirmed. Please try again.');
-  }
-
-  return {
-    orderNumber: saved.orderNumber,
-    orderId: saved.id,
-    subtotal: Number(saved.subtotal) || 0,
-    shipping: Number(saved.shipping) || 0,
-    total: Number(saved.total) || 0,
+  if (!saved?.orderNumber || !saved?.id) throw new Error('The order could not be confirmed. Please try again.');
+  const pendingOrder: PendingStoreOrder = {
+    orderId: saved.id, orderNumber: saved.orderNumber, email: shipping.email.trim(),
+    subtotal: Number(saved.subtotal) || 0, shipping: Number(saved.shipping) || 0, total: Number(saved.total) || 0,
   };
+  localStorage.setItem(pendingKey, JSON.stringify(pendingOrder));
+  return pendingOrder;
 }
-
+/** Creates a real Stripe Checkout URL for non-development deployments. */
+export async function createStripeCheckoutSession(order: PendingStoreOrder): Promise<string> {
+  const payment = await apiClient.post(`/api/orders/${encodeURIComponent(order.orderId)}/payment-session`, { email: order.email });
+  const url = payment.data?.data?.url;
+  if (typeof url !== 'string' || !url.startsWith('https://')) throw new Error('A secure payment link was not returned.');
+  return url;
+}
 export interface PricedCartLine {
   productId: string;
   sku: string;

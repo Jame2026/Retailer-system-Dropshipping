@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import fallbackImage from '../../assets/product-placeholder.svg';
 import { ChevronLeft, ChevronRight, X, ZoomIn } from 'lucide-react';
 
 export interface StoreProductGalleryProps {
@@ -8,7 +9,7 @@ export interface StoreProductGalleryProps {
   onSelect: (img: string) => void;
 }
 
-const FALLBACK_IMG = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&q=80';
+const FALLBACK_IMG = fallbackImage;
 
 export const StoreProductGallery: React.FC<StoreProductGalleryProps> = ({
   title,

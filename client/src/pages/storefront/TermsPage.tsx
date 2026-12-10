@@ -45,12 +45,12 @@ export const TermsPage: React.FC = () => (
     <PolicySection heading="3. Orders and acceptance">
       <p>
         Placing an order is an offer to buy, not a concluded contract. The contract is formed when we
-        confirm your payment and accept the order. We may decline an order — and refund any payment
-        taken — where an item is out of stock, we cannot ship to your address, your payment is not
+        confirm your payment and accept the order. We may decline an order â€” and refund any payment
+        taken â€” where an item is out of stock, we cannot ship to your address, your payment is not
         authorised, or we suspect fraud.
       </p>
       <p>
-        Every order is held for <strong>{P.changeWindowHours} hours</strong> before dispatch so you can
+        After successful payment, your order enters a <strong>{P.changeWindowHours}-hour hold</strong> before dispatch so you can
         cancel or correct it. See the{' '}
         <NavLink to="/policies/shipping" className="text-primary-dark font-semibold hover:underline">
           Shipping policy
@@ -62,7 +62,7 @@ export const TermsPage: React.FC = () => (
     <PolicySection heading="4. Payment">
       <p>
         Card payments are processed by <strong>{P.paymentProcessor}</strong>. We never see or store
-        your full card number — it goes directly to {P.paymentProcessor}, and we receive only a
+        your full card number â€” it goes directly to {P.paymentProcessor}, and we receive only a
         confirmation of the amount paid and the last four digits.
       </p>
       <p>
@@ -108,7 +108,7 @@ export const TermsPage: React.FC = () => (
         items={[
           'Do not attempt to breach, scan or overload this store or its infrastructure.',
           'Do not scrape the catalogue, resell access, or place orders by automated means.',
-          'Do not submit reviews or content that is unlawful, misleading or infringes someone else’s rights.',
+          'Do not submit reviews or content that is unlawful, misleading or infringes someone elseâ€™s rights.',
         ]}
       />
     </PolicySection>

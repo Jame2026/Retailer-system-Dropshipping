@@ -1,7 +1,8 @@
 import { Response, NextFunction } from 'express';
 import { OrderStatus } from '@prisma/client';
 import { prisma } from '../database/client.js';
-import { AuthenticatedRequest } from '../middleware/authAdmin.js';
+import { AuthenticatedRequest, isStaffRole } from '../middleware/authAdmin.js';
+import { toCustomerOrder } from '../utils/orderView.js';
 import { orderService } from '../services/order.service.js';
 import { reorderService } from '../services/reorder.service.js';
 
@@ -13,7 +14,7 @@ export class CustomerOrderController {
 
       const orders = await prisma.order.findMany({
         where: {
-          OR: [{ customerId: userId }, { customerEmail: email }],
+          OR: [{ customerId: userId }, { customerEmail: { equals: email, mode: 'insensitive' } }],
         },
         include: {
           items: true,
@@ -23,7 +24,7 @@ export class CustomerOrderController {
         take: 30,
       });
 
-      return res.status(200).json({ success: true, data: { orders } });
+      return res.status(200).json({ success: true, data: { orders: orders.map((o) => toCustomerOrder(o)) } });
     } catch (error) {
       return next(error);
     }
@@ -55,7 +56,11 @@ export class CustomerOrderController {
       const cancelled = await orderService.cancelOrder(order.id, 'Cancelled by customer within hold window', {
         from: [OrderStatus.PENDING_HOLD],
       });
-      return res.status(200).json({ success: true, data: cancelled });
+      if (!cancelled) {
+        return res.status(404).json({ success: false, error: 'Order not found' });
+      }
+      const view = isStaffRole(req.user!.role) ? cancelled : toCustomerOrder(cancelled);
+      return res.status(200).json({ success: true, data: view });
     } catch (error) {
       return next(error);
     }

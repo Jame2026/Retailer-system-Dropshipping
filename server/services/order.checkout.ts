@@ -17,7 +17,7 @@ import { newOrderNumber, resolveHoldMinutes } from './order.checkout.helpers.js'
  *
  * `markOrderPaid` is the only way out of PENDING_PAYMENT, and it checks the
  * amount and currency first. DS-17's verified Stripe webhook will be its only
- * caller.
+ * caller, alongside the explicitly enabled local-only demo payment service.
  */
 
 export interface CheckoutShippingInput {

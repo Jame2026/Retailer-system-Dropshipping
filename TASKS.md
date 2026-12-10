@@ -21,6 +21,7 @@ Status key: `[ ]` to do · `[~]` in progress · `[x]` done · `[!]` blocked
 > - See DS-36: money is `Float` in the schema, which breaks the integer-cents rule.
 >
 > **Worked on 2026-12-09:** DS-13 and DS-14 (see those entries). After: 107 tests pass, typecheck clean.
+> **Worked on 2026-12-10 (backend review):** DS-37, DS-38, DS-39 (see "Added during the backend review"). After: 125 tests pass, server typecheck clean, 0 production vulnerabilities.
 
 ---
 
@@ -310,3 +311,50 @@ Status key: `[ ]` to do · `[~]` in progress · `[x]` done · `[!]` blocked
   - Schema-wide change (migration + backfill + server + client + dashboard), so it is its own task.
     New code written from DS-13 on does its arithmetic in integer cents and only converts at the
     Prisma boundary, to avoid adding more float math before the migration.
+
+## Added during the backend review (2026-12-10)
+
+- [x] **DS-37 Keep supplier cost out of customer replies** · High · 0.5d
+  - Done when: a customer can never see our cost, supplier IDs, internal notes or retry data.
+  - Fixed: `GET /api/orders/:id`, `GET /api/orders/my` and the customer cancel reply now go through
+    `toCustomerOrder()` (`server/utils/orderView.ts`). It is an allowlist, so a new database column
+    stays hidden until someone adds it on purpose. Staff still get the full order.
+  - Also: only staff trigger a CJ status sync when an order is opened, and "my orders" matches the
+    email without caring about upper or lower case.
+  - Verified: `server/tests/orderView.test.ts` (6 tests).
+- [x] **DS-38 Harden login** · High · 0.5d
+  - Done when: a removed or demoted account loses access quickly, and weak secrets cannot reach production.
+  - `authAdmin` and `optionalAuth` now check that the account still exists and is active, and use the
+    role from the database, not the token (cached 30 s; `forgetActiveUser(id)` clears it at once).
+    Only HS256 tokens are accepted. A database error is a 500, not a fake "bad login".
+  - In production the server refuses to start unless `JWT_SECRET` is 32+ characters and not a
+    placeholder (RFC 7518 / OWASP: HS256 needs 256 bits) — `server/config/secrets.ts`.
+  - `.env` no longer overrides real environment variables in production (it still does in development).
+  - Verified: `authActiveUser.test.ts` (6), `jwtSecret.test.ts` (3), plus a real start-up check.
+- [x] **DS-39 Limit public checkout and add security headers** · High · 0.5d
+  - Done when: scripts cannot flood orders, and the API sends standard security headers.
+  - `POST /api/orders/checkout`: 10 per 10 min per IP. `POST /api/orders/price-cart`: 120 per 10 min.
+    Both are set with `RATE_LIMIT_CHECKOUT_*` / `RATE_LIMIT_PRICE_CART_MAX`.
+  - `helmet()` is on. `TRUST_PROXY` (default 0) is the number of proxies in front of the API.
+    Today nginx only serves the website, so 0 is correct. Set it to the exact number if you add a proxy.
+  - Verified: `publicOrderLimits.test.ts` (3 tests).
+- [ ] **DS-40 Ignore repeated CJ webhooks** · High · 0.5d · next
+  - Done when: each CJ event is saved once (a `webhook_events` table) and a repeat does nothing.
+  - Today a repeated or out-of-order event is only stopped by the state machine, and nothing is recorded.
+- [ ] **DS-41 Save order status history** · Medium · 1d · with DS-18
+  - Done when: every status change is stored (who, when, from, to, why) and shown on the admin order page.
+  - Today it is only written to the log, so it is lost on restart.
+- [ ] **DS-42 Share rate limits between servers** · Medium · 0.5d
+  - Done when: limits live in Redis, so they survive a restart and work with more than one API server.
+  - `server/config/redis.ts` exists but nothing uses it. Use it, or delete it.
+- [ ] **DS-43 Clean the repo** · Low · 0.5d
+  - Open the 4 old helper scripts that are tracked in git (`server/init_db.cjs`, `server/setup_db.cjs`,
+    `server/test_db_conn.cjs`, `server/scripts/_avatarcheck.mjs`) and check for passwords before deleting them.
+  - Remove old logs from `server/` and the root; they are ignored by git but still on disk.
+- [ ] **DS-44 Remove fake product images in order detail** · Low · 0.25d
+  - `order.detail.controller.ts` swaps in a made-up CJ image chosen by words in the title (lamp, dress).
+    Show the saved image, or a plain placeholder, instead.
+- [ ] **DS-45 Let customers cancel an unpaid order** · Low · 0.25d · after DS-15
+  - Self-cancel only works in `PENDING_HOLD`. An order stuck in `PENDING_PAYMENT` should also be cancellable.
+- [ ] **DS-46 Refresh the xlsx tracker** · Low · 0.25d
+  - `Dropshipping Project – Task Tracker (1).xlsx` still shows every task as "To do". `TASKS.md` is the source of truth.
