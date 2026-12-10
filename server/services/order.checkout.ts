@@ -1,11 +1,11 @@
 import { prisma } from '../database/client.js';
 import { OrderStatus } from '@prisma/client';
-import { CONSTANTS } from '../config/constants.js';
 import { normalizeAddress } from '../utils/addressNormalizer.js';
 import { logger } from '../utils/logger.js';
 import { cartService, CartLineInput, PricedCart, fromCents } from './cart.service.js';
 import { transitionOrder } from './order.stateMachine.js';
 import { createHttpError } from './reorder.helpers.js';
+import { newOrderNumber, resolveHoldMinutes } from './order.checkout.helpers.js';
 
 /**
  * Storefront checkout (DS-14).
@@ -36,29 +36,6 @@ export interface CheckoutInput {
   shipping: CheckoutShippingInput;
   items: CartLineInput[];
   customerId?: string | null;
-}
-
-/** How long the hold buffer runs once an order is paid. */
-async function resolveHoldMinutes(): Promise<number> {
-  const fallback = CONSTANTS.HOLD_BUFFER_HOURS * 60;
-  try {
-    const setting = await prisma.appSetting.findUnique({
-      where: { key: 'orders.holdDurationMinutes' },
-    });
-    if (setting?.value) return Number(JSON.parse(setting.value)) || fallback;
-  } catch {
-    // Fall through to the default.
-  }
-  return fallback;
-}
-
-function newOrderNumber(): string {
-  const stamp = Date.now().toString(36).toUpperCase();
-  const noise = Math.floor(Math.random() * 46_656)
-    .toString(36)
-    .toUpperCase()
-    .padStart(3, '0');
-  return `VS-${stamp}-${noise}`;
 }
 
 export async function createCheckoutOrder(
