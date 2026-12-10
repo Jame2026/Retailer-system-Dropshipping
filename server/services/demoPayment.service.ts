@@ -21,7 +21,7 @@ export async function simulateOrderPayment(orderId: string, email: string, outco
     const { count } = await prisma.order.updateMany({ where: { id: orderId, status: OrderStatus.PENDING_PAYMENT }, data: { financialStatus: outcome } });
     if (count !== 1) throw createHttpError('The order changed while payment was being processed. Please refresh.', 409);
   }
-  await prisma.webhookEvent.create({ data: { provider: 'demo', eventId: reference, eventType: `demo.payment.${outcome}`, processedAt: new Date() } }).catch(() => undefined)
+  await prisma.webhookEvent.create({ data: { provider: 'demo', eventId: reference, type: `demo.payment.${outcome}` } }).catch(() => undefined)
   const updated = await prisma.order.findUnique({ where: { id: orderId } });
   return { orderId, orderNumber: order.orderNumber, outcome, status: updated?.status ?? order.status, financialStatus: updated?.financialStatus ?? order.financialStatus,
     message: outcome === 'success' ? 'Demo payment successful. Your order is now in the payment hold period.' : outcome === 'failed' ? 'Demo payment declined. Your order is still unpaid; you can retry.' : 'Demo payment cancelled. Your order is still unpaid; you can retry.' };

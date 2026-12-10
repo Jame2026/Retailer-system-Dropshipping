@@ -36,7 +36,7 @@ export const ProfileHeaderCard: React.FC<ProfileHeaderCardProps> = ({
   const twoFactorOn = profile?.twoFactorEnabled ?? false;
 
   const roleBadge = displayRole === 'superadmin'
-    ? 'bg-[#f0faf9] text-[#0E8478] border-[#0E8478]/25'
+    ? 'bg-primary-tint text-primary border-primary/25'
     : 'bg-slate-100 text-slate-700 border-slate-200';
 
   const handleFilePicked = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -127,7 +127,7 @@ export const ProfileHeaderCard: React.FC<ProfileHeaderCardProps> = ({
             </div>
 
             <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-              <p className="text-[11px] text-slate-500 flex items-center gap-1.5 mb-1 font-medium"><Clock className="w-3.5 h-3.5 text-[#0E8478]" /> Last Sign-in</p>
+              <p className="text-[11px] text-slate-500 flex items-center gap-1.5 mb-1 font-medium"><Clock className="w-3.5 h-3.5 text-primary" /> Last Sign-in</p>
               <p className="text-xs font-bold text-slate-800">{profile?.lastLoginAt ? new Date(profile.lastLoginAt).toLocaleString() : 'Current Session'}</p>
             </div>
 

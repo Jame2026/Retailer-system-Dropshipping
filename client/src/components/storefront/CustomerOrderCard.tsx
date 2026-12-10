@@ -31,7 +31,7 @@ const STATUS_STYLES: Record<string, string> = {
   PENDING_PAYMENT: 'bg-slate-100 text-slate-700 border-slate-300',
   PENDING_HOLD: 'bg-amber-50 text-amber-800 border-amber-200',
   HOLD_EXPIRED: 'bg-orange-50 text-orange-800 border-orange-200',
-  PROCESSING: 'bg-[#f0faf9] text-[#0a6b61] border-[#0E8478]/25',
+  PROCESSING: 'bg-primary-tint text-primary-dark border-primary/25',
   DISPATCHED_TO_SUPPLIER: 'bg-emerald-50 text-emerald-800 border-emerald-200',
   SUPPLIER_PROCESSING: 'bg-teal-50 text-teal-800 border-teal-200',
   SHIPPED: 'bg-teal-50 text-teal-800 border-teal-200',
@@ -96,7 +96,7 @@ export const CustomerOrderCard: React.FC<CustomerOrderCardProps> = ({
             <div key={idx} className="flex items-center justify-between gap-3 py-1">
               <div className="min-w-0 flex-1">
                 {productSlug ? (
-                  <NavLink to={`/shop/${encodeURIComponent(productSlug)}`} className="font-semibold text-slate-800 hover:text-[#0a6b61] transition-colors">
+                  <NavLink to={`/shop/${encodeURIComponent(productSlug)}`} className="font-semibold text-slate-800 hover:text-primary-dark transition-colors">
                     {item.quantity}× {item.title}
                   </NavLink>
                 ) : (
@@ -110,7 +110,7 @@ export const CustomerOrderCard: React.FC<CustomerOrderCardProps> = ({
                   type="button"
                   onClick={() => onBuyAgainItem(order.id, item, idx)}
                   disabled={isItemBusy || isOrderReordering}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-[#0E8478] hover:border-[#0E8478] hover:text-white text-slate-700 text-xs font-semibold disabled:opacity-50 transition-colors"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-primary hover:border-primary hover:text-white text-slate-700 text-xs font-semibold disabled:opacity-50 transition-colors"
                 >
                   <RotateCcw className={`w-3 h-3 ${isItemBusy ? 'animate-spin' : ''}`} />
                   {isItemBusy ? 'Adding...' : 'Buy Again'}
@@ -123,12 +123,12 @@ export const CustomerOrderCard: React.FC<CustomerOrderCardProps> = ({
 
       <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
         <span className="text-slate-500 flex items-center gap-1.5">
-          <Clock className="w-3.5 h-3.5 text-[#0a6b61]" />
+          <Clock className="w-3.5 h-3.5 text-primary-dark" />
           Ship to: {order.shippingName}{order.shippingCity ? ` (${order.shippingCity})` : ''}
         </span>
         <div className="flex items-center gap-3">
           {tracking && (
-            <a href={trackingHref} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[#0a6b61] hover:underline font-mono font-semibold">
+            <a href={trackingHref} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-primary-dark hover:underline font-mono font-semibold">
               <Truck className="w-3.5 h-3.5" /> {tracking.trackingNumber} <ExternalLink className="w-3 h-3" />
             </a>
           )}
@@ -141,7 +141,7 @@ export const CustomerOrderCard: React.FC<CustomerOrderCardProps> = ({
           type="button"
           onClick={() => onReorderOrder(order)}
           disabled={isOrderReordering}
-          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#0E8478] hover:bg-[#0a6b61] text-white text-xs font-semibold disabled:opacity-50 transition-colors"
+          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-semibold disabled:opacity-50 transition-colors"
         >
           <RotateCcw className={`w-3.5 h-3.5 ${isOrderReordering ? 'animate-spin' : ''}`} />
           {isOrderReordering ? 'Adding Items...' : 'Reorder Order'}

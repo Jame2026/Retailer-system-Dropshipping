@@ -16,11 +16,11 @@ export const DemoAccountsPicker: React.FC<DemoAccountsPickerProps> = ({
         <button
           type="button"
           onClick={() => onSelectAccount('battambangprogrammer@gmail.com', 'admin123')}
-          className="p-2.5 rounded-xl border border-[#0E8478]/30 bg-[#f0faf9] hover:bg-[#0E8478]/10 text-left transition-all"
+          className="p-2.5 rounded-xl border border-primary/30 bg-primary-tint hover:bg-primary/10 text-left transition-all"
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-900">Admin</span>
-            <span className="text-[9px] font-bold text-[#0E8478] bg-white px-1.5 py-0.5 rounded border border-[#0E8478]/20">
+            <span className="text-[9px] font-bold text-primary bg-white px-1.5 py-0.5 rounded border border-primary/20">
               superadmin
             </span>
           </div>

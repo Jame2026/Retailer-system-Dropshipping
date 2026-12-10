@@ -43,7 +43,7 @@ export const Header: React.FC<HeaderProps> = ({ mobileMenuOpen = false, onToggle
             onClick={onToggleMenu}
             aria-label="Toggle admin sidebar"
             aria-expanded={mobileMenuOpen}
-            className="md:hidden p-2 rounded-lg text-slate-600 hover:text-[#0E8478] hover:bg-slate-100 transition-colors"
+            className="md:hidden p-2 rounded-lg text-slate-600 hover:text-primary hover:bg-slate-100 transition-colors"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -57,13 +57,13 @@ export const Header: React.FC<HeaderProps> = ({ mobileMenuOpen = false, onToggle
           className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs ml-2 transition-colors ${
             cjConnected === false
               ? 'bg-amber-50 border-amber-200 text-amber-800 hover:border-amber-300'
-              : 'bg-[#f0faf9] border-[#0E8478]/25 text-[#0E8478] hover:border-[#0E8478]/50'
+              : 'bg-primary-tint border-primary/25 text-primary hover:border-primary/50'
           }`}
           title="Inspect supplier API credentials and connection status"
         >
           <span
             className={`w-2 h-2 rounded-full ${
-              cjConnected === false ? 'bg-amber-500' : cjConnected === true ? 'bg-[#0E8478] animate-pulse' : 'bg-slate-400'
+              cjConnected === false ? 'bg-amber-500' : cjConnected === true ? 'bg-primary animate-pulse' : 'bg-slate-400'
             }`}
           />
           <span className="text-[11px] font-semibold">

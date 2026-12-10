@@ -65,7 +65,7 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
             size="sm"
             disabled={isRetrying}
             onClick={onRetry}
-            className="bg-[#0E8478] hover:bg-[#0a6b61] text-white font-bold text-xs"
+            className="bg-primary hover:bg-primary-dark text-white font-bold text-xs"
           >
             <RotateCcw className={`w-3.5 h-3.5 mr-1.5 ${isRetrying ? 'animate-spin' : ''}`} />
             {isRetrying ? 'Retrying...' : 'Try Again'}

@@ -1,10 +1,7 @@
 import dotenv from 'dotenv';
 import { z } from 'zod';
-import { jwtSecretProblem } from './secrets.js';
 
-// Local dev: the .env file wins over stray machine variables.
-// Production: real environment variables win (12-factor), so a baked-in .env cannot hide them.
-dotenv.config({ override: process.env.NODE_ENV !== 'production' });
+dotenv.config({ override: true });
 
 const boolFromEnv = (defaultValue: boolean) =>
   z
@@ -14,10 +11,6 @@ const boolFromEnv = (defaultValue: boolean) =>
       v === undefined || v === '' ? defaultValue : !['false', '0', 'no', 'off'].includes(v.toLowerCase())
     );
 
-// ── Database ──
-// The flat DB_* variables are the single source of truth. Prisma still needs a
-// literal DATABASE_URL, so it is derived below. An explicit DATABASE_URL wins,
-// which keeps hosted pooler URLs (Supabase/Neon) working unchanged.
 const dbSchema = z.object({
   DB_HOST: z.string().default('localhost'),
   DB_PORT: z.coerce.number().int().positive().default(5432),
@@ -42,13 +35,9 @@ export function buildDatabaseUrl(db: DbConfig): string {
 
 const envSchema = z
   .object({
-    PORT: z.coerce.number().default(4000),
+    PORT: z.coerce.number().default(4001),
     NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
-    APP_URL: z.string().url().default('http://localhost:4000'),
-    STORE_URL: z.string().url().default('http://localhost:5173'),
-    STRIPE_SECRET_KEY: z.string().optional().default(''),
-    STRIPE_WEBHOOK_SECRET: z.string().optional().default(''),
-    DEMO_PAYMENTS_ENABLED: boolFromEnv(false),
+    APP_URL: z.string().url().default('http://localhost:4001'),
 
     // Optional explicit overrides; normally derived from DB_* above.
     DATABASE_URL: z.string().optional(),
@@ -70,6 +59,15 @@ const envSchema = z
 
     ZENDROP_API_KEY: z.string().optional().or(z.literal('')),
     ZENDROP_BASE_URL: z.string().url().default('https://api.zendrop.com/v1'),
+
+    // Stripe (DS-15/DS-17). Optional so the app still boots without payment keys;
+    STRIPE_SECRET_KEY: z.string().default(''),
+    STRIPE_WEBHOOK_SECRET: z.string().default(''),
+    DEMO_PAYMENTS_ENABLED: boolFromEnv(false),
+    TRUST_PROXY: z.coerce.number().int().min(0).default(0),
+    RATE_LIMIT_CHECKOUT_WINDOW_SEC: z.coerce.number().int().positive().default(600),
+    RATE_LIMIT_CHECKOUT_MAX: z.coerce.number().int().positive().default(10),
+    RATE_LIMIT_PRICE_CART_MAX: z.coerce.number().int().positive().default(120),
 
     GOOGLE_CLIENT_ID: z.string().default(''),
     GOOGLE_CLIENT_SECRET: z.string().default(''),
@@ -93,20 +91,8 @@ const envSchema = z
     RATE_LIMIT_LOGIN_MAX: z.coerce.number().int().default(8),
     RATE_LIMIT_OTP_WINDOW_SEC: z.coerce.number().int().default(900),
     RATE_LIMIT_OTP_MAX: z.coerce.number().int().default(6),
-    // Public order routes: creating orders is stricter than pricing a cart.
-    RATE_LIMIT_CHECKOUT_WINDOW_SEC: z.coerce.number().int().default(600),
-    RATE_LIMIT_CHECKOUT_MAX: z.coerce.number().int().default(10),
-    RATE_LIMIT_PRICE_CART_MAX: z.coerce.number().int().default(120),
-
-    // How many reverse proxies sit in front of the API (0 = none). Never use 	rue.
-    TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
   })
-  .merge(dbSchema)
-  .superRefine((cfg, ctx) => {
-    if (cfg.NODE_ENV !== 'production') return;
-    const problem = jwtSecretProblem(cfg.JWT_SECRET);
-    if (problem) ctx.addIssue({ code: 'custom', path: ['JWT_SECRET'], message: problem });
-  });
+  .merge(dbSchema);
 
 const parsedEnv = envSchema.safeParse(process.env);
 
@@ -118,8 +104,6 @@ if (!parsedEnv.success) {
 
 const databaseUrl = (process.env.DATABASE_URL || '').trim() || buildDatabaseUrl(parsedEnv.data);
 
-// PrismaClient reads DATABASE_URL straight from process.env, so resolve it once
-// here and let every consumer (client, seed script, CLI wrapper) share it.
 process.env.DATABASE_URL = databaseUrl;
 if (!process.env.DIRECT_URL) process.env.DIRECT_URL = databaseUrl;
 

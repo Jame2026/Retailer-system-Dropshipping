@@ -1,5 +1,5 @@
 import React from 'react';
-import { CustomerShippingInfo, PricedCart } from '../../utils/storeOrders.js';
+import { CustomerShippingInfo } from '../../utils/storeOrders.js';
 import { CartItem } from '../../context/CartContext.js';
 import { formatCurrency } from '../../utils/formatCurrency.js';
 import { MapPin, Sparkles } from 'lucide-react';
@@ -9,11 +9,9 @@ export interface CheckoutFormProps {
   cart: CartItem[];
   onChange: (next: CustomerShippingInfo) => void;
   onSubmit?: () => void;
+  /** Label for the screen-reader submit button. */
+  submitLabel?: string;
   error?: string | null;
-  pricedCart?: PricedCart | null;
-  isPricing?: boolean;
-  pricingError?: string | null;
-  onRetryPricing?: () => void;
 }
 
 const COUNTRIES = [
@@ -26,10 +24,10 @@ const COUNTRIES = [
   { code: 'CH', name: 'Switzerland' },
 ];
 
-const INPUT = 'w-full px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 placeholder-slate-500 focus:outline-none focus:border-[#0E8478] focus:ring-2 focus:ring-[#0E8478]/10 transition-colors';
+const INPUT = 'w-full px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 placeholder-slate-500 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/10 transition-colors';
 const LABEL = 'block text-xs font-semibold text-slate-600 mb-1';
 
-export const CheckoutForm: React.FC<CheckoutFormProps> = ({ shipping, cart, onChange, onSubmit, error, pricedCart, isPricing = false, pricingError, onRetryPricing }) => {
+export const CheckoutForm: React.FC<CheckoutFormProps> = ({ shipping, cart, onChange, onSubmit, error, submitLabel = 'Place Order' }) => {
   const set = (field: keyof CustomerShippingInfo, value: string) => onChange({ ...shipping, [field]: value });
 
   const fillDemo = () => onChange({
@@ -50,16 +48,10 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({ shipping, cart, onCh
         <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
           Order Review ({itemCount} {itemCount === 1 ? 'item' : 'items'})
         </p>
-        <p className="text-xs text-slate-500">{pricedCart ? 'Current prices confirmed by the store' : isPricing ? 'Checking current product pricesâ€¦' : 'Estimated prices â€” verification required before ordering'}</p>
         <div className="max-h-24 overflow-y-auto space-y-1 pr-1">
-          {pricedCart ? pricedCart.lines.map((line) => (
-            <div key={`${line.productId}-${line.variantId || line.sku}`} className="flex items-center justify-between gap-2 text-xs text-slate-700">
-              <span className="truncate">{line.quantity}Ã— {line.title}</span>
-              <span className="font-mono font-semibold text-slate-900 shrink-0">{formatCurrency(line.lineTotal)}</span>
-            </div>
-          )) : cart.map((item) => (
+          {cart.map((item) => (
             <div key={`${item.id}-${item.variantId || 'def'}`} className="flex items-center justify-between gap-2 text-xs text-slate-700">
-              <span className="truncate">{item.quantity}Ã— {item.title}</span>
+              <span className="truncate">{item.quantity}× {item.title}</span>
               <span className="font-mono font-semibold text-slate-900 shrink-0">{formatCurrency(item.price * item.quantity)}</span>
             </div>
           ))}
@@ -68,21 +60,15 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({ shipping, cart, onCh
 
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2 text-sm font-semibold text-slate-800">
-          <MapPin className="w-4 h-4 text-[#0a6b61]" /> Shipping Details
+          <MapPin className="w-4 h-4 text-primary-dark" /> Shipping Details
         </div>
         {import.meta.env.DEV && (
-          <button type="button" onClick={fillDemo} className="flex items-center gap-1 text-xs text-[#0a6b61] hover:underline font-medium">
+          <button type="button" onClick={fillDemo} className="flex items-center gap-1 text-xs text-primary-dark hover:underline font-medium">
             <Sparkles className="w-3 h-3" /> Fill Sample
           </button>
         )}
       </div>
 
-      {pricingError && (
-        <div className="flex items-start justify-between gap-3 p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs" role="alert">
-          <span>{pricingError}</span>
-          <button type="button" onClick={onRetryPricing} className="shrink-0 font-semibold underline underline-offset-2">Retry</button>
-        </div>
-      )}
       {error && (
         <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs">{error}</div>
       )}
@@ -135,9 +121,9 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({ shipping, cart, onCh
       </div>
 
       <p className="text-xs text-slate-600 text-center">
-        After payment, you have a 6-hour change window â€” cancel anytime before dispatch.
+        Your order is protected for 6 hours — cancel anytime before dispatch.
       </p>
-      <button type="submit" className="sr-only">Place Order</button>
+      <button type="submit" className="sr-only">{submitLabel}</button>
     </form>
   );
 };

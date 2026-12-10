@@ -1,4 +1,4 @@
-﻿import { describe, it, before, beforeEach } from 'node:test';
+import { describe, it, before, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { installFakes, orders, webhookEvents, resetStore, seedOrder } from './helpers/fakeOrderStore.js';
 import { env } from '../config/env.js';
@@ -10,7 +10,7 @@ describe('development demo payments', () => {
   const order=seedOrder({status:'PENDING_PAYMENT',financialStatus:'pending',customerEmail:'buyer@example.com',currency:'USD',totalPrice:19.99});
   const result=await simulateOrderPayment(order.id,'BUYER@example.com','success');
   assert.equal(result.outcome,'success'); assert.equal(orders.get(order.id)?.status,'PENDING_HOLD');
-  assert.equal(orders.get(order.id)?.financialStatus,'paid'); assert.equal(webhookEvents[0]?.eventType,'demo.payment.success');
+  assert.equal(orders.get(order.id)?.financialStatus,'paid'); assert.equal(webhookEvents[0]?.type,'demo.payment.success');
  });
  it('keeps failed and cancelled attempts unpaid and retryable', async () => {
   for (const outcome of ['failed','cancelled'] as const) {

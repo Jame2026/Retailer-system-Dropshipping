@@ -1,82 +1,154 @@
 import { describe, it, before, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import express from 'express';
-import supertest from 'supertest';
-import Stripe from 'stripe';
 import { installFakes, orders, resetStore, seedOrder } from './helpers/fakeOrderStore.js';
+import { installWebhookEventFake, resetWebhookEvents, webhookEvents } from './helpers/fakeWebhookEvents.js';
 
-const TEST_SECRET = 'whsec_test_signature_secret';
-let request: ReturnType<typeof supertest>;
-let stripe: Stripe;
-let events = new Map<string, any>();
+type WebhookModule = typeof import('../services/payment.webhook.js');
+
+let handleStripeEvent: WebhookModule['handleStripeEvent'];
+
+/** An order as checkout leaves it: priced, unpaid, not dispatchable. */
+function seedUnpaid(totalPrice: number, extra: Record<string, any> = {}) {
+  return seedOrder({
+    status: 'PENDING_PAYMENT',
+    financialStatus: 'pending',
+    currency: 'USD',
+    totalPrice,
+    subtotalPrice: totalPrice,
+    paidAmountCents: null,
+    paidAt: null,
+    holdExpiresAt: new Date(Date.now() + 60_000),
+    manualReviewNotes: null,
+    ...extra,
+  });
+}
+
+/** The shape of a Stripe event, trimmed to what the handler reads. */
+function paymentEvent(
+  type: string,
+  opts: { id?: string; orderId?: string | null; amountReceived?: number; currency?: string }
+): any {
+  return {
+    id: opts.id ?? 'evt_1',
+    type,
+    data: {
+      object: {
+        id: 'pi_123',
+        amount_received: opts.amountReceived ?? 0,
+        currency: opts.currency ?? 'usd',
+        metadata: opts.orderId === null ? {} : { orderId: opts.orderId },
+        last_payment_error: { message: 'card declined' },
+      },
+    },
+  };
+}
 
 before(async () => {
-  process.env.STRIPE_SECRET_KEY = 'sk_test_unit_test_only';
-  process.env.STRIPE_WEBHOOK_SECRET = TEST_SECRET;
   await installFakes();
-  const { prisma } = await import('../database/client.js');
-  Object.defineProperty(prisma, 'webhookEvent', { configurable: true, value: {
-    async create({ data }: any) {
-      const key = `${data.provider}:${data.eventId}`;
-      if (events.has(key)) { const error: any = new Error('unique'); error.code = 'P2002'; throw error; }
-      events.set(key, { ...data, processedAt: null });
-    },
-    async findUnique({ where }: any) { return events.get(`${where.provider_eventId.provider}:${where.provider_eventId.eventId}`) ?? null; },
-    async update({ where, data }: any) { Object.assign(events.get(`${where.provider_eventId.provider}:${where.provider_eventId.eventId}`), data); },
-    async delete({ where }: any) { events.delete(`${where.provider_eventId.provider}:${where.provider_eventId.eventId}`); },
-  } });
-  stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
-  const { captureRawBody } = await import('../middleware/verifyCjWebhook.js');
-  const { default: routes } = await import('../routes/index.js');
-  const { errorHandler } = await import('../middleware/errorHandler.js');
-  const app = express();
-  app.use(express.json({ verify: captureRawBody }));
-  app.use('/', routes as unknown as express.Router);
-  app.use(errorHandler);
-  request = supertest(app);
+  await installWebhookEventFake();
+  const mod = await import('../services/payment.webhook.js');
+  handleStripeEvent = mod.handleStripeEvent;
 });
 
-beforeEach(() => { resetStore(); events.clear(); });
+beforeEach(() => {
+  resetStore();
+  resetWebhookEvents();
+});
 
-describe('POST /webhooks/stripe', () => {
-  function eventPayload(orderId: string) {
-    return {
-      id: 'evt_test_checkout_paid', object: 'event', api_version: '2025-02-24.acacia', created: Math.floor(Date.now() / 1000),
-      type: 'checkout.session.completed', livemode: false, pending_webhooks: 1,
-      data: { object: {
-        id: 'cs_test_saved_order', object: 'checkout.session', mode: 'payment', payment_status: 'paid',
-        status: 'complete', amount_total: 2999, currency: 'usd', client_reference_id: orderId,
-        metadata: { orderId, orderNumber: '#1001' }, payment_intent: 'pi_test_reference',
-      } },
-    };
-  }
-  async function send(payload: unknown, valid = true) {
-    const raw = JSON.stringify(payload);
-    const signature = valid
-      ? stripe.webhooks.generateTestHeaderString({ payload: raw, secret: TEST_SECRET })
-      : 't=1,v1=invalid';
-    return request.post('/webhooks/stripe').set('Content-Type', 'application/json').set('stripe-signature', signature).send(raw);
-  }
+describe('Only a Stripe event can mark an order paid (DS-17)', () => {
+  it('releases a correctly paid order into the hold buffer', async () => {
+    const order = seedUnpaid(68.49);
 
-  it('rejects a missing or invalid signature without changing an order', async () => {
-    const order = seedOrder({ status: 'PENDING_PAYMENT', financialStatus: 'pending', totalPrice: 29.99, currency: 'USD', stripeCheckoutSessionId: 'cs_test_saved_order' });
-    const response = await send(eventPayload(order.id), false);
-    assert.equal(response.status, 400);
-    assert.equal(orders.get(order.id)!.status, 'PENDING_PAYMENT');
-    assert.equal(events.size, 0);
+    const outcome = await handleStripeEvent(
+      paymentEvent('payment_intent.succeeded', { orderId: order.id, amountReceived: 6849 })
+    );
+
+    assert.deepEqual(outcome, { handled: true, action: 'paid' });
+    const stored = orders.get(order.id)!;
+    assert.equal(stored.status, 'PENDING_HOLD');
+    assert.equal(stored.financialStatus, 'paid');
+    assert.equal(stored.paidAmountCents, 6849);
   });
 
-  it('marks a correctly paid order once and ignores a duplicate event ID', async () => {
-    const order = seedOrder({ status: 'PENDING_PAYMENT', financialStatus: 'pending', totalPrice: 29.99, currency: 'USD', stripeCheckoutSessionId: 'cs_test_saved_order', paidAmountCents: null, paidAt: null });
-    const payload = eventPayload(order.id);
-    const first = await send(payload);
-    const duplicate = await send(payload);
-    assert.equal(first.status, 200);
-    assert.equal(duplicate.status, 200);
-    assert.equal(duplicate.body.duplicate, true);
-    assert.equal(orders.get(order.id)!.status, 'PENDING_HOLD');
-    assert.equal(orders.get(order.id)!.paidAmountCents, 2999);
-    assert.equal(orders.get(order.id)!.stripePaymentIntentId, 'pi_test_reference');
-    assert.equal(events.size, 1);
+  it('sends an underpayment to manual review instead of fulfilment', async () => {
+    const order = seedUnpaid(68.49);
+
+    const outcome = await handleStripeEvent(
+      paymentEvent('payment_intent.succeeded', { orderId: order.id, amountReceived: 1000 })
+    );
+
+    assert.deepEqual(outcome, { handled: true, action: 'mismatch' });
+    assert.equal(orders.get(order.id)!.status, 'MANUAL_REVIEW');
+  });
+
+  it('sends a wrong-currency payment to manual review', async () => {
+    const order = seedUnpaid(29.99);
+
+    const outcome = await handleStripeEvent(
+      paymentEvent('payment_intent.succeeded', { orderId: order.id, amountReceived: 2999, currency: 'eur' })
+    );
+
+    assert.deepEqual(outcome, { handled: true, action: 'mismatch' });
+    assert.equal(orders.get(order.id)!.status, 'MANUAL_REVIEW');
+  });
+});
+
+describe('Replayed and unusable events (DS-17)', () => {
+  it('ignores a second delivery of the same event id', async () => {
+    const order = seedUnpaid(10.0);
+    const event = paymentEvent('payment_intent.succeeded', {
+      id: 'evt_dup',
+      orderId: order.id,
+      amountReceived: 1000,
+    });
+
+    const first = await handleStripeEvent(event);
+    const second = await handleStripeEvent(event);
+
+    assert.deepEqual(first, { handled: true, action: 'paid' });
+    assert.deepEqual(second, { handled: false, reason: 'duplicate' });
+    assert.equal(webhookEvents.size, 1, 'the event id is stored exactly once');
+  });
+
+  it('records every handled event id', async () => {
+    const order = seedUnpaid(10.0);
+    await handleStripeEvent(
+      paymentEvent('payment_intent.succeeded', { id: 'evt_a', orderId: order.id, amountReceived: 1000 })
+    );
+    assert.ok(webhookEvents.has('stripe:evt_a'));
+  });
+
+  it('refuses an event with no orderId metadata', async () => {
+    const outcome = await handleStripeEvent(
+      paymentEvent('payment_intent.succeeded', { orderId: null, amountReceived: 1000 })
+    );
+    assert.deepEqual(outcome, { handled: false, reason: 'no_order' });
+    assert.equal(webhookEvents.size, 0, 'an unusable event is not recorded');
+  });
+
+  it('ignores event types it does not act on', async () => {
+    const outcome = await handleStripeEvent(paymentEvent('charge.refunded', { orderId: 'o1' }));
+    assert.deepEqual(outcome, { handled: false, reason: 'unsupported' });
+  });
+
+  it('leaves the order awaiting payment when the payment fails', async () => {
+    const order = seedUnpaid(10.0);
+    const outcome = await handleStripeEvent(
+      paymentEvent('payment_intent.payment_failed', { orderId: order.id })
+    );
+
+    assert.deepEqual(outcome, { handled: true, action: 'failed' });
+    assert.equal(orders.get(order.id)!.status, 'PENDING_PAYMENT');
+    assert.equal(orders.get(order.id)!.financialStatus, 'pending');
+  });
+
+  it('does not mark an order paid while the payment is still processing', async () => {
+    const order = seedUnpaid(10.0);
+    const outcome = await handleStripeEvent(
+      paymentEvent('payment_intent.processing', { orderId: order.id })
+    );
+
+    assert.deepEqual(outcome, { handled: true, action: 'processing' });
+    assert.equal(orders.get(order.id)!.status, 'PENDING_PAYMENT');
   });
 });

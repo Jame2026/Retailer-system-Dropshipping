@@ -64,7 +64,7 @@ export const ShippingProductPicker: React.FC<ShippingProductPickerProps> = ({
         <label className="block text-xs font-semibold text-slate-700 mb-1">Select Product to Ship</label>
         <select
           value={selectedValue} onChange={(e) => handleSelectChange(e.target.value)}
-          className="w-full bg-white border border-slate-300 rounded-xl p-2.5 text-xs text-slate-800 focus:outline-none focus:border-[#0E8478] font-medium"
+          className="w-full bg-white border border-slate-300 rounded-xl p-2.5 text-xs text-slate-800 focus:outline-none focus:border-primary font-medium"
         >
           <optgroup label="Preset Products">
             {DEFAULT_PRESETS.map((p) => (
@@ -97,7 +97,7 @@ export const ShippingProductPicker: React.FC<ShippingProductPickerProps> = ({
               onCustomVidChange(e.target.value);
               onProductChange({ vid: e.target.value, name: `Custom Variant (${e.target.value.slice(0, 12)})`, cost: 5.0 });
             }}
-            className="w-full bg-white border border-slate-300 rounded-xl p-2.5 text-xs text-slate-900 focus:outline-none focus:border-[#0E8478] font-mono"
+            className="w-full bg-white border border-slate-300 rounded-xl p-2.5 text-xs text-slate-900 focus:outline-none focus:border-primary font-mono"
           />
         </div>
       )}
@@ -111,14 +111,14 @@ export const ShippingProductPicker: React.FC<ShippingProductPickerProps> = ({
             className="w-11 h-11 object-contain p-0.5 rounded-lg border border-slate-200 shrink-0 bg-white"
           />
         ) : (
-          <div className="w-11 h-11 rounded-lg bg-[#f0faf9] text-[#0E8478] flex items-center justify-center shrink-0">
+          <div className="w-11 h-11 rounded-lg bg-primary-tint text-primary flex items-center justify-center shrink-0">
             <Package className="w-5 h-5" />
           </div>
         )}
         <div className="min-w-0 flex-1">
           <span className="text-xs font-bold text-slate-900 block truncate" title={selectedProduct.name}>{selectedProduct.name}</span>
           <span className="text-[11px] text-slate-500 block">
-            Base Cost: <strong className="text-[#0E8478] font-mono font-bold">${selectedProduct.cost.toFixed(2)} USD</strong>
+            Base Cost: <strong className="text-primary font-mono font-bold">${selectedProduct.cost.toFixed(2)} USD</strong>
           </span>
         </div>
       </div>

@@ -1,5 +1,8 @@
 import { Router } from 'express';
-import { handleStripeWebhook } from '../../controllers/stripeWebhook.controller.js';
+import { paymentController } from '../../controllers/payment.controller.js';
+
 const router = Router();
-router.post('/', handleStripeWebhook);
+
+router.post('/', paymentController.stripeWebhook.bind(paymentController));
+
 export default router;

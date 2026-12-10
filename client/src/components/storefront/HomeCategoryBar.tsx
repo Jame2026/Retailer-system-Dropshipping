@@ -23,13 +23,13 @@ export const HomeCategoryBar: React.FC<HomeCategoryBarProps> = ({
   selectedCategory, onSelectCategory, maxPrice, onSelectMaxPrice,
 }) => (
   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-    <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-hide">
+    <div className="flex items-center gap-2 overflow-x-auto pb-1">
       {HOME_CATEGORIES.map((cat) => {
         const active = selectedCategory === cat.id;
         return (
-          <button key={cat.id} type="button" aria-pressed={active} onClick={() => onSelectCategory(cat.id)}
-            className={`px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-colors ${
-              active ? 'bg-[#0E8478] text-white' : 'bg-white border border-slate-200 text-slate-600 hover:border-[#0E8478] hover:text-[#0a6b61]'
+          <button key={cat.id} type="button" onClick={() => onSelectCategory(cat.id)}
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${
+              active ? 'bg-primary text-white' : 'bg-white border border-slate-200 text-slate-600 hover:border-primary hover:text-primary-dark'
             }`}>
             {cat.label}
           </button>
@@ -40,9 +40,9 @@ export const HomeCategoryBar: React.FC<HomeCategoryBarProps> = ({
       {[{ label: 'Any Price', value: undefined }, { label: 'Under $25', value: 25 }, { label: 'Under $50', value: 50 }].map((opt) => {
         const active = maxPrice === opt.value;
         return (
-          <button key={opt.label} type="button" aria-pressed={active} onClick={() => onSelectMaxPrice(opt.value)}
-            className={`px-3.5 py-2 rounded-full text-sm font-semibold transition-colors ${
-              active ? 'bg-[#0E8478] text-white' : 'bg-white border border-slate-200 text-slate-600 hover:border-[#0E8478] hover:text-[#0a6b61]'
+          <button key={opt.label} type="button" onClick={() => onSelectMaxPrice(opt.value)}
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+              active ? 'bg-primary text-white' : 'bg-white border border-slate-200 text-slate-600 hover:border-primary hover:text-primary-dark'
             }`}>
             {opt.label}
           </button>

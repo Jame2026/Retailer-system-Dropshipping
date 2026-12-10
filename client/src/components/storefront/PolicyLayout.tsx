@@ -27,7 +27,7 @@ export const PolicySection: React.FC<{ heading: string; children: ReactNode }> =
 export const PolicyList: React.FC<{ items: ReactNode[] }> = ({ items }) => (
   <ul className="space-y-1.5 pl-4">
     {items.map((item, i) => (
-      <li key={i} className="list-disc marker:text-[#0a6b61]">
+      <li key={i} className="list-disc marker:text-primary-dark">
         {item}
       </li>
     ))}
@@ -54,8 +54,8 @@ export const PolicyLayout: React.FC<PolicyLayoutProps> = ({ title, intro, childr
               className={({ isActive }) =>
                 `px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
                   isActive
-                    ? 'bg-[#0E8478] border-[#0E8478] text-white'
-                    : 'bg-white border-slate-200 text-slate-600 hover:border-[#0E8478] hover:text-[#0a6b61]'
+                    ? 'bg-primary border-primary text-white'
+                    : 'bg-white border-slate-200 text-slate-600 hover:border-primary hover:text-primary-dark'
                 }`
               }
             >
@@ -93,7 +93,7 @@ export const PolicyLayout: React.FC<PolicyLayoutProps> = ({ title, intro, childr
             <p className="text-xs text-slate-500">Something here unclear? We would rather you asked.</p>
             <a
               href={`mailto:${STORE_POLICY.supportEmail}`}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0E8478] hover:bg-[#0a6b61] text-white text-xs font-semibold transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-semibold transition-colors"
             >
               <Mail className="w-3.5 h-3.5" /> {STORE_POLICY.supportEmail}
             </a>

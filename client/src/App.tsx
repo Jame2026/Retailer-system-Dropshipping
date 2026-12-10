@@ -24,6 +24,8 @@ const RefundPolicyPage = lazy(() => import('./pages/storefront/RefundPolicyPage.
 const TermsPage = lazy(() => import('./pages/storefront/TermsPage.js').then((m) => ({ default: m.TermsPage })));
 const PrivacyPage = lazy(() => import('./pages/storefront/PrivacyPage.js').then((m) => ({ default: m.PrivacyPage })));
 const ContactPage = lazy(() => import('./pages/storefront/ContactPage.js').then((m) => ({ default: m.ContactPage })));
+const PaymentMethodsPage = lazy(() => import('./pages/storefront/PaymentMethodsPage.js').then((m) => ({ default: m.PaymentMethodsPage })));
+const PaymentReturnPage = lazy(() => import('./pages/storefront/PaymentReturnPage.js').then((m) => ({ default: m.PaymentReturnPage })));
 
 const CheckoutResultPage = lazy(() => import('./pages/storefront/CheckoutResultPage.js').then((m) => ({ default: m.CheckoutResultPage })));
 const DemoPaymentPage = lazy(() => import('./pages/storefront/DemoPaymentPage.js').then((m) => ({ default: m.DemoPaymentPage })));
@@ -47,7 +49,7 @@ const SettingsPage = lazy(() => import('./pages/SettingsPage.js').then((m) => ({
 const RouteFallback: React.FC = () => (
   <div className="min-h-screen flex items-center justify-center bg-white" role="status" aria-live="polite">
     <span className="sr-only">Loading</span>
-    <span className="w-6 h-6 rounded-full border-2 border-slate-200 border-t-[#0E8478] animate-spin" aria-hidden="true" />
+    <span className="w-6 h-6 rounded-full border-2 border-slate-200 border-t-primary animate-spin" aria-hidden="true" />
   </div>
 );
 
@@ -89,7 +91,10 @@ export const App: React.FC = () => {
                       <Route path="/policies/refunds" element={<RefundPolicyPage />} />
                       <Route path="/policies/terms" element={<TermsPage />} />
                       <Route path="/policies/privacy" element={<PrivacyPage />} />
+                      <Route path="/policies/payment-methods" element={<PaymentMethodsPage />} />
                       <Route path="/contact" element={<ContactPage />} />
+                      {/* Where Stripe returns a customer after a redirect-based payment (DS-16). */}
+                      <Route path="/checkout/return" element={<PaymentReturnPage />} />
                       {/* Common alternative URLs, so an external link never 404s. */}
                       <Route path="/policies" element={<Navigate to="/policies/shipping" replace />} />
                       <Route path="/shipping" element={<Navigate to="/policies/shipping" replace />} />

@@ -2,49 +2,49 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Design tokens. Colours are space-separated RGB channels rather than hex so
+ * Tailwind can apply opacity modifiers: mapped as
+ * rgb(var(--color-primary) / <alpha-value>), `border-primary/20` behaves
+ * exactly like the `border-[#0E8478]/20` it replaced.
+ */
 :root {
   color-scheme: light;
-  --brand: #0E8478;
-  --brand-dark: #0a6b61;
-  --brand-light: #f0faf9;
-  --store-brand: #0E8478;
-  --store-brand-hover: #0a6b61;
-  --store-brand-soft: #f0faf9;
-  --store-ink: #0f172a;
-  --store-muted: #64748b;
-  --store-border: #e2e8f0;
-  --store-canvas: #f8fafc;
-  --store-card-radius: 1rem;
-  --store-card-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px rgb(15 23 42 / 0.035);
-}
 
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 7.5rem;
+  --color-primary: 14 124 112;        /* #0E7C70  brand teal */
+  --color-primary-dark: 10 107 97;    /* #0A6B61  hover / pressed */
+  --color-primary-tint: 240 250 249;  /* #F0FAF9  teal wash */
+  --color-accent: 46 230 224;         /* #2EE6E0  highlights, focus rings */
+  --color-ink: 15 61 62;              /* #0F3D3E  headings */
+  --color-body: 91 107 115;           /* #5B6B73  storefront prose */
+  --color-body-strong: 15 23 42;      /* #0F172A  dense data, tables */
+  --color-surface: 241 245 247;       /* #F1F5F7  page + alternate sections */
+  --color-card: 255 255 255;
+  --color-line: 227 233 236;          /* #E3E9EC  dividers, input borders */
+  --color-deep: 11 22 32;             /* #0B1620  footer, dark areas */
+  --color-warm: 245 165 74;           /* #F5A54A  promo badges */
+  --color-success: 34 197 94;
+
+  --radius-input: 8px;
+  --radius-card: 14px;
+  --radius-panel: 22px;
+  --radius-pill: 999px;
+
+  --shadow-card: 0 4px 20px rgba(15, 61, 62, 0.06);
+  --shadow-card-hover: 0 12px 32px rgba(15, 61, 62, 0.12);
+
+  /* Kept as aliases so any stray var(--brand*) still resolves. */
+  --brand: rgb(var(--color-primary));
+  --brand-dark: rgb(var(--color-primary-dark));
+  --brand-light: rgb(var(--color-primary-tint));
 }
 
 body {
-  background-color: var(--store-canvas);
-  color: var(--store-ink);
-  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  background-color: rgb(var(--color-surface));
+  color: rgb(var(--color-body-strong));
+  font-family: 'Figtree', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
 }
 
-button, a, input, select, textarea {
-  -webkit-tap-highlight-color: transparent;
-}
-
-:where(button, a, input, select, textarea, [tabindex]):focus-visible {
-  outline: 2px solid var(--store-brand) !important;
-  outline-offset: 3px !important;
-}
-
-::selection {
-  color: #ffffff;
-  background: var(--store-brand);
-}
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: #F1F5F9; }
 ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 4px; }

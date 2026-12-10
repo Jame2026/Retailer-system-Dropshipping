@@ -1,7 +1,9 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import { ProductItem } from '../components/storefront/ProductCard.js';
 import { catalogService, StorefrontMeta } from '../services/catalogService.js';
+import { queryKeys } from '../query/queryKeys.js';
 
 export function useStorefrontCatalog() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -17,16 +19,6 @@ export function useStorefrontCatalog() {
 
   const [maxPriceSlider, setMaxPriceSlider] = useState<number>(maxPriceParam);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
-  const [totalPages, setTotalPages] = useState<number>(1);
-  const [totalCount, setTotalCount] = useState<number>(0);
-
-  const [products, setProducts] = useState<ProductItem[]>([]);
-  const hasProductsRef = useRef(false);
-  hasProductsRef.current = products.length > 0;
-  const [meta, setMeta] = useState<StorefrontMeta>({ categories: [], brands: [], totalProducts: 0 });
-  const [loading, setLoading] = useState<boolean>(true);
-  const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
-  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     setMaxPriceSlider(maxPriceParam);
@@ -46,49 +38,37 @@ export function useStorefrontCatalog() {
     return () => clearTimeout(timer);
   }, [maxPriceSlider, maxPriceParam, setSearchParams]);
 
-  useEffect(() => {
-    let mounted = true;
-    catalogService
-      .getStorefrontMeta()
-      .then((data) => { if (mounted) setMeta(data); })
-      .catch((err) => console.error('Failed to load catalog metadata', err));
-    return () => { mounted = false; };
-  }, []);
+  const productParams = {
+    category: categoryParam || undefined,
+    tag: tagParam || undefined,
+    search: searchParam || undefined,
+    maxPrice: maxPriceParam < 300 ? maxPriceParam : undefined,
+    sortBy: sortParam,
+    page: pageParam,
+    limit: pageSize,
+  };
 
-  const fetchProducts = useCallback(async (forceRefresh = false) => {
-    try {
-      if (!hasProductsRef.current) setLoading(true);
-      else setIsRefreshing(true);
-      setError(null);
+  const { data: meta = { categories: [], brands: [], totalProducts: 0 }, isLoading: metaLoading } = useQuery<StorefrontMeta>({
+    queryKey: queryKeys.catalog.storefrontMeta,
+    queryFn: () => catalogService.getStorefrontMeta(),
+    staleTime: 5 * 60_000,
+  });
 
-      const data = await catalogService.getStorefrontProducts({
-        category: categoryParam || undefined,
-        tag: tagParam || undefined,
-        search: searchParam || undefined,
-        maxPrice: maxPriceParam < 300 ? maxPriceParam : undefined,
-        sortBy: sortParam,
-        page: pageParam,
-        limit: pageSize,
-      }, forceRefresh);
+  const productsQuery = useQuery({
+    queryKey: queryKeys.catalog.storefrontProducts(productParams as Record<string, unknown>),
+    queryFn: () => catalogService.getStorefrontProducts(productParams),
+  });
 
-      const items = data?.items || [];
-      setProducts(items);
-      const total = data?.total || items.length;
-      setTotalCount(total);
-      setTotalPages(data?.totalPages || Math.ceil(total / pageSize) || 1);
-    } catch (err: any) {
-      if (err.name === 'CanceledError' || err.message === 'canceled') return;
-      console.error('Failed to fetch storefront products', err);
-      setError(err?.message || 'Failed to load live products from server.');
-    } finally {
-      setLoading(false);
-      setIsRefreshing(false);
-    }
-  }, [categoryParam, tagParam, searchParam, maxPriceParam, sortParam, pageParam, pageSize]);
+  const products = productsQuery.data?.items || [];
+  const totalCount = productsQuery.data?.total || products.length;
+  const totalPages = productsQuery.data?.totalPages || Math.ceil(totalCount / pageSize) || 1;
+  const loading = productsQuery.isLoading;
+  const isRefreshing = productsQuery.isFetching && !productsQuery.isLoading;
+  const error = (productsQuery.error as Error | null)?.message ?? null;
 
-  useEffect(() => {
-    fetchProducts();
-  }, [fetchProducts]);
+  const fetchProducts = useCallback(async (_forceRefresh = false) => {
+    await productsQuery.refetch();
+  }, [productsQuery]);
 
   const updateParams = (mutate: (next: URLSearchParams) => void, resetPage = true) => {
     setSearchParams((prev) => {
@@ -149,4 +129,4 @@ export function useStorefrontCatalog() {
       setSearchParams({});
     },
   };
-}
+}

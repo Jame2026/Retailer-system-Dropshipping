@@ -51,11 +51,11 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
           <div className="flex items-center gap-2.5">
             <div
               className={`w-9 h-9 rounded-xl flex items-center justify-center ${
-                destructive ? 'bg-rose-50 border border-rose-200' : 'bg-[#f0faf9] border border-[#0E8478]/25'
+                destructive ? 'bg-rose-50 border border-rose-200' : 'bg-primary-tint border border-primary/25'
               }`}
             >
               <AlertTriangle
-                className={`w-4.5 h-4.5 ${destructive ? 'text-rose-600' : 'text-[#0E8478]'}`}
+                className={`w-4.5 h-4.5 ${destructive ? 'text-rose-600' : 'text-primary'}`}
                 style={{ width: 18, height: 18 }}
               />
             </div>

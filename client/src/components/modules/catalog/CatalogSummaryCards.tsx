@@ -60,7 +60,7 @@ export const CatalogSummaryCards: React.FC<CatalogSummaryCardsProps> = ({
             </h3>
             <p className="text-xs text-slate-400 mt-0.5">Zendrop / Custom fallback</p>
           </div>
-          <div className="p-2.5 rounded-xl bg-[#f0faf9] border border-[#0E8478]/25 text-[#0E8478]">
+          <div className="p-2.5 rounded-xl bg-primary-tint border border-primary/25 text-primary">
             <ShieldCheck className="w-5 h-5" />
           </div>
         </div>
@@ -73,7 +73,7 @@ export const CatalogSummaryCards: React.FC<CatalogSummaryCardsProps> = ({
             <h3 className="text-2xl font-black text-slate-900 mt-1 font-mono tracking-tight">
               {avgMarkup}x
             </h3>
-            <p className="text-xs text-[#0E8478] font-semibold mt-0.5">
+            <p className="text-xs text-primary font-semibold mt-0.5">
               ~{avgMarkup > 1 ? Math.round(((avgMarkup - 1) / avgMarkup) * 100) : 0}% Est. Gross Margin
             </p>
           </div>

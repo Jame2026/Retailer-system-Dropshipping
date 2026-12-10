@@ -26,7 +26,7 @@ export const CjProductCard: React.FC<CjProductCardProps> = ({
   const sku = product.sku || productId;
 
   return (
-    <Card hoverEffect className={`flex flex-col justify-between p-3.5 border-slate-200 hover:border-[#0E8478]/60 transition-all rounded-2xl group shadow-sm ${className}`}>
+    <Card hoverEffect className={`flex flex-col justify-between p-3.5 border-slate-200 hover:border-primary/60 transition-all rounded-2xl group shadow-sm ${className}`}>
       <div className="space-y-2.5">
         <div
           className="h-44 rounded-xl overflow-hidden bg-slate-50 border border-slate-100 flex items-center justify-center p-2 relative cursor-pointer"
@@ -39,7 +39,7 @@ export const CjProductCard: React.FC<CjProductCardProps> = ({
           />
           {product.tag && (
             <span className={`absolute top-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-bold shadow-sm ${
-              product.tag.includes('Trending') ? 'bg-amber-600 text-white' : 'bg-[#0E8478] text-white'
+              product.tag.includes('Trending') ? 'bg-amber-600 text-white' : 'bg-primary text-white'
             }`}>
               {product.tag}
             </span>
@@ -53,23 +53,23 @@ export const CjProductCard: React.FC<CjProductCardProps> = ({
 
         <div>
           {product.category && (
-            <span className="text-[10px] uppercase font-bold text-[#0E8478] tracking-wider block mb-1 truncate" title={product.category}>
+            <span className="text-[10px] uppercase font-bold text-primary tracking-wider block mb-1 truncate" title={product.category}>
               {product.category}
             </span>
           )}
-          <h4 className="text-xs font-semibold text-slate-900 line-clamp-2 leading-relaxed cursor-pointer hover:text-[#0E8478]" onClick={() => onOpenDetail(productId)} title={title}>
+          <h4 className="text-xs font-semibold text-slate-900 line-clamp-2 leading-relaxed cursor-pointer hover:text-primary" onClick={() => onOpenDetail(productId)} title={title}>
             {title}
           </h4>
 
           <div className="mt-2 flex items-baseline justify-between">
-            <span className="text-base font-bold text-[#0E8478] font-mono">{formatCurrency(retailPrice)}</span>
+            <span className="text-base font-bold text-primary font-mono">{formatCurrency(retailPrice)}</span>
             <span className="text-[11px] text-slate-400 font-mono">Cost: {formatCurrency(wholesaleCost)}</span>
           </div>
         </div>
       </div>
 
       <div className="pt-2.5 mt-2.5 border-t border-slate-100 flex items-center justify-between gap-1.5">
-        <div className="flex items-center gap-1 text-[10px] font-semibold text-[#0E8478] bg-[#f0faf9] border border-[#0E8478]/20 px-2 py-1 rounded-lg shrink-0">
+        <div className="flex items-center gap-1 text-[10px] font-semibold text-primary bg-primary-tint border border-primary/20 px-2 py-1 rounded-lg shrink-0">
           <CheckCircle className="w-3 h-3" />
           <span>{badgeText}</span>
         </div>
@@ -78,11 +78,11 @@ export const CjProductCard: React.FC<CjProductCardProps> = ({
           <Link
             to={`/admin/catalog?newSku=${encodeURIComponent(sku)}&name=${encodeURIComponent(title)}&cost=${wholesaleCost}&image=${encodeURIComponent(imageUrl)}`}
             title="Create custom SKU pricing rule"
-            className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-semibold border border-slate-200 text-slate-600 hover:border-[#0E8478] hover:text-[#0E8478] transition-colors"
+            className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-semibold border border-slate-200 text-slate-600 hover:border-primary hover:text-primary transition-colors"
           >
             <Tag className="w-3 h-3" /> Map
           </Link>
-          <Button variant="outline" size="sm" className="text-xs h-7 px-2.5 text-slate-700 hover:text-[#0E8478] hover:border-[#0E8478]" onClick={() => onOpenDetail(productId)}>
+          <Button variant="outline" size="sm" className="text-xs h-7 px-2.5 text-slate-700 hover:text-primary hover:border-primary" onClick={() => onOpenDetail(productId)}>
             <Eye className="w-3 h-3 mr-1" /> Details
           </Button>
         </div>

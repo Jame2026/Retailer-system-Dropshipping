@@ -96,6 +96,7 @@ export function missingPolicyDetails(): string[] {
 export const POLICY_PAGES = [
   { to: '/policies/shipping', label: 'Shipping' },
   { to: '/policies/refunds', label: 'Returns & Refunds' },
+  { to: '/policies/payment-methods', label: 'Payment Methods' },
   { to: '/policies/terms', label: 'Terms of Service' },
   { to: '/policies/privacy', label: 'Privacy' },
   { to: '/contact', label: 'Contact' },

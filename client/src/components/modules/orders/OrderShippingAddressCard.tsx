@@ -27,7 +27,7 @@ export const OrderShippingAddressCard: React.FC<OrderShippingAddressCardProps> =
     <Card className="space-y-4">
       <div className="flex items-center justify-between pb-3 border-b border-slate-100">
         <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-          <MapPin className="w-4 h-4 text-[#0E8478]" />
+          <MapPin className="w-4 h-4 text-primary" />
           Shipping Address
         </h3>
         {canEdit && (
@@ -58,7 +58,7 @@ export const OrderShippingAddressCard: React.FC<OrderShippingAddressCardProps> =
         <span className="text-[11px] text-slate-500">Destination: <strong className="text-slate-800">{shippingCountry || 'US'}</strong></span>
         <Link
           to={`/admin/shipping?country=${encodeURIComponent(shippingCountryCode || 'US')}`}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0E8478] hover:text-white bg-[#f0faf9] hover:bg-[#0E8478] px-2.5 py-1 rounded-lg border border-[#0E8478]/25 transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-white bg-primary-tint hover:bg-primary px-2.5 py-1 rounded-lg border border-primary/25 transition-colors"
         >
           <Truck className="w-3.5 h-3.5" /> Check Live Shipping Rates →
         </Link>

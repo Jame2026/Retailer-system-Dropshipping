@@ -94,7 +94,7 @@ export const SourcingPage: React.FC = () => {
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-200">
             <div className="flex items-center gap-2">
-              <Clock className="w-4 h-4 text-[#0E8478]" />
+              <Clock className="w-4 h-4 text-primary" />
               <h2 className="text-sm font-bold text-slate-900">Sourcing History {requests.length > 0 && `(${requests.length})`}</h2>
             </div>
 
@@ -104,7 +104,7 @@ export const SourcingPage: React.FC = () => {
                 <input
                   type="text" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)}
                   placeholder="Search requests..."
-                  className="pl-7 pr-2.5 py-1 text-xs rounded-lg border border-slate-200 bg-white focus:outline-none focus:border-[#0E8478] w-40"
+                  className="pl-7 pr-2.5 py-1 text-xs rounded-lg border border-slate-200 bg-white focus:outline-none focus:border-primary w-40"
                 />
               </div>
               <SourcingFilterTabs currentFilter={filter} onFilterChange={setFilter} counts={filterCounts} />

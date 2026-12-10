@@ -32,14 +32,14 @@ export const CatalogBreadcrumbBar: React.FC<CatalogBreadcrumbBarProps> = ({
   return (
     <div className="flex items-center justify-between">
       <nav aria-label="Breadcrumb" className="text-xs font-semibold text-slate-500 flex items-center gap-1.5">
-        <Link to="/" className="hover:text-[#0a6b61] transition-colors">Home</Link>
+        <Link to="/" className="hover:text-primary-dark transition-colors">Home</Link>
         <ChevronRight className="w-3.5 h-3.5 text-slate-600" />
-        <Link to="/shop" className="hover:text-[#0a6b61] transition-colors">Shop</Link>
+        <Link to="/shop" className="hover:text-primary-dark transition-colors">Shop</Link>
         <ChevronRight className="w-3.5 h-3.5 text-slate-600" />
-        <span className="text-[#0a6b61] font-bold truncate max-w-[260px] sm:max-w-md">{resolvedName}</span>
+        <span className="text-primary-dark font-bold truncate max-w-[260px] sm:max-w-md">{resolvedName}</span>
       </nav>
       {isRefreshing && (
-        <span className="text-xs font-medium text-[#0a6b61]">Updating catalog...</span>
+        <span className="text-xs font-medium text-primary-dark">Updating catalog...</span>
       )}
     </div>
   );

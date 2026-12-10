@@ -8,6 +8,8 @@ export interface CartConfirmedViewProps {
   orderSummary?: { email: string; city: string; total: number } | null;
   isAuthenticated: boolean;
   isAdmin: boolean;
+  /** Stripe's own word on the payment: 'succeeded', 'processing', or null when unpaid. */
+  paymentStatus?: string | null;
   onTrackOrder: () => void;
   onAdminOrders: () => void;
   onContinue: () => void;
@@ -18,29 +20,47 @@ export const CartConfirmedView: React.FC<CartConfirmedViewProps> = ({
   orderSummary,
   isAuthenticated,
   isAdmin,
+  paymentStatus = null,
   onTrackOrder,
   onAdminOrders,
   onContinue,
 }) => {
   return (
     <div className="py-8 text-center space-y-4">
-      <div className="w-16 h-16 rounded-full bg-[#f0faf9] text-[#0a6b61] flex items-center justify-center mx-auto border border-[#0E8478]/25">
+      <div className="w-16 h-16 rounded-full bg-primary-tint text-primary-dark flex items-center justify-center mx-auto border border-primary/25">
         <CheckCircle2 className="w-9 h-9" />
       </div>
       <div>
-        <h4 className="text-lg font-bold text-slate-900">Thank you for your order!</h4>
+        <h4 className="text-lg font-bold text-slate-900">
+          {paymentStatus === 'succeeded' ? 'Payment received!' : 'Thank you for your order!'}
+        </h4>
         <p className="text-xs text-slate-600 mt-1">
-          Order <span className="font-mono font-bold text-[#0a6b61]">{orderNumber}</span> is saved and{' '}
-          <strong>awaiting payment</strong>. Once it is paid it enters the{' '}
-          <strong>6-hour protection window</strong> before dispatch.
+          {paymentStatus === 'succeeded' ? (
+            <>
+              Order <span className="font-mono font-bold text-primary-dark">{orderNumber}</span> is{' '}
+              <strong>paid</strong> and now in the <strong>6-hour protection window</strong> — change or
+              cancel it any time before dispatch.
+            </>
+          ) : paymentStatus === 'processing' ? (
+            <>
+              Order <span className="font-mono font-bold text-primary-dark">{orderNumber}</span> is saved and
+              your payment is <strong>still clearing</strong>. We email you the moment it confirms.
+            </>
+          ) : (
+            <>
+              Order <span className="font-mono font-bold text-primary-dark">{orderNumber}</span> is saved and{' '}
+              <strong>awaiting payment</strong>. Once it is paid it enters the{' '}
+              <strong>6-hour protection window</strong> before dispatch.
+            </>
+          )}
         </p>
       </div>
 
       {orderSummary && (
         <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-left text-xs text-slate-600 space-y-1.5">
           <div className="flex items-center justify-between font-semibold text-slate-900">
-            <span>Amount Due</span>
-            <span className="font-mono text-[#0a6b61]">{formatCurrency(orderSummary.total)}</span>
+            <span>{paymentStatus === 'succeeded' ? 'Amount Paid' : 'Amount Due'}</span>
+            <span className="font-mono text-primary-dark">{formatCurrency(orderSummary.total)}</span>
           </div>
           {orderSummary.email && (
             <p className="flex items-center gap-1.5 truncate">
@@ -62,7 +82,7 @@ export const CartConfirmedView: React.FC<CartConfirmedViewProps> = ({
           <button
             type="button"
             onClick={onTrackOrder}
-            className="w-full py-2.5 bg-[#0E8478] hover:bg-[#0a6b61] text-white font-semibold text-xs rounded-lg shadow-sm transition-colors"
+            className="w-full py-2.5 bg-primary hover:bg-primary-dark text-white font-semibold text-xs rounded-lg shadow-sm transition-colors"
           >
             Track My Order →
           </button>
@@ -72,7 +92,7 @@ export const CartConfirmedView: React.FC<CartConfirmedViewProps> = ({
               to="/account/login"
               state={{ from: '/user?tab=orders' }}
               onClick={onContinue}
-              className="block w-full py-2.5 bg-[#0E8478] hover:bg-[#0a6b61] text-white font-semibold text-xs rounded-lg shadow-sm transition-colors"
+              className="block w-full py-2.5 bg-primary hover:bg-primary-dark text-white font-semibold text-xs rounded-lg shadow-sm transition-colors"
             >
               Sign In to Track Order →
             </Link>
@@ -93,7 +113,7 @@ export const CartConfirmedView: React.FC<CartConfirmedViewProps> = ({
         <button
           type="button"
           onClick={onContinue}
-          className="w-full py-2.5 rounded-lg border border-slate-200 hover:border-[#0E8478] text-xs font-semibold text-slate-700 hover:text-[#0a6b61] transition-colors"
+          className="w-full py-2.5 rounded-lg border border-slate-200 hover:border-primary text-xs font-semibold text-slate-700 hover:text-primary-dark transition-colors"
         >
           Continue Shopping
         </button>

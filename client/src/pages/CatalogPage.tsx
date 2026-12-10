@@ -163,7 +163,7 @@ export const CatalogPage: React.FC = () => {
                 type="text" value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); setPage(1); }}
                 aria-label="Search SKU mappings"
                 placeholder="Search products or SKU..."
-                className="pl-8 pr-3 py-1.5 text-xs rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-[#0E8478] w-52"
+                className="pl-8 pr-3 py-1.5 text-xs rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-primary w-52"
               />
             </div>
 
@@ -177,7 +177,7 @@ export const CatalogPage: React.FC = () => {
                 <button
                   key={tab.id} type="button" onClick={() => { setActiveFilter(tab.id as any); setPage(1); }}
                   className={`px-2.5 py-1 text-xs rounded-lg font-semibold transition-all ${
-                    activeFilter === tab.id ? 'bg-white text-[#0E8478] shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                    activeFilter === tab.id ? 'bg-white text-primary shadow-sm' : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
                   {tab.label}
@@ -185,7 +185,7 @@ export const CatalogPage: React.FC = () => {
               ))}
             </div>
 
-            <Button variant="ghost" size="sm" onClick={refresh} title="Refresh catalog" className="p-1.5 text-slate-500 hover:text-[#0E8478]">
+            <Button variant="ghost" size="sm" onClick={() => { void refresh(); }} title="Refresh catalog" className="p-1.5 text-slate-500 hover:text-primary">
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             </Button>
           </div>

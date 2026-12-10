@@ -30,12 +30,12 @@ export const SourcingSummaryStats: React.FC<SourcingSummaryStatsProps> = ({ requ
         <span className="text-[10px] text-slate-400 block mt-0.5">Awaiting agent quote</span>
       </div>
 
-      <div className="bg-white border border-[#0E8478]/20 rounded-2xl p-3.5 shadow-sm">
+      <div className="bg-white border border-primary/20 rounded-2xl p-3.5 shadow-sm">
         <div className="flex items-center gap-1.5 text-slate-500 mb-1">
-          <Factory className="w-3.5 h-3.5 text-[#0E8478]" />
+          <Factory className="w-3.5 h-3.5 text-primary" />
           <span className="text-[11px] font-semibold">In Negotiation</span>
         </div>
-        <p className="text-base font-extrabold text-[#0E8478] font-mono">{sourcingCount}</p>
+        <p className="text-base font-extrabold text-primary font-mono">{sourcingCount}</p>
         <span className="text-[10px] text-slate-400 block mt-0.5">Contacting factories</span>
       </div>
 

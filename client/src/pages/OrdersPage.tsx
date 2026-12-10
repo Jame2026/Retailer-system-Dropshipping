@@ -141,7 +141,7 @@ export const OrdersPage: React.FC = () => {
           <Button variant="secondary" size="sm" onClick={handleSimulateDemo}>
             <Zap className="w-3.5 h-3.5 text-amber-500" /> + Test Order
           </Button>
-          <Button variant="outline" size="sm" onClick={refresh}>
+          <Button variant="outline" size="sm" onClick={() => { void refresh(); }}>
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} /> Refresh
           </Button>
         </div>
@@ -157,7 +157,7 @@ export const OrdersPage: React.FC = () => {
               type="button"
               onClick={() => handleTabChange(tab.id)}
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all shrink-0 flex items-center gap-1.5 ${
-                isActive ? 'bg-[#0E8478] text-white shadow-sm font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                isActive ? 'bg-primary text-white shadow-sm font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
               }`}
             >
               <span>{tab.label}</span>

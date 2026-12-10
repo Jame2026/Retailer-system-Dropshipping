@@ -15,8 +15,8 @@ export const OrdersBulkBar: React.FC<OrdersBulkBarProps> = ({
   if (selectedCount === 0) return null;
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-[#f0faf9] border border-[#0E8478]/30 text-xs animate-fade-in">
-      <span className="font-semibold text-[#0E8478]">
+    <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-primary-tint border border-primary/30 text-xs animate-fade-in">
+      <span className="font-semibold text-primary">
         {selectedCount} {selectedCount === 1 ? 'order' : 'orders'} selected
       </span>
       <div className="flex items-center gap-2">
@@ -24,7 +24,7 @@ export const OrdersBulkBar: React.FC<OrdersBulkBarProps> = ({
           type="button"
           onClick={onBulkRelease}
           disabled={busy}
-          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#0E8478] hover:bg-[#0a6b61] text-white font-semibold disabled:opacity-50 transition-colors"
+          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-primary hover:bg-primary-dark text-white font-semibold disabled:opacity-50 transition-colors"
         >
           <Zap className="w-3.5 h-3.5" /> Release Holds
         </button>
@@ -32,7 +32,7 @@ export const OrdersBulkBar: React.FC<OrdersBulkBarProps> = ({
           type="button"
           onClick={onBulkSync}
           disabled={busy}
-          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-[#0E8478] text-slate-700 hover:text-[#0E8478] font-semibold disabled:opacity-50 transition-colors"
+          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-primary text-slate-700 hover:text-primary font-semibold disabled:opacity-50 transition-colors"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${busy ? 'animate-spin' : ''}`} /> Sync CJ
         </button>

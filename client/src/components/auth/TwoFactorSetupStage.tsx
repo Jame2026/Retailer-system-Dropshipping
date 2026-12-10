@@ -51,13 +51,13 @@ export const TwoFactorSetupStage: React.FC<TwoFactorSetupStageProps> = ({
       </div>
 
       <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-        <code className="flex-1 font-mono text-[11px] text-[#0E8478] font-semibold break-all select-all">
+        <code className="flex-1 font-mono text-[11px] text-primary font-semibold break-all select-all">
           {secret}
         </code>
         <button
           type="button"
           onClick={copySecret}
-          className="text-slate-500 hover:text-[#0E8478] transition-colors"
+          className="text-slate-500 hover:text-primary transition-colors"
           title="Copy secret"
         >
           <Copy className="w-4 h-4" />
@@ -65,7 +65,7 @@ export const TwoFactorSetupStage: React.FC<TwoFactorSetupStageProps> = ({
         <button
           type="button"
           onClick={onRotate}
-          className="text-slate-500 hover:text-[#0E8478] transition-colors"
+          className="text-slate-500 hover:text-primary transition-colors"
           title="Generate a new secret"
         >
           <RefreshCw className="w-4 h-4" />

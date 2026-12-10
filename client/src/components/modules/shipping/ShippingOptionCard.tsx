@@ -10,13 +10,13 @@ interface ShippingOptionCardProps {
 
 export const ShippingOptionCard: React.FC<ShippingOptionCardProps> = ({ rate, isSelected, onSelect }) => {
   const getCategoryIcon = () => {
-    if (rate.carrierCategory === 'express') return <Plane className="w-3.5 h-3.5 text-[#0E8478]" />;
+    if (rate.carrierCategory === 'express') return <Plane className="w-3.5 h-3.5 text-primary" />;
     if (rate.carrierCategory === 'postal') return <Mail className="w-3.5 h-3.5 text-amber-600" />;
-    return <Truck className="w-3.5 h-3.5 text-[#0E8478]" />;
+    return <Truck className="w-3.5 h-3.5 text-primary" />;
   };
 
   const getTagBadge = () => {
-    if (rate.isBestValue) return <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#f0faf9] text-[#0E8478] border border-[#0E8478]/25">Best Value</span>;
+    if (rate.isBestValue) return <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-primary-tint text-primary border border-primary/25">Best Value</span>;
     if (rate.isFastest) return <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200">Fastest</span>;
     if (rate.carrierTag) return <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">{rate.carrierTag}</span>;
     return null;
@@ -26,7 +26,7 @@ export const ShippingOptionCard: React.FC<ShippingOptionCardProps> = ({ rate, is
     <div
       onClick={onSelect}
       className={`p-4 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between ${
-        isSelected ? 'border-[#0E8478] bg-[#f0faf9]/50 ring-2 ring-[#0E8478]/15 shadow-sm' : 'border-slate-200 bg-white hover:border-[#0E8478]/50'
+        isSelected ? 'border-primary bg-primary-tint/50 ring-2 ring-primary/15 shadow-sm' : 'border-slate-200 bg-white hover:border-primary/50'
       }`}
     >
       <div>
@@ -44,7 +44,7 @@ export const ShippingOptionCard: React.FC<ShippingOptionCardProps> = ({ rate, is
             <span>Delivery: <strong className="text-slate-900 font-bold">{rate.logisticAging} days</strong></span>
           </div>
           <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#0E8478] shrink-0" />
+            <ShieldCheck className="w-3.5 h-3.5 text-primary shrink-0" />
             <span>Door-to-door tracking included</span>
           </div>
         </div>
@@ -53,9 +53,9 @@ export const ShippingOptionCard: React.FC<ShippingOptionCardProps> = ({ rate, is
       <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
         <div>
           <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400 block">Supplier Freight</span>
-          <span className="text-sm font-extrabold text-[#0E8478] font-mono">${rate.totalFee.toFixed(2)} USD</span>
+          <span className="text-sm font-extrabold text-primary font-mono">${rate.totalFee.toFixed(2)} USD</span>
         </div>
-        <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs transition-colors ${isSelected ? 'bg-[#0E8478] text-white' : 'border border-slate-300 text-transparent'}`}>
+        <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs transition-colors ${isSelected ? 'bg-primary text-white' : 'border border-slate-300 text-transparent'}`}>
           <Check className="w-3.5 h-3.5" />
         </div>
       </div>

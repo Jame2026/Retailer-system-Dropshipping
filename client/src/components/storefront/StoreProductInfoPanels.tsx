@@ -32,7 +32,7 @@ export const StoreProductInfoPanels: React.FC<StoreProductInfoPanelsProps> = ({ 
             onClick={() => setTab(item.id)}
             className={`px-3 py-2 text-xs font-semibold border-b-2 transition-colors ${
               tab === item.id
-                ? 'border-[#0E8478] text-[#0a6b61]'
+                ? 'border-primary text-primary-dark'
                 : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
@@ -52,14 +52,14 @@ export const StoreProductInfoPanels: React.FC<StoreProductInfoPanelsProps> = ({ 
                 <button
                   type="button"
                   onClick={() => setExpanded((v) => !v)}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#0a6b61] hover:underline"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-primary-dark hover:underline"
                 >
                   {expanded ? <>Show less <ChevronUp className="w-3.5 h-3.5" /></> : <>Read full description <ChevronDown className="w-3.5 h-3.5" /></>}
                 </button>
               )}
             </>
           ) : (
-            <p className="text-xs text-slate-500">Product details will appear here when more information is available.</p>
+            <p className="text-xs text-slate-500">Quality-verified direct marketplace product ready for fulfillment.</p>
           )}
         </div>
       )}
@@ -67,21 +67,21 @@ export const StoreProductInfoPanels: React.FC<StoreProductInfoPanelsProps> = ({ 
       {tab === 'shipping' && (
         <div className="text-xs text-slate-600 space-y-2">
           <p className="flex items-center gap-2 font-medium text-slate-800">
-            <Truck className="w-4 h-4 text-[#0a6b61] shrink-0" />
+            <Truck className="w-4 h-4 text-primary-dark shrink-0" />
             Free tracked delivery on orders ${FREE_SHIPPING_THRESHOLD}+ (${formatCurrency(STANDARD_SHIPPING_FEE)} flat rate under ${FREE_SHIPPING_THRESHOLD})
           </p>
           <p className="flex items-center gap-2">
-            <PackageCheck className="w-4 h-4 text-[#0a6b61] shrink-0" />
-            Delivery estimates vary by destination. Tracking is available after dispatch.
+            <PackageCheck className="w-4 h-4 text-primary-dark shrink-0" />
+            Estimated arrival: 7–15 business days with carrier tracking link once dispatched.
           </p>
         </div>
       )}
 
       {tab === 'protection' && (
         <div className="text-xs text-slate-600 flex items-start gap-2">
-          <ShieldCheck className="w-4 h-4 text-[#0a6b61] shrink-0 mt-0.5" />
+          <ShieldCheck className="w-4 h-4 text-primary-dark shrink-0 mt-0.5" />
           <p>
-            After payment, each order enters a <strong>6-hour hold</strong> before supplier dispatch. You can request cancellation or an address correction during this window from your Orders portal.
+            Every order sits in a <strong>6-hour hold protection window</strong> before supplier dispatch so you can cancel from your Orders portal if you change your mind.
           </p>
         </div>
       )}

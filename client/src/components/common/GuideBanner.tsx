@@ -18,7 +18,7 @@ export interface GuideBannerProps {
 }
 
 const TONE_MAP = {
-  brand: 'bg-[#f0faf9] text-[#0E8478]',
+  brand: 'bg-primary-tint text-primary',
   amber: 'bg-amber-50 text-amber-600',
   emerald: 'bg-emerald-50 text-emerald-600',
 };
@@ -33,7 +33,7 @@ export const GuideBanner: React.FC<GuideBannerProps> = ({
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <div className="rounded-2xl border border-[#0E8478]/25 bg-gradient-to-r from-[#f0faf9] via-white to-slate-50 p-4 shadow-sm transition-all">
+    <div className="rounded-2xl border border-primary/25 bg-gradient-to-r from-primary-tint via-white to-slate-50 p-4 shadow-sm transition-all">
       <button
         type="button"
         onClick={() => setIsOpen((v) => !v)}
@@ -41,13 +41,13 @@ export const GuideBanner: React.FC<GuideBannerProps> = ({
         className="w-full flex items-center justify-between gap-3 text-left select-none"
       >
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-xl bg-[#0E8478] text-white flex items-center justify-center shadow-xs shrink-0">
+          <div className="w-8 h-8 rounded-xl bg-primary text-white flex items-center justify-center shadow-xs shrink-0">
             <HelpCircle className="w-4 h-4" />
           </div>
           <div className="min-w-0">
             <h2 className="text-sm font-bold text-slate-900 flex flex-wrap items-center gap-2">
               {title}
-              <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-[#f0faf9] text-[#0E8478] border border-[#0E8478]/20">
+              <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-primary-tint text-primary border border-primary/20">
                 {badgeText}
               </span>
             </h2>
@@ -55,7 +55,7 @@ export const GuideBanner: React.FC<GuideBannerProps> = ({
           </div>
         </div>
 
-        <span className="text-xs font-semibold text-[#0E8478] flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-slate-200 shrink-0">
+        <span className="text-xs font-semibold text-primary flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-slate-200 shrink-0">
           {isOpen ? (
             <>Hide <ChevronUp className="w-3.5 h-3.5" /></>
           ) : (
@@ -76,7 +76,7 @@ export const GuideBanner: React.FC<GuideBannerProps> = ({
                 </div>
                 <div>
                   {step.badge && (
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#0E8478] block">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-primary block">
                       {step.badge}
                     </span>
                   )}

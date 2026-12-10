@@ -19,7 +19,7 @@ const NotificationContext = createContext<NotificationContextValue | undefined>(
 const TOAST_STYLES: Record<ToastMessage['type'], { box: string; icon: ReactNode }> = {
   success: {
     box: 'bg-white border-emerald-200 text-slate-800',
-    icon: <CheckCircle2 className="w-4 h-4 text-[#0E8478] shrink-0 mt-0.5" />,
+    icon: <CheckCircle2 className="w-4 h-4 text-primary shrink-0 mt-0.5" />,
   },
   error: {
     box: 'bg-white border-rose-200 text-slate-800',
@@ -31,7 +31,7 @@ const TOAST_STYLES: Record<ToastMessage['type'], { box: string; icon: ReactNode 
   },
   info: {
     box: 'bg-white border-slate-200 text-slate-800',
-    icon: <Info className="w-4 h-4 text-[#0E8478] shrink-0 mt-0.5" />,
+    icon: <Info className="w-4 h-4 text-primary shrink-0 mt-0.5" />,
   },
 };
 

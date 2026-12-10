@@ -1,22 +1,17 @@
 import { useState, useEffect, useCallback } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { orderService } from '../services/orderService.js';
 import { Order, OrderFilterParams } from '../types/order.types.js';
+import { PaginatedData } from '../types/api.types.js';
+import { queryKeys } from '../query/queryKeys.js';
+
+type OrdersResponse = PaginatedData<Order>;
 
 export function useOrders(initialFilters: OrderFilterParams = {}) {
-  const [orders, setOrders] = useState<Order[]>([]);
-  const [total, setTotal] = useState(0);
   const [page, setPage] = useState(initialFilters.page || 1);
   const [limit] = useState(initialFilters.limit || 20);
-  const [totalPages, setTotalPages] = useState(1);
   const [status, setStatus] = useState<string>(initialFilters.status || '');
   const [search, setSearch] = useState<string>(initialFilters.search || '');
-  const [counts, setCounts] = useState<Record<string, number>>({});
-  const [totalRevenue, setTotalRevenue] = useState(0);
-  const [avgFulfillmentHours, setAvgFulfillmentHours] = useState(0);
-  const [dailyOrderEvents, setDailyOrderEvents] = useState<Array<{ createdAt: string; totalPrice: number }>>([]);
-  const [countryStats, setCountryStats] = useState<Array<{ code: string; count: number; revenue: number }>>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (initialFilters.status !== undefined && initialFilters.status !== status) {
@@ -32,54 +27,35 @@ export function useOrders(initialFilters: OrderFilterParams = {}) {
     }
   }, [initialFilters.search]);
 
-  const fetchOrders = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      const data = await orderService.getOrders({
-        page,
-        limit,
-        status: status as any,
-        search,
-      });
+  const filters = { page, limit, status, search };
 
-      setOrders(data.orders || []);
-      setTotal(data.total || 0);
-      setTotalPages(data.totalPages || 1);
-      if (data.counts) setCounts(data.counts);
-      if (data.totalRevenue !== undefined) setTotalRevenue(data.totalRevenue);
-      if (data.avgFulfillmentHours !== undefined) setAvgFulfillmentHours(data.avgFulfillmentHours);
-      if (data.dailyOrderEvents) setDailyOrderEvents(data.dailyOrderEvents);
-      if (data.countryStats) setCountryStats(data.countryStats);
-    } catch (err: any) {
-      setError(err.message || 'Failed to load orders');
-    } finally {
-      setLoading(false);
-    }
-  }, [page, limit, status, search]);
+  const { data, isLoading, error, refetch } = useQuery<OrdersResponse>({
+    queryKey: queryKeys.orders.list(filters),
+    queryFn: () => orderService.getOrders({ page, limit, status: status as any, search }),
+  });
 
-  useEffect(() => {
-    fetchOrders();
-  }, [fetchOrders]);
+  const refresh = useCallback(() => {
+    void refetch();
+  }, [refetch]);
 
   return {
-    orders,
-    total,
+    orders: data?.orders || [],
+    total: data?.total || 0,
     page,
     setPage,
     limit,
-    totalPages,
+    totalPages: data?.totalPages || 1,
     status,
-    setStatus,
+    setStatus: (v: string) => { setStatus(v); setPage(1); },
     search,
-    setSearch,
-    counts,
-    totalRevenue,
-    avgFulfillmentHours,
-    dailyOrderEvents,
-    countryStats,
-    loading,
-    error,
-    refresh: fetchOrders,
+    setSearch: (v: string) => { setSearch(v); setPage(1); },
+    counts: data?.counts || {},
+    totalRevenue: data?.totalRevenue || 0,
+    avgFulfillmentHours: data?.avgFulfillmentHours || 0,
+    dailyOrderEvents: data?.dailyOrderEvents || [],
+    countryStats: data?.countryStats || [],
+    loading: isLoading,
+    error: (error as Error | null)?.message ?? null,
+    refresh,
   };
-}
+}
