@@ -41,7 +41,7 @@ export async function signPurposeToken(
 
 export function verifyPurposeToken(token: string, purpose: TokenPurpose): PurposePayload | null {
   try {
-    const decoded = jwt.verify(token, env.JWT_SECRET) as PurposePayload;
+    const decoded = jwt.verify(token, env.JWT_SECRET, { algorithms: ['HS256'] }) as PurposePayload;
     if (decoded.purpose !== purpose || !decoded.adminId) return null;
     return decoded;
   } catch {

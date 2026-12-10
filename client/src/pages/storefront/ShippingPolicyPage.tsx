@@ -40,7 +40,7 @@ export const ShippingPolicyPage: React.FC = () => (
 
     <PolicySection heading={`Your ${P.changeWindowHours}-hour change window`}>
       <p>
-        Every order is held for <strong>{P.changeWindowHours} hours</strong> before it is sent to our
+        After successful payment, your order enters a <strong>{P.changeWindowHours}-hour hold</strong> before it is sent to our
         fulfilment partner. During that window you can cancel it yourself, or ask us to correct the
         shipping address, at no cost. Once the order has gone to the supplier it can no longer be
         changed, so please check your address at checkout.
@@ -81,7 +81,7 @@ export const ShippingPolicyPage: React.FC = () => (
 
     <PolicySection heading="Where we ship">
       <p>We currently deliver to {P.shipsTo.length} countries:</p>
-      <p className="text-slate-900 font-medium">{P.shipsTo.join(' · ')}</p>
+      <p className="text-slate-900 font-medium">{P.shipsTo.join(' Â· ')}</p>
       <p>
         If your country is not listed, we cannot ship there yet. Checkout will only accept an address
         in one of the countries above.
@@ -94,7 +94,7 @@ export const ShippingPolicyPage: React.FC = () => (
         <NavLink to="/user?tab=orders" className="text-[#0a6b61] font-semibold hover:underline">
           your orders page
         </NavLink>
-        . Tracking can take a few days to show its first movement — that is normal and does not mean
+        . Tracking can take a few days to show its first movement â€” that is normal and does not mean
         the parcel is lost.
       </p>
     </PolicySection>
@@ -121,7 +121,7 @@ export const ShippingPolicyPage: React.FC = () => (
         <a href={`mailto:${P.supportEmail}`} className="text-[#0a6b61] font-semibold hover:underline">
           {P.supportEmail}
         </a>{' '}
-        with your order number and, for damage, a photo. We will replace or refund it — see our{' '}
+        with your order number and, for damage, a photo. We will replace or refund it â€” see our{' '}
         <NavLink to="/policies/refunds" className="text-[#0a6b61] font-semibold hover:underline">
           Returns &amp; Refunds policy
         </NavLink>

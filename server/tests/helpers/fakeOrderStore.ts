@@ -13,6 +13,7 @@ export const items = new Map<string, Row[]>();
 export const mappings = new Map<string, Record<string, any>>();
 export const fulfillments: Row[] = [];
 export const appSettings = new Map<string, string>();
+export const webhookEvents: Row[] = [];
 
 function matchValue(actual: any, cond: any): boolean {
   if (cond === null) return actual === null || actual === undefined;
@@ -118,12 +119,22 @@ export const fakeAppSetting = {
   },
 };
 
+export const fakeWebhookEvent = {
+  async create({ data }: any) {
+    if (webhookEvents.some((event) => event.provider === data.provider && event.eventId === data.eventId)) {
+      const error: any = new Error('Unique constraint'); error.code = 'P2002'; throw error;
+    }
+    const row = { id: `we${webhookEvents.length + 1}`, ...data };
+    webhookEvents.push(row); return row;
+  },
+};
 export async function installFakes() {
   const { prisma } = await import('../../database/client.js');
   Object.defineProperty(prisma, 'order', { value: fakeOrder, configurable: true });
   Object.defineProperty(prisma, 'skuMapping', { value: fakeSkuMapping, configurable: true });
   Object.defineProperty(prisma, 'fulfillment', { value: fakeFulfillment, configurable: true });
   Object.defineProperty(prisma, 'appSetting', { value: fakeAppSetting, configurable: true });
+  Object.defineProperty(prisma, 'webhookEvent', { value: fakeWebhookEvent, configurable: true });
 }
 
 let n = 0;
@@ -179,6 +190,7 @@ export function seedMapping(storeSku: string, partial: Record<string, any> = {})
 
 export function resetStore() {
   appSettings.clear();
+  webhookEvents.length = 0;
   orders.clear();
   items.clear();
   mappings.clear();

@@ -12,6 +12,7 @@
 
 ## Completed Recently
 
+- [x] **Backend review fixes (2026-12-10)** — DS-37: customer order replies use the `toCustomerOrder()` allowlist (`server/utils/orderView.ts`), so supplier cost, supplier IDs and internal notes never reach customers; CJ status sync on order open is staff-only. DS-38: `authAdmin`/`optionalAuth` re-check the account is active and use the DB role (30 s cache, `forgetActiveUser`), HS256 only, production needs a 32+ char non-placeholder `JWT_SECRET` (`server/config/secrets.ts`), and `.env` no longer overrides real env vars in production. DS-39: `checkoutLimiter` / `priceCartLimiter`, `helmet()`, `TRUST_PROXY` (default 0; nginx only serves the website, so no proxy sits in front of the API). Rewrote `CLAUDE.md` to match the real stack and added DS-37..DS-46 to `TASKS.md`. Verified: type-check clean, 125 tests pass, `npm audit` 0 production vulnerabilities. `npm run lines` still fails only on `client/src/components/storefront/CartDrawer.tsx` (232 lines, frontend, not touched).
 - [x] Inspected fullstack architecture, scripts, database setup, and worker jobs.
 - [x] Regenerated Prisma Client and verified `npm run type-check` passes cleanly on both `server` and `client`.
 - [x] Diagnosed CJ catalog empty-result issue (`code 1600014`), updated `CJ_API_KEY`, verified ~1.72M live products.

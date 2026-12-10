@@ -29,13 +29,13 @@ export const CatalogToolbar: React.FC<CatalogToolbarProps> = ({
   const endItem = Math.min(page * pageSize, totalCount);
 
   return (
-    <div className="bg-white p-3.5 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-4 text-xs font-semibold text-slate-700">
+    <div className="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-sm flex flex-wrap items-center justify-between gap-4 text-sm font-semibold text-slate-700">
       <div className="flex items-center gap-2">
         <button
           type="button"
           aria-pressed={viewMode === 'grid'}
           onClick={() => onViewModeChange('grid')}
-          className={`p-1.5 rounded border transition-colors ${
+          className={`p-2 rounded-lg border transition-colors ${
             viewMode === 'grid'
               ? 'bg-[#0E8478] text-white border-[#0E8478]'
               : 'border-slate-300 text-slate-500 hover:bg-slate-100'
@@ -49,7 +49,7 @@ export const CatalogToolbar: React.FC<CatalogToolbarProps> = ({
           type="button"
           aria-pressed={viewMode === 'list'}
           onClick={() => onViewModeChange('list')}
-          className={`p-1.5 rounded border transition-colors ${
+          className={`p-2 rounded-lg border transition-colors ${
             viewMode === 'list'
               ? 'bg-[#0E8478] text-white border-[#0E8478]'
               : 'border-slate-300 text-slate-500 hover:bg-slate-100'
@@ -79,7 +79,7 @@ export const CatalogToolbar: React.FC<CatalogToolbarProps> = ({
             id="catalog-page-size"
             value={pageSize}
             onChange={(e) => onPageSizeChange(Number(e.target.value))}
-            className="bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1 text-slate-800 focus:outline-none focus:border-[#0E8478] cursor-pointer"
+            className="bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:border-[#0E8478] cursor-pointer"
           >
             <option value={12}>12</option>
             <option value={24}>24</option>
@@ -93,7 +93,7 @@ export const CatalogToolbar: React.FC<CatalogToolbarProps> = ({
             id="catalog-sort-by"
             value={sortBy}
             onChange={(e) => onSortByChange(e.target.value)}
-            className="bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1 text-slate-800 focus:outline-none focus:border-[#0E8478] cursor-pointer"
+            className="bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:border-[#0E8478] cursor-pointer"
           >
             <option value="featured">Featured</option>
             <option value="price-asc">Price: Low to High</option>

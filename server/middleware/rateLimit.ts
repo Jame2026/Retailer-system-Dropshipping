@@ -1,4 +1,5 @@
 import { Request, Response, NextFunction, RequestHandler } from 'express';
+import { env } from '../config/env.js';
 import { rateLimit, ipKeyGenerator } from 'express-rate-limit';
 import { settingsService, AppSettings } from '../services/settings.service.js';
 
@@ -107,3 +108,18 @@ export const passwordLimiter = dynamicLimiter(
     },
   }
 );
+
+// ── Public order routes (fixed limits from env, no database lookup) ──
+export function staticLimiter(name: string, config: LimitConfig): RequestHandler {
+  return buildLimiter(name, config, { skipSuccessful: false });
+}
+
+export const checkoutLimiter = staticLimiter('checkout', {
+  windowSec: env.RATE_LIMIT_CHECKOUT_WINDOW_SEC,
+  max: env.RATE_LIMIT_CHECKOUT_MAX,
+});
+
+export const priceCartLimiter = staticLimiter('price-cart', {
+  windowSec: env.RATE_LIMIT_CHECKOUT_WINDOW_SEC,
+  max: env.RATE_LIMIT_PRICE_CART_MAX,
+});

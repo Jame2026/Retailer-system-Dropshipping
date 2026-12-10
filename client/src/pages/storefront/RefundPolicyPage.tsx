@@ -8,9 +8,9 @@ export const RefundPolicyPage: React.FC = () => (
     title="Returns & Refunds Policy"
     intro={`You have ${P.returnWindowDays} days from delivery to request a return. This page explains how, what it costs, and when your money comes back.`}
   >
-    <PolicySection heading={`Cancelling within ${P.changeWindowHours} hours — the simplest option`}>
+    <PolicySection heading={`Cancelling within ${P.changeWindowHours} hours â€” the simplest option`}>
       <p>
-        Every order is held for <strong>{P.changeWindowHours} hours</strong> before it goes to our
+        After successful payment, your order enters a <strong>{P.changeWindowHours}-hour hold</strong> before it goes to our
         supplier. Cancel inside that window and you get a <strong>full refund</strong> with nothing to
         return and no fee. Cancel it yourself from{' '}
         <NavLink to="/user?tab=orders" className="text-[#0a6b61] font-semibold hover:underline">
@@ -60,7 +60,7 @@ export const RefundPolicyPage: React.FC = () => (
       <PolicyList
         items={[
           <>
-            <strong>We pay</strong> — and you usually do not need to return anything — if the item
+            <strong>We pay</strong> â€” and you usually do not need to return anything â€” if the item
             arrived damaged, faulty, or is not what you ordered.
           </>,
           <>
@@ -76,7 +76,7 @@ export const RefundPolicyPage: React.FC = () => (
 
     <PolicySection heading="When you get your money back">
       <p>
-        Once we receive and inspect the item — or approve a photo claim without a return — we refund
+        Once we receive and inspect the item â€” or approve a photo claim without a return â€” we refund
         to your <strong>original payment method</strong>. It appears within{' '}
         <strong>{P.refundProcessingTime}</strong>, depending on your bank or card issuer. We do not
         refund to store credit unless you ask for it.
@@ -116,7 +116,7 @@ export const RefundPolicyPage: React.FC = () => (
 
     <PolicySection heading="Chargebacks">
       <p>
-        If something has gone wrong, please email us first — we can almost always resolve it faster
+        If something has gone wrong, please email us first â€” we can almost always resolve it faster
         than a bank dispute, which can take your card issuer several weeks to settle.
       </p>
     </PolicySection>

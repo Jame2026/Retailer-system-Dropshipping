@@ -53,7 +53,7 @@ export const ContactPage: React.FC = () => (
         </div>
       </dl>
       <p className="text-xs text-slate-500">
-        Please do not send returns to the registered address — ask us for the correct returns address
+        Please do not send returns to the registered address â€” ask us for the correct returns address
         first, or your parcel cannot be matched to your order.
       </p>
     </PolicySection>
@@ -68,7 +68,7 @@ export const ContactPage: React.FC = () => (
             <PackageSearch className="w-4 h-4 text-[#0a6b61]" /> Track or cancel an order
           </p>
           <p className="text-xs text-slate-500 mt-1">
-            See live status and tracking, and cancel for free within {P.changeWindowHours} hours of
+            See live status and tracking, and request a free cancellation within {P.changeWindowHours} hours after payment, before dispatch.
             ordering.
           </p>
         </NavLink>
@@ -95,7 +95,7 @@ export const ContactPage: React.FC = () => (
           'Your order number, if it is about an order.',
           'The email address you used at checkout.',
           'A photo, if an item arrived damaged, faulty or incorrect.',
-          'What you would like us to do — replace it, refund it, or just explain.',
+          'What you would like us to do â€” replace it, refund it, or just explain.',
         ]}
       />
     </PolicySection>
@@ -107,7 +107,7 @@ export const ContactPage: React.FC = () => (
         public holiday are picked up on the next business day.
       </p>
       <p>
-        Please send one email per issue rather than following up repeatedly — a duplicate goes to the
+        Please send one email per issue rather than following up repeatedly â€” a duplicate goes to the
         back of the queue and slows down your own answer.
       </p>
     </PolicySection>
@@ -122,7 +122,7 @@ export const ContactPage: React.FC = () => (
         <NavLink to="/policies/terms" className="text-[#0a6b61] font-semibold hover:underline">
           Terms of Service
         </NavLink>
-        , go to the same address — put "Privacy" or "Legal" in the subject line and it will be routed
+        , go to the same address â€” put "Privacy" or "Legal" in the subject line and it will be routed
         correctly.
       </p>
     </PolicySection>

@@ -52,6 +52,8 @@ export const ProductPurchaseOptions: React.FC<ProductPurchaseOptionsProps> = ({
                     const inStock = isAttributeChoiceInStock(variants, selectedVariant, group.name, choice.value);
                     return (
                       <button key={choice.value} type="button"
+                        disabled={!inStock}
+                        aria-pressed={active}
                         onClick={() => { const m = pickMatchingVariant(variants, selectedVariant, group.name, choice.value); if (m) onSelectVariant(m); }}
                         className={`inline-flex items-center gap-1.5 rounded-lg text-xs font-medium border transition-colors ${isSize ? 'min-w-[2.5rem] justify-center px-3 py-1.5' : 'px-3 py-1.5'} ${
                           active ? 'border-[#0E8478] bg-[#f0faf9] text-[#0a6b61]'
@@ -76,7 +78,9 @@ export const ProductPurchaseOptions: React.FC<ProductPurchaseOptionsProps> = ({
           </p>
           <div className={`flex flex-wrap gap-2 ${compact ? 'max-h-24 overflow-y-auto pr-1' : ''}`}>
             {variants.map((v) => (
-              <button key={v.vid} type="button" onClick={() => onSelectVariant(v)}
+              <button key={v.vid} type="button" disabled={v.inventory !== undefined && v.inventory <= 0}
+                aria-pressed={selectedVariant?.vid === v.vid}
+                onClick={() => onSelectVariant(v)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
                   selectedVariant?.vid === v.vid ? 'border-[#0E8478] bg-[#f0faf9] text-[#0a6b61]' : 'border-slate-200 bg-white text-slate-700 hover:border-[#0E8478]'
                 }`}>
@@ -91,11 +95,11 @@ export const ProductPurchaseOptions: React.FC<ProductPurchaseOptionsProps> = ({
         <QuantityStockBar quantity={quantity} onChangeQuantity={onChangeQuantity} stockCount={stockCount} unitPrice={unitPrice} />
         <div className="grid grid-cols-2 gap-2">
           <button type="button" disabled={isOutOfStock} onClick={() => onAddToCart(false)}
-            className="py-2.5 rounded-lg border border-[#0E8478] text-[#0a6b61] hover:bg-[#f0faf9] font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+            className="py-3 rounded-xl border border-[#0E8478] text-[#0a6b61] hover:bg-[#f0faf9] font-semibold text-sm flex items-center justify-center gap-1.5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
             {isOutOfStock ? 'Out of Stock' : added ? <><Check className="w-4 h-4" /> Added</> : <><ShoppingBag className="w-4 h-4" /> Add to Cart</>}
           </button>
           <button type="button" disabled={isOutOfStock} onClick={() => onAddToCart(true)}
-            className="py-2.5 rounded-lg bg-[#0E8478] hover:bg-[#0a6b61] text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+            className="py-3 rounded-xl bg-[#0E8478] hover:bg-[#0a6b61] text-white font-semibold text-sm flex items-center justify-center gap-1.5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
             <Zap className="w-4 h-4" /> Order Now
           </button>
         </div>

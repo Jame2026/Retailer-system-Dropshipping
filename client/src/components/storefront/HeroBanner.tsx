@@ -20,16 +20,16 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   onSelectCategory,
   onExploreDeals,
 }) => (
-  <section className="bg-gradient-to-br from-[#f2faf8] via-white to-[#f8fafc] border-b border-slate-200">
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-11">
+  <section className="bg-[radial-gradient(ellipse_at_top_left,_rgba(14,132,120,0.10),_transparent_48%),linear-gradient(135deg,#f8fcfb_0%,#ffffff_54%,#f8fafc_100%)] border-b border-slate-200/80">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-14 lg:py-16">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         <div className="lg:col-span-5 space-y-5">
-          <h1 className="text-3xl sm:text-4xl lg:text-[40px] font-extrabold text-slate-900 tracking-tight leading-[1.12]">
-            Elevated Everyday Goods, <span className="text-[#0a6b61]">Delivered Direct.</span>
+          <h1 className="text-3xl sm:text-4xl lg:text-[46px] font-extrabold text-slate-950 tracking-[-0.04em] leading-[1.08] max-w-xl">
+            Everyday essentials, <span className="text-[#0a6b61]">made easier.</span>
           </h1>
 
-          <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-md">
-            Discover vetted home, tech, and wardrobe staples backed by live carrier tracking and a 6-hour cancellation guarantee.
+          <p className="text-sm sm:text-base text-slate-600 leading-7 max-w-lg">
+            Explore home, tech, and style finds with clear pricing, tracked delivery, and a 6-hour post-payment change window.
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -70,10 +70,10 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
 
           <div className="flex flex-wrap items-center gap-5 pt-1 text-xs text-slate-500">
             <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck className="w-4 h-4 text-[#0a6b61]" /> 6h Free Cancel
+              <ShieldCheck className="w-4 h-4 text-[#0a6b61]" /> 6-hour order protection
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <Truck className="w-4 h-4 text-[#0a6b61]" /> Tracked Worldwide
+              <Truck className="w-4 h-4 text-[#0a6b61]" /> Tracked after dispatch
             </span>
           </div>
         </div>

@@ -1,7 +1,10 @@
 import dotenv from 'dotenv';
 import { z } from 'zod';
+import { jwtSecretProblem } from './secrets.js';
 
-dotenv.config({ override: true });
+// Local dev: the .env file wins over stray machine variables.
+// Production: real environment variables win (12-factor), so a baked-in .env cannot hide them.
+dotenv.config({ override: process.env.NODE_ENV !== 'production' });
 
 const boolFromEnv = (defaultValue: boolean) =>
   z
@@ -42,6 +45,10 @@ const envSchema = z
     PORT: z.coerce.number().default(4000),
     NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
     APP_URL: z.string().url().default('http://localhost:4000'),
+    STORE_URL: z.string().url().default('http://localhost:5173'),
+    STRIPE_SECRET_KEY: z.string().optional().default(''),
+    STRIPE_WEBHOOK_SECRET: z.string().optional().default(''),
+    DEMO_PAYMENTS_ENABLED: boolFromEnv(false),
 
     // Optional explicit overrides; normally derived from DB_* above.
     DATABASE_URL: z.string().optional(),
@@ -86,8 +93,20 @@ const envSchema = z
     RATE_LIMIT_LOGIN_MAX: z.coerce.number().int().default(8),
     RATE_LIMIT_OTP_WINDOW_SEC: z.coerce.number().int().default(900),
     RATE_LIMIT_OTP_MAX: z.coerce.number().int().default(6),
+    // Public order routes: creating orders is stricter than pricing a cart.
+    RATE_LIMIT_CHECKOUT_WINDOW_SEC: z.coerce.number().int().default(600),
+    RATE_LIMIT_CHECKOUT_MAX: z.coerce.number().int().default(10),
+    RATE_LIMIT_PRICE_CART_MAX: z.coerce.number().int().default(120),
+
+    // How many reverse proxies sit in front of the API (0 = none). Never use 	rue.
+    TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
   })
-  .merge(dbSchema);
+  .merge(dbSchema)
+  .superRefine((cfg, ctx) => {
+    if (cfg.NODE_ENV !== 'production') return;
+    const problem = jwtSecretProblem(cfg.JWT_SECRET);
+    if (problem) ctx.addIssue({ code: 'custom', path: ['JWT_SECRET'], message: problem });
+  });
 
 const parsedEnv = envSchema.safeParse(process.env);
 

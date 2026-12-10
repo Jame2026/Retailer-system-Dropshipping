@@ -61,7 +61,7 @@ export const QuantityStockBar: React.FC<QuantityStockBarProps> = ({
             aria-label="Decrease quantity"
             disabled={isOutOfStock || quantity <= 1}
             onClick={() => clampQty(quantity - 1)}
-            className="px-2.5 py-1.5 text-slate-600 hover:bg-slate-200/60 disabled:opacity-40"
+            className="px-3 py-2.5 text-slate-600 hover:bg-slate-200/60 disabled:opacity-40"
           >
             <Minus className="w-3.5 h-3.5" />
           </button>
@@ -73,14 +73,14 @@ export const QuantityStockBar: React.FC<QuantityStockBarProps> = ({
             value={draft}
             onChange={(e) => handleInputChange(e.target.value)}
             onBlur={commitDraft}
-            className="w-11 text-center text-xs font-mono font-bold bg-transparent text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0E8478] focus-visible:ring-offset-1 rounded-md"
+            className="w-12 text-center text-sm font-mono font-bold bg-transparent text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0E8478] focus-visible:ring-offset-1 rounded-md"
           />
           <button
             type="button"
             aria-label="Increase quantity"
             disabled={isOutOfStock || quantity >= maxQuantity}
             onClick={() => clampQty(quantity + 1)}
-            className="px-2.5 py-1.5 text-slate-600 hover:bg-slate-200/60 disabled:opacity-40"
+            className="px-3 py-2.5 text-slate-600 hover:bg-slate-200/60 disabled:opacity-40"
           >
             <Plus className="w-3.5 h-3.5" />
           </button>

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import fallbackImage from '../../assets/product-placeholder.svg';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Check, Eye, ShieldCheck, ShoppingBag, Star } from 'lucide-react';
 import { useCart } from '../../context/CartContext.js';
@@ -12,7 +13,7 @@ export interface HeroSpotlightGridProps {
   loading?: boolean;
 }
 
-const FALLBACK_IMG = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&q=80';
+const FALLBACK_IMG = fallbackImage;
 
 const getDiscount = (item: ProductItem) =>
   item.originalPrice && item.originalPrice > item.price
@@ -79,7 +80,7 @@ export const HeroSpotlightGrid: React.FC<HeroSpotlightGridProps> = ({ featuredPr
                 src={activeItem.image || FALLBACK_IMG}
                 alt={activeItem.title}
                 onError={(e) => { (e.currentTarget as HTMLImageElement).src = FALLBACK_IMG; }}
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 animate-fade-in"
+                className="w-full h-full object-contain p-5 sm:p-7 group-hover:scale-105 transition-transform duration-500 animate-fade-in"
               />
             </Link>
             <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-slate-950/30 to-transparent pointer-events-none" />
@@ -124,7 +125,7 @@ export const HeroSpotlightGrid: React.FC<HeroSpotlightGridProps> = ({ featuredPr
 
               <p className="text-xs text-slate-500 flex items-center gap-1.5">
                 <ShieldCheck className="w-3.5 h-3.5 text-[#0a6b61] shrink-0" />
-                In stock · Tracked dispatch · 6h protection
+                In stock Â· Tracked dispatch Â· 6h protection
               </p>
             </div>
 
@@ -184,7 +185,7 @@ export const HeroSpotlightGrid: React.FC<HeroSpotlightGridProps> = ({ featuredPr
                     src={item.image || FALLBACK_IMG}
                     alt={item.title}
                     onError={(e) => { (e.currentTarget as HTMLImageElement).src = FALLBACK_IMG; }}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-contain"
                   />
                 </div>
                 <div className="min-w-0 flex-1">

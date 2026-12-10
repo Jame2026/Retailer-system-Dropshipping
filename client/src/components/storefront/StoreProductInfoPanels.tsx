@@ -59,7 +59,7 @@ export const StoreProductInfoPanels: React.FC<StoreProductInfoPanelsProps> = ({ 
               )}
             </>
           ) : (
-            <p className="text-xs text-slate-500">Quality-verified direct marketplace product ready for fulfillment.</p>
+            <p className="text-xs text-slate-500">Product details will appear here when more information is available.</p>
           )}
         </div>
       )}
@@ -72,7 +72,7 @@ export const StoreProductInfoPanels: React.FC<StoreProductInfoPanelsProps> = ({ 
           </p>
           <p className="flex items-center gap-2">
             <PackageCheck className="w-4 h-4 text-[#0a6b61] shrink-0" />
-            Estimated arrival: 7–15 business days with carrier tracking link once dispatched.
+            Delivery estimates vary by destination. Tracking is available after dispatch.
           </p>
         </div>
       )}
@@ -81,7 +81,7 @@ export const StoreProductInfoPanels: React.FC<StoreProductInfoPanelsProps> = ({ 
         <div className="text-xs text-slate-600 flex items-start gap-2">
           <ShieldCheck className="w-4 h-4 text-[#0a6b61] shrink-0 mt-0.5" />
           <p>
-            Every order sits in a <strong>6-hour hold protection window</strong> before supplier dispatch so you can cancel from your Orders portal if you change your mind.
+            After payment, each order enters a <strong>6-hour hold</strong> before supplier dispatch. You can request cancellation or an address correction during this window from your Orders portal.
           </p>
         </div>
       )}

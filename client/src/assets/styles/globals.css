@@ -7,14 +7,44 @@
   --brand: #0E8478;
   --brand-dark: #0a6b61;
   --brand-light: #f0faf9;
+  --store-brand: #0E8478;
+  --store-brand-hover: #0a6b61;
+  --store-brand-soft: #f0faf9;
+  --store-ink: #0f172a;
+  --store-muted: #64748b;
+  --store-border: #e2e8f0;
+  --store-canvas: #f8fafc;
+  --store-card-radius: 1rem;
+  --store-card-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px rgb(15 23 42 / 0.035);
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 7.5rem;
 }
 
 body {
-  background-color: #F8FAFC;
-  color: #0F172A;
+  background-color: var(--store-canvas);
+  color: var(--store-ink);
   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
+button, a, input, select, textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--store-brand) !important;
+  outline-offset: 3px !important;
+}
+
+::selection {
+  color: #ffffff;
+  background: var(--store-brand);
+}
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: #F1F5F9; }
 ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 4px; }

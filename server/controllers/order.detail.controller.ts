@@ -2,6 +2,7 @@ import { Response, NextFunction } from 'express';
 import { orderService } from '../services/order.service.js';
 import { prisma } from '../database/client.js';
 import { AuthenticatedRequest, isStaffRole } from '../middleware/authAdmin.js';
+import { toCustomerOrder } from '../utils/orderView.js';
 
 export async function getOrderById(req: AuthenticatedRequest, res: Response, next: NextFunction) {
     try {
@@ -32,7 +33,7 @@ export async function getOrderById(req: AuthenticatedRequest, res: Response, nex
         }
       }
 
-      if (order.supplierOrderId && order.supplierType === 'CJ' && order.status !== 'DELIVERED') {
+      if (isStaffRole(req.user?.role) && order.supplierOrderId && order.supplierType === 'CJ' && order.status !== 'DELIVERED') {
         try {
           const synced = await orderService.syncCjOrderStatus(order.id);
           if (synced) {
@@ -69,7 +70,9 @@ export async function getOrderById(req: AuthenticatedRequest, res: Response, nex
 
       return res.status(200).json({
         success: true,
-        data: { ...order, items: enrichedItems },
+        data: isStaffRole(req.user?.role)
+          ? { ...order, items: enrichedItems }
+          : toCustomerOrder({ ...order, items: enrichedItems }),
       });
     } catch (error) {
       return next(error);

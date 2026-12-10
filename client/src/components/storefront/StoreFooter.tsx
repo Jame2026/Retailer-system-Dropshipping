@@ -3,6 +3,7 @@ import { NavLink } from 'react-router-dom';
 import { useCart } from '../../context/CartContext.js';
 import { FREE_SHIPPING_THRESHOLD } from '../../utils/storeOrders.js';
 import { STORE_POLICY, POLICY_PAGES } from '../../config/storePolicy.js';
+import { Logo } from '../common/Logo.js';
 
 export const StoreFooter: React.FC = () => {
   const { setIsCartOpen, totalItems } = useCart();
@@ -35,10 +36,14 @@ export const StoreFooter: React.FC = () => {
       </div>
 
       <div className="border-t border-slate-200 bg-[#F8FAFC]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-8">
+          <div className="space-y-3">
+            <Logo size="md" variant="horizontal" mode="storefront" />
+            <p className="max-w-xs text-sm leading-6 text-slate-500">Everyday essentials, clear pricing, and tracked delivery.</p>
+          </div>
           <div className="space-y-2.5">
             <h4 className="font-semibold text-slate-900">Shop</h4>
-            <ul className="space-y-1.5 text-slate-500">
+            <ul className="space-y-2 text-sm text-slate-500">
               <li><NavLink to="/shop" className="hover:text-[#0a6b61]">All Products</NavLink></li>
               <li><NavLink to="/shop?sortBy=newest" className="hover:text-[#0a6b61]">New Arrivals</NavLink></li>
               <li><NavLink to="/shop?tag=Trending" className="hover:text-[#0a6b61]">Trending</NavLink></li>
@@ -48,7 +53,7 @@ export const StoreFooter: React.FC = () => {
 
           <div className="space-y-2.5">
             <h4 className="font-semibold text-slate-900">Categories</h4>
-            <ul className="space-y-1.5 text-slate-500">
+            <ul className="space-y-2 text-sm text-slate-500">
               <li><NavLink to="/shop?category=2FE8A083-5E7B-4179-896D-561EA116F730" className="hover:text-[#0a6b61]">Women&apos;s Clothing</NavLink></li>
               <li><NavLink to="/shop?category=B8302697-CF47-4211-9BD0-DFE8995AEB30" className="hover:text-[#0a6b61]">Men&apos;s Clothing</NavLink></li>
               <li><NavLink to="/shop?category=2837816E-2FEA-4455-845C-6F40C6D70D1E" className="hover:text-[#0a6b61]">Jewelry &amp; Watches</NavLink></li>
@@ -60,7 +65,7 @@ export const StoreFooter: React.FC = () => {
 
           <div className="space-y-2.5">
             <h4 className="font-semibold text-slate-900">Help</h4>
-            <ul className="space-y-1.5 text-slate-500">
+            <ul className="space-y-2 text-sm text-slate-500">
               <li><NavLink to="/user?tab=orders" className="hover:text-[#0a6b61]">Order Status</NavLink></li>
               <li><NavLink to="/user?tab=buy-again" className="hover:text-[#0a6b61]">Buy Again</NavLink></li>
               <li><NavLink to="/user?tab=saved" className="hover:text-[#0a6b61]">Saved Items</NavLink></li>
@@ -70,7 +75,7 @@ export const StoreFooter: React.FC = () => {
 
           <div className="space-y-2.5">
             <h4 className="font-semibold text-slate-900">Policies</h4>
-            <ul className="space-y-1.5 text-slate-500">
+            <ul className="space-y-2 text-sm text-slate-500">
               {POLICY_PAGES.map((page) => (
                 <li key={page.to}>
                   <NavLink to={page.to} className="hover:text-[#0a6b61]">{page.label}</NavLink>
@@ -81,7 +86,7 @@ export const StoreFooter: React.FC = () => {
 
           <div className="space-y-2.5">
             <h4 className="font-semibold text-slate-900">Account</h4>
-            <ul className="space-y-1.5 text-slate-500">
+            <ul className="space-y-2 text-sm text-slate-500">
               <li><NavLink to="/account/login" className="hover:text-[#0a6b61]">User Login</NavLink></li>
               <li><NavLink to="/account/login?mode=register" className="hover:text-[#0a6b61]">User Register</NavLink></li>
               <li><NavLink to="/user?tab=profile" className="hover:text-[#0a6b61]">Account Settings</NavLink></li>
@@ -96,7 +101,7 @@ export const StoreFooter: React.FC = () => {
 
         <div className="border-t border-slate-200">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">
-            <span>© {new Date().getFullYear()} {STORE_POLICY.storeName}</span>
+            <span>Ã‚Â© {new Date().getFullYear()} {STORE_POLICY.storeName}</span>
             <nav aria-label="Legal" className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <NavLink to="/policies/terms" className="hover:text-[#0a6b61]">Terms</NavLink>
               <NavLink to="/policies/privacy" className="hover:text-[#0a6b61]">Privacy</NavLink>

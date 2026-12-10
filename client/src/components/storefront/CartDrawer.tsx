@@ -12,11 +12,11 @@ import { CartConfirmedView } from './CartConfirmedView.js';
 import { useCartDrawerFocusTrap } from './useCartDrawerFocusTrap.js';
 import {
   CustomerShippingInfo, EMPTY_SHIPPING_INFO, FREE_SHIPPING_THRESHOLD, STANDARD_SHIPPING_FEE,
-  loadSavedShippingInfo, validateShippingInfo, submitCustomerOrder, priceCartOnServer, PricedCart,
+  loadSavedShippingInfo, validateShippingInfo, submitCustomerOrder, createStripeCheckoutSession, priceCartOnServer, PricedCart,
 } from '../../utils/storeOrders.js';
 
 export const CartDrawer: React.FC = () => {
-  const { cart, isCartOpen, setIsCartOpen, updateQuantity, removeFromCart, clearCart, subtotal, totalItems } = useCart();
+  const { cart, isCartOpen, setIsCartOpen, updateQuantity, removeFromCart, subtotal, totalItems } = useCart();
   const { isAuthenticated, user } = useAuth();
   const { showToast } = useNotification();
   const navigate = useNavigate();
@@ -36,6 +36,12 @@ export const CartDrawer: React.FC = () => {
   // The server's own price for this cart. Null until it answers, or if it cannot be reached,
   // in which case the locally estimated figures are shown instead.
   const [serverCart, setServerCart] = useState<PricedCart | null>(null);
+  const [pricedCartKey, setPricedCartKey] = useState('');
+  const [pricingLoading, setPricingLoading] = useState(false);
+  const [pricingError, setPricingError] = useState<string | null>(null);
+  const [pricingAttempt, setPricingAttempt] = useState(0);
+  const cartPricingKey = JSON.stringify(cart.map((item) => [item.id, item.sku, item.variantId, item.quantity]));
+  const isServerPriceCurrent = Boolean(serverCart && pricedCartKey === cartPricingKey);
 
   useEffect(() => {
     if (!isAuthenticated || !user?.email) {
@@ -52,19 +58,38 @@ export const CartDrawer: React.FC = () => {
     });
   }, [isAuthenticated, user?.id, user?.email, user?.name, syncedUserId]);
 
-  // Confirm the real total with the server as soon as the customer reaches checkout, so the
-  // figures they approve are the ones that will be charged rather than a local estimate.
+  // A checkout cannot be submitted until the server confirms the exact cart total.
   useEffect(() => {
     if (step !== 'checkout' || cart.length === 0) {
       setServerCart(null);
+      setPricedCartKey('');
+      setPricingError(null);
+      setPricingLoading(false);
       return;
     }
     let cancelled = false;
+    setPricingLoading(true);
+    setPricingError(null);
     priceCartOnServer(cart)
-      .then((priced) => { if (!cancelled) setServerCart(priced); })
-      .catch(() => { if (!cancelled) setServerCart(null); });
+      .then((priced) => {
+        if (!priced || !Array.isArray(priced.lines) || !Number.isFinite(priced.total)) {
+          throw new Error('The store returned an invalid price summary.');
+        }
+        if (!cancelled) {
+          setServerCart(priced);
+          setPricedCartKey(cartPricingKey);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setServerCart(null);
+          setPricedCartKey('');
+          setPricingError(err?.response?.data?.error || 'We could not verify current prices. Please try again.');
+        }
+      })
+      .finally(() => { if (!cancelled) setPricingLoading(false); });
     return () => { cancelled = true; };
-  }, [step, cart]);
+  }, [step, cart, cartPricingKey, pricingAttempt]);
 
   const handleClose = useCallback(() => {
     setIsCartOpen(false);
@@ -87,6 +112,10 @@ export const CartDrawer: React.FC = () => {
 
   const handlePlaceOrder = async () => {
     if (cart.length === 0) return;
+    if (!isServerPriceCurrent) {
+      setFormError('Please wait until the latest product and shipping prices are verified.');
+      return;
+    }
     const validationError = validateShippingInfo(shipping);
     if (validationError) {
       setFormError(validationError);
@@ -98,18 +127,15 @@ export const CartDrawer: React.FC = () => {
       setFormError(null);
       // The server prices the cart and returns the authoritative total; the figures
       // shown in the drawer up to this point are an estimate.
-      const { orderNumber, total } = await submitCustomerOrder({
-        cart, shipping, customerId: user?.id ?? null,
-      });
-      setCreatedOrder({
-        orderNumber,
-        email: shipping.email.trim(),
-        city: shipping.city.trim(),
-        total,
-      });
-      clearCart();
-      setStep('cart');
-      showToast('success', 'Order Placed', `Order ${orderNumber} is awaiting payment.`);
+      const pendingOrder = await submitCustomerOrder({ cart, shipping, customerId: user?.id ?? null });
+      if (import.meta.env.DEV) {
+        setIsCartOpen(false);
+        navigate('/checkout/demo', { state: pendingOrder });
+      } else {
+        const checkoutUrl = await createStripeCheckoutSession(pendingOrder);
+        window.location.assign(checkoutUrl);
+      }
+      return;
     } catch (err: any) {
       const msg = err?.response?.data?.error || err?.message || 'Unable to submit order. Please try again.';
       setFormError(msg);
@@ -185,7 +211,7 @@ export const CartDrawer: React.FC = () => {
               </button>
             </div>
           ) : step === 'checkout' ? (
-            <CheckoutForm shipping={shipping} cart={cart} onChange={setShipping} onSubmit={handlePlaceOrder} error={formError} />
+            <CheckoutForm shipping={shipping} cart={cart} onChange={setShipping} onSubmit={handlePlaceOrder} error={formError} pricedCart={isServerPriceCurrent ? serverCart : null} isPricing={pricingLoading} pricingError={pricingError} onRetryPricing={() => setPricingAttempt((value) => value + 1)} />
           ) : (
             cart.map((item) => (
               <CartItemRow
@@ -201,8 +227,12 @@ export const CartDrawer: React.FC = () => {
 
         {cart.length > 0 && !createdOrder && (
           <CartFooter
-            subtotal={serverCart?.subtotal ?? subtotal}
-            shippingFee={serverCart?.shipping ?? shippingFee}
+            subtotal={isServerPriceCurrent ? serverCart!.subtotal : subtotal}
+            shippingFee={isServerPriceCurrent ? serverCart!.shipping : shippingFee}
+            total={isServerPriceCurrent ? serverCart!.total : undefined}
+            freeShippingThreshold={serverCart?.freeShippingThreshold}
+            priceVerified={isServerPriceCurrent}
+            isPricing={pricingLoading}
             isCheckingOut={isCheckingOut}
             step={step}
             onBack={() => { setStep('cart'); setFormError(null); }}

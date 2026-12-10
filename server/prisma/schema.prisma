@@ -73,6 +73,8 @@ model Order {
   financialStatus       String        @default("paid")
   paidAmountCents       Int?
   paidAt                DateTime?
+  stripeCheckoutSessionId String?       @unique
+  stripePaymentIntentId   String?
 
   status                OrderStatus   @default(PENDING_HOLD)
   holdExpiresAt         DateTime
@@ -285,4 +287,15 @@ model SavedProduct {
 
   @@unique([userId, productId])
   @@index([userId])
+}
+
+model WebhookEvent {
+  id          String    @id @default(uuid())
+  provider    String
+  eventId     String
+  eventType   String?
+  receivedAt  DateTime  @default(now())
+  processedAt DateTime?
+  @@unique([provider, eventId])
+  @@index([receivedAt])
 }

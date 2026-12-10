@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { X, Heart, ShieldCheck, Truck, ExternalLink, Star } from 'lucide-react';
+import { X, Heart, ShieldCheck, Truck, ExternalLink, Star, AlertCircle } from 'lucide-react';
 import { catalogService } from '../../services/catalogService.js';
 import { useCart } from '../../context/CartContext.js';
 import { useSavedProducts } from '../../context/SavedProductsContext.js';
@@ -21,6 +21,7 @@ export const StoreProductModal: React.FC<StoreProductModalProps> = ({ product, i
   const { isProductSaved, toggleSaveProduct } = useSavedProducts();
   const [detail, setDetail] = useState<ProductItem>(product);
   const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [selectedVariant, setSelectedVariant] = useState<ProductVariantOption | null>(null);
   const [activeImage, setActiveImage] = useState(product.image);
   const [quantity, setQuantity] = useState(1);
@@ -34,6 +35,7 @@ export const StoreProductModal: React.FC<StoreProductModalProps> = ({ product, i
     setSelectedVariant(null);
     setQuantity(1);
     setLoading(true);
+    setLoadError(null);
     catalogService
       .getStorefrontProductById(product.id)
       .then((res) => {
@@ -45,6 +47,9 @@ export const StoreProductModal: React.FC<StoreProductModalProps> = ({ product, i
           setSelectedVariant(firstAvailable);
           if (firstAvailable.image) setActiveImage(firstAvailable.image);
         }
+      })
+      .catch(() => {
+        if (mounted) setLoadError('Some product options could not be refreshed. Open full details to try again.');
       })
       .finally(() => {
         if (mounted) setLoading(false);
@@ -136,6 +141,7 @@ export const StoreProductModal: React.FC<StoreProductModalProps> = ({ product, i
             </div>
 
             <h2 className="text-lg font-bold text-slate-900 leading-snug">{detail.title}</h2>
+            {loadError && <p className="flex items-start gap-2 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2.5" role="status"><AlertCircle className="w-4 h-4 shrink-0" />{loadError}</p>}
 
             <div className="flex flex-wrap items-center gap-2.5">
               <div className="flex items-baseline gap-2 font-mono">

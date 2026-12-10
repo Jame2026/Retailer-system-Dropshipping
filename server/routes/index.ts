@@ -9,6 +9,7 @@ import shippingRoutes from './api/shipping.routes.js';
 import savedProductRoutes from './api/savedProduct.routes.js';
 import notificationRoutes from './api/notification.routes.js';
 import supplierWebhookRoutes from './webhooks/supplier.routes.js';
+import stripeWebhookRoutes from './webhooks/stripe.routes.js';
 import { apiLimiter } from '../middleware/rateLimit.js';
 
 const router = Router();
@@ -26,6 +27,7 @@ router.use('/api/saved-products', savedProductRoutes);
 router.use('/api/notifications', notificationRoutes);
 
 router.use('/webhooks/cj', supplierWebhookRoutes);
+router.use('/webhooks/stripe', stripeWebhookRoutes);
 
 router.get('/health', (req, res) => {
   res.status(200).json({

@@ -37,7 +37,7 @@ export const CategorySidebar: React.FC<CategorySidebarProps> = ({
   const categories = categoriesList?.length ? categoriesList : DEFAULT_CATS;
 
   return (
-    <aside className="w-full lg:w-60 shrink-0 space-y-5 bg-white p-4 rounded-xl border border-slate-200 text-slate-800">
+    <aside className="w-full lg:w-60 lg:sticky lg:top-32 shrink-0 space-y-5 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-sm text-slate-800">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
           <SlidersHorizontal className="w-4 h-4 text-[#0a6b61]" />
@@ -55,9 +55,9 @@ export const CategorySidebar: React.FC<CategorySidebarProps> = ({
             || selectedCategory === cat.name
             || (Boolean(cat.id) && selectedCategory === cat.id);
           return (
-            <button key={cat.name} type="button"
+            <button key={cat.name} type="button" aria-pressed={active}
               onClick={() => onSelectCategory(cat.name === 'All Categories' ? '' : (cat.id || cat.name))}
-              className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs transition-colors text-left ${
+              className={`w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-sm transition-colors text-left ${
                 active ? 'bg-[#f0faf9] text-[#0a6b61] font-semibold' : 'text-slate-600 hover:bg-slate-50 hover:text-[#0a6b61]'
               }`}>
               <span className="truncate">{cat.name}</span>
@@ -83,7 +83,7 @@ export const CategorySidebar: React.FC<CategorySidebarProps> = ({
           {PRICE_PRESETS.map((preset) => {
             const active = maxPrice === preset.value;
             return (
-              <button key={preset.label} type="button"
+              <button key={preset.label} type="button" aria-pressed={active}
                 onClick={() => (onSelectMaxPricePreset || onChangeMaxPrice)(preset.value)}
                 className={`py-1 rounded-md text-xs font-semibold transition-colors ${
                   active ? 'bg-[#0E8478] text-white' : 'bg-slate-50 border border-slate-200 text-slate-600 hover:border-[#0E8478] hover:text-[#0a6b61]'
