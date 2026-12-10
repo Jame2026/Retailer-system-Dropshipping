@@ -63,6 +63,10 @@ const envSchema = z
     // Stripe (DS-15/DS-17). Optional so the app still boots without payment keys;
     STRIPE_SECRET_KEY: z.string().default(''),
     STRIPE_WEBHOOK_SECRET: z.string().default(''),
+    // 32 bytes, base64. Seals the Stripe secrets the admin panel stores in
+    // payment_settings (DS-37). Unset, the store falls back to the two
+    // variables above. Generate: npm run payments:key --prefix server
+    PAYMENT_SETTINGS_ENCRYPTION_KEY: z.string().default(''),
 
     GOOGLE_CLIENT_ID: z.string().default(''),
     GOOGLE_CLIENT_SECRET: z.string().default(''),

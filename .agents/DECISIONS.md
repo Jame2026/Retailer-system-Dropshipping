@@ -25,3 +25,22 @@
 ## ADR-006: Runtime-Overridable Auth & Rate-Limit Settings
 - **Decision**: OTP (`AUTH_REQUIRE_OTP`, step, window) and rate limits default from `server/.env` and are overridable via the `AppSetting` table (`GET/PUT /api/auth/settings`).
 - **Why**: Lets superadmins toggle 2FA/rate limits from the UI without restarting the server.
+
+## ADR-007: Stripe Credentials Live in the Database, Encrypted, with `.env` as Fallback
+- **Decision**: Stripe mode, keys and switches are rows in `payment_settings`, edited at `/admin/payments/settings`. The secret key and webhook signing secret are sealed with AES-256-GCM (`server/utils/secretBox.ts`) under `PAYMENT_SETTINGS_ENCRYPTION_KEY`. `getPaymentSettings()` merges that row over `STRIPE_SECRET_KEY`/`STRIPE_WEBHOOK_SECRET` **field by field**, so a half-configured row still works.
+- **Why**: Keys change (rotation, test → live) far more often than deploys, and editing `.env` on a server is not something a shop owner should have to do. Encrypting at rest means a database dump is not a usable Stripe credential, unlike the CJ/Zendrop keys still kept as plaintext `AppSetting` rows.
+- **Do not undo**: No endpoint may return a secret. `toMasked()` is the only shape the API emits — `sk_test_••••4242` plus `isSet`. An empty secret field in a save means "keep", never "clear".
+
+## ADR-008: The Publishable Key Is Fetched at Runtime, Not Baked In
+- **Decision**: `GET /api/payments/config` (public) returns `{enabled, mode, publishableKey, currency}`; `client/src/lib/stripe.ts` fetches it once per page load, with `VITE_STRIPE_PUBLISHABLE_KEY` as a per-field fallback.
+- **Why**: Vite inlines `VITE_*` at build time, so a key saved in the admin panel could never reach the browser without a rebuild — which would have made the settings page quietly half-functional.
+
+## ADR-009: A Refund Endpoint Never Writes the Order Status
+- **Decision**: `POST /api/admin/payments/:orderId/refund` calls Stripe and stops. The order moves only when the signed `charge.refunded` webhook arrives (`payment.chargeEvents.ts`).
+- **Why**: A refund can equally be issued from the Stripe dashboard. One path to the status change means both routes leave the database in the same state, and the money is always confirmed by Stripe's signature rather than by our own optimism — the same rule `markOrderPaid` already follows for payment.
+- **Consequence**: `REFUNDED` had to become reachable from every status a paid order can occupy, not just `SHIPPED`/`DELIVERED`/`CANCELLED`.
+
+## ADR-010: Prisma Schema Is a Folder
+- **Decision**: `server/prisma/schema/` holds `schema.prisma`, `enums.prisma`, `order.prisma`, `catalog.prisma`, `admin.prisma` and `payment.prisma`. `prisma.config.ts` names `schema: 'prisma/schema'` **and** `migrations: { path: 'prisma/migrations' }`.
+- **Why**: The single file hit 250 non-empty lines, the exact point where `npm run lines` fails (ADR-004), and DS-37 added two models.
+- **Gotcha**: Omitting the explicit `migrations.path` makes every Prisma CLI command report "No migration found" while still printing "Database schema is up to date".

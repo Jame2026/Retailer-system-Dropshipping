@@ -1,10 +1,15 @@
 import type Stripe from 'stripe';
 import { prisma } from '../database/client.js';
-import { env } from '../config/env.js';
 import { logger } from '../utils/logger.js';
 import { createHttpError } from './reorder.helpers.js';
-import { getStripe, isStripeWebhookConfigured } from '../integrations/stripe/stripe.client.js';
+import { getStripe, stripeWebhookSecret } from '../integrations/stripe/stripe.client.js';
 import { markOrderPaid } from './order.checkout.js';
+import {
+  CHARGE_EVENT_TYPES,
+  handleChargeEvent,
+  orderIdForChargeEvent,
+  type ChargeEventAction,
+} from './payment.chargeEvents.js';
 
 /**
  * Stripe webhook handling (DS-17).
@@ -16,14 +21,23 @@ import { markOrderPaid } from './order.checkout.js';
 
 const PROVIDER = 'stripe';
 
-/** Verify the signature over the exact bytes Stripe sent. Fails closed. */
-export function verifyStripeEvent(rawBody: Buffer, signature: string | undefined): Stripe.Event {
-  if (!isStripeWebhookConfigured()) {
+/**
+ * Verify the signature over the exact bytes Stripe sent. Fails closed.
+ * The signing secret comes from the admin panel's settings, falling back to
+ * STRIPE_WEBHOOK_SECRET in .env (DS-37).
+ */
+export async function verifyStripeEvent(
+  rawBody: Buffer,
+  signature: string | undefined
+): Promise<Stripe.Event> {
+  const secret = (await stripeWebhookSecret()).trim();
+  if (!secret) {
     throw createHttpError('Stripe webhook secret is not configured.', 503);
   }
   if (!signature) throw createHttpError('Missing Stripe-Signature header.', 400);
   try {
-    return getStripe().webhooks.constructEvent(rawBody, signature, env.STRIPE_WEBHOOK_SECRET.trim());
+    const stripe = await getStripe();
+    return stripe.webhooks.constructEvent(rawBody, signature, secret);
   } catch (err) {
     logger.warn({ reason: (err as Error).message }, 'Stripe webhook rejected: bad signature');
     throw createHttpError('Invalid Stripe signature.', 400);
@@ -55,21 +69,35 @@ function orderIdOf(intent: Stripe.PaymentIntent): string | null {
   return typeof id === 'string' && id.length > 0 ? id : null;
 }
 
+const INTENT_EVENT_TYPES = [
+  'payment_intent.succeeded',
+  'payment_intent.payment_failed',
+  'payment_intent.processing',
+];
+
+export type StripeEventAction = 'paid' | 'mismatch' | 'ignored' | 'failed' | 'processing' | ChargeEventAction;
+
 export type StripeEventOutcome =
-  | { handled: true; action: 'paid' | 'mismatch' | 'ignored' | 'failed' | 'processing' }
+  | { handled: true; action: StripeEventAction }
   | { handled: false; reason: 'duplicate' | 'unsupported' | 'no_order' };
 
 export async function handleStripeEvent(event: Stripe.Event): Promise<StripeEventOutcome> {
-  const supported = ['payment_intent.succeeded', 'payment_intent.payment_failed', 'payment_intent.processing'];
-  if (!supported.includes(event.type)) {
+  const isIntentEvent = INTENT_EVENT_TYPES.includes(event.type);
+  const isChargeEvent = (CHARGE_EVENT_TYPES as readonly string[]).includes(event.type);
+
+  if (!isIntentEvent && !isChargeEvent) {
     logger.debug({ type: event.type, eventId: event.id }, 'Stripe event ignored: not a type we act on');
     return { handled: false, reason: 'unsupported' };
   }
 
-  const intent = event.data.object as Stripe.PaymentIntent;
-  const orderId = orderIdOf(intent);
+  // A PaymentIntent names its order in metadata; a charge or dispute does not,
+  // so it is matched back through the stored PaymentIntent id.
+  const orderId = isIntentEvent
+    ? orderIdOf(event.data.object as Stripe.PaymentIntent)
+    : await orderIdForChargeEvent(event);
+
   if (!orderId) {
-    logger.error({ eventId: event.id, intentId: intent.id }, 'Stripe event carries no orderId metadata');
+    logger.error({ eventId: event.id, type: event.type }, 'Stripe event could not be matched to an order');
     return { handled: false, reason: 'no_order' };
   }
 
@@ -79,6 +107,11 @@ export async function handleStripeEvent(event: Stripe.Event): Promise<StripeEven
   }
 
   try {
+    if (isChargeEvent) {
+      return { handled: true, action: await handleChargeEvent(event, orderId) };
+    }
+
+    const intent = event.data.object as Stripe.PaymentIntent;
     if (event.type === 'payment_intent.payment_failed') {
       logger.warn(
         { orderId, intentId: intent.id, reason: intent.last_payment_error?.message },

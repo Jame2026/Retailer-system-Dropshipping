@@ -1,0 +1,132 @@
+model Order {
+  id                    String        @id @default(uuid())
+  externalOrderId       String        @unique @map("shopifyOrderId")
+  orderNumber           String        @map("shopifyOrderNumber")
+  orderCreatedAt        DateTime      @map("shopifyCreatedAt")
+  customerEmail         String
+  customerPhone         String?
+  customerId            String?
+  customer              AdminUser?    @relation(fields: [customerId], references: [id], onDelete: SetNull)
+
+  shippingName          String
+  shippingAddress1      String
+  shippingAddress2      String?
+  shippingCity          String
+  shippingProvince      String
+  shippingProvinceCode  String?
+  shippingZip           String
+  shippingCountry       String        @default("United States")
+  shippingCountryCode   String        @default("US")
+
+  currency              String        @default("USD")
+  totalPrice            Float
+  subtotalPrice         Float
+  totalShipping         Float         @default(0.0)
+  totalTax              Float         @default(0.0)
+  financialStatus       String        @default("paid")
+  paidAmountCents       Int?
+  paidAt                DateTime?
+  paymentIntentId       String?       @unique
+
+  refundedAmountCents   Int           @default(0)
+  refundedAt            DateTime?
+  lastRefundId          String?
+
+  disputeStatus         String?
+  disputeReason         String?
+  disputedAt            DateTime?
+
+  status                OrderStatus   @default(PENDING_HOLD)
+  holdExpiresAt         DateTime
+  releasedAt            DateTime?
+  dispatchedAt          DateTime?
+  dispatchLockedAt      DateTime?
+  cancelledAt           DateTime?
+
+  supplierType          SupplierType?
+  supplierOrderId       String?
+  supplierOrderNumber   String?
+  supplierTotalCost     Float?
+
+  retryCount            Int           @default(0)
+  lastErrorReason       String?
+  manualReviewNotes     String?
+
+  items                 OrderItem[]
+  fulfillments          Fulfillment[]
+  billingTransactions   BillingTransaction[]
+
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+
+  @@index([status])
+  @@index([financialStatus])
+  @@index([holdExpiresAt])
+  @@index([customerId])
+  @@index([disputeStatus])
+  @@index([externalOrderId], map: "Order_shopifyOrderId_idx")
+}
+
+model OrderItem {
+  id                    String         @id @default(uuid())
+  orderId               String
+  order                 Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  externalLineItemId    String         @map("shopifyLineItemId")
+  externalProductId     String?        @map("shopifyProductId")
+  externalVariantId     String         @map("shopifyVariantId")
+  title                 String
+  variantTitle          String?
+  storeSku              String
+  quantity              Int
+  price                 Float
+
+  skuMappingId          String?
+  skuMapping            SkuMapping?    @relation(fields: [skuMappingId], references: [id])
+
+  createdAt             DateTime       @default(now())
+  updatedAt             DateTime       @updatedAt
+
+  @@index([orderId])
+  @@index([storeSku])
+}
+
+model Fulfillment {
+  id                    String             @id @default(uuid())
+  orderId               String
+  order                 Order              @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  supplierType          SupplierType
+  trackingNumber        String
+  trackingCompany       String             @default("USPS")
+  trackingUrl           String?
+  status                FulfillmentStatus  @default(PENDING)
+
+  trackingSynced        Boolean            @default(false) @map("syncedToShopify")
+  externalFulfillmentId String?            @map("shopifyFulfillmentId")
+  syncedAt              DateTime?
+
+  createdAt             DateTime           @default(now())
+  updatedAt             DateTime           @updatedAt
+
+  @@index([orderId])
+  @@index([trackingNumber])
+}
+
+model BillingTransaction {
+  id                    String         @id @default(uuid())
+  orderId               String
+  order                 Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  supplierType          SupplierType
+  amount                Float
+  currency              String         @default("USD")
+  status                String
+  supplierPaymentId     String?
+  failureReason         String?
+
+  createdAt             DateTime       @default(now())
+  updatedAt             DateTime       @updatedAt
+
+  @@index([orderId])
+}

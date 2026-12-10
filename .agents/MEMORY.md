@@ -40,11 +40,12 @@ Fullstack automated dropshipping platform with **CJ Dropshipping API 2.0** as th
 
 ### Backend (`server/`)
 - `app.ts` / `server.ts`: Express setup, CORS, 1MB JSON limit, Prisma connect retry, pricing init, CJ token warmup.
-- `routes/index.ts`: Mounts `/api/auth`, `/api/orders`, `/api/catalog`, `/api/sourcing`, `/api/shipping`, `/api/coupons`, `/api/reviews`, `/webhooks/cj`, and `/health` (with `apiLimiter` on `/api`).
+- `routes/index.ts`: Mounts `/api/auth`, `/api/orders`, `/api/catalog`, `/api/sourcing`, `/api/shipping`, `/api/coupons`, `/api/reviews`, `/api/payments` (public config), `/api/admin/payments` (DS-37), `/webhooks/cj`, `/webhooks/stripe`, and `/health` (with `apiLimiter` on `/api`).
 - `controllers/` -> `services/` -> `prisma/schema.prisma`:
   - Orders: `order.ingest.ts`, `order.dispatcher.ts`, `order.service.ts`, `mapping.service.ts`, `fulfillment.service.ts`.
   - Catalog & Pricing: `catalog.service.ts`, `pricing.service.ts`, `review.service.ts`, `coupon.service.ts`.
   - Auth & Settings: `services/auth/`, `utils/totp.ts`, `services/settings.service.ts` (`AppSetting` overrides `.env` dynamically).
+  - Payments (DS-37): `paymentSettings.service.ts` + `.helpers.ts` (Stripe settings from `payment_settings`, `.env` as the per-field fallback), `utils/secretBox.ts` (AES-256-GCM, `PAYMENT_SETTINGS_ENCRYPTION_KEY`), `paymentRefund.service.ts`, `paymentAdmin.service.ts`/`.detail.ts`, `payment.chargeEvents.ts`, `auditLog.service.ts`.
 - `jobs/`:
   - `holdBuffer.worker.ts` (every 2 mins): releases `PENDING_HOLD` orders where `holdExpiresAt <= now` and dispatches to supplier.
   - `trackingSync.job.ts` (every 15 mins): syncs pending fulfillments.
@@ -59,6 +60,10 @@ Fullstack automated dropshipping platform with **CJ Dropshipping API 2.0** as th
 - `stores/`: **Zustand** (`zustand`) for shared client/UI state (`client/src/stores/uiStore.ts`); `AdminLayout` mobile menu uses it.
 - Prefetch helpers: `client/src/lib/prefetch.ts` warms the cache on nav hover.
 - `context/`: `AuthContext.tsx`, `CartContext.tsx`, `NotificationContext.tsx`, `SavedProductsContext.tsx`.
+
+### Prisma schema layout (changed 2026-12-10)
+- The schema is a **folder**, `server/prisma/schema/` (`schema.prisma`, `enums.prisma`, `order.prisma`, `catalog.prisma`, `admin.prisma`, `payment.prisma`), not a single file: the single file had reached 250 non-empty lines, where `npm run lines` fails.
+- `prisma.config.ts` must name **both** `schema: 'prisma/schema'` and `migrations: { path: 'prisma/migrations' }`. Without the second, every Prisma CLI command reports "No migration found in prisma/migrations" *and still says "Database schema is up to date"*, which looks like success.
 
 ## 5. Known Gotchas & Lessons Learned
 
@@ -76,7 +81,8 @@ Fullstack automated dropshipping platform with **CJ Dropshipping API 2.0** as th
    - The `api` entrypoint runs `prisma migrate deploy` on every start, then seeds only when `RUN_SEED=true`.
    - `VITE_*` values are baked in at build time — changing `VITE_API_BASE_URL` requires `docker compose build web`.
    - Host ports default to `5435/4100/8081` because `5432`, `5433`, `4000`, and `8080` are occupied on this machine. `localhost:8080` is another project's `api.exe`.
-8. **Seeded Dev Accounts** (`server/prisma/seed.ts`):
+8. **Payment settings (DS-37)**: Stripe keys are set in the admin panel at `/admin/payments/settings` and stored encrypted in `payment_settings`; `.env` (`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`) is only the fallback. Saving a key needs `PAYMENT_SETTINGS_ENCRYPTION_KEY` in `server/.env` — generate with `npm run payments:key --prefix server`. Replacing that key makes stored secrets unreadable; they must be re-entered. The database user here **cannot create a shadow database**, so `prisma migrate dev` fails with P3014: generate migration SQL with `prisma migrate diff --from-schema-datasource prisma/schema --to-schema-datamodel prisma/schema --script` and apply it with `prisma migrate deploy`.
+9. **Seeded Dev Accounts** (`server/prisma/seed.ts`):
    - `admin@retailer-system.com` (`superadmin`)
    - `battambangprogrammer@gmail.com` (`superadmin`)
    - `operator@retailer-system.com` (`operator`)

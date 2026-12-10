@@ -3,10 +3,32 @@ import { z } from 'zod';
 import { logger } from '../utils/logger.js';
 import { createOrderPaymentIntent } from '../services/payment.intent.js';
 import { verifyStripeEvent, handleStripeEvent } from '../services/payment.webhook.js';
+import { getPaymentSettings } from '../services/paymentSettings.service.js';
 
 const orderIdSchema = z.string().uuid('A valid order id is required.');
 
 export class PaymentController {
+
+  /**
+   * What the storefront needs in order to draw a payment form (DS-37).
+   * The publishable key is public by design; nothing else here is a secret.
+   */
+  async publicConfig(_req: Request, res: Response, next: NextFunction) {
+    try {
+      const settings = await getPaymentSettings();
+      return res.status(200).json({
+        success: true,
+        data: {
+          enabled: settings.enabled && settings.secretKey.length > 0,
+          mode: settings.mode,
+          publishableKey: settings.publishableKey,
+          currency: settings.currency,
+        },
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
 
   async createIntent(req: Request, res: Response, next: NextFunction) {
     try {
@@ -31,7 +53,7 @@ export class PaymentController {
     let eventId = 'unknown';
     try {
       const raw = Buffer.isBuffer(req.body) ? req.body : Buffer.from('');
-      const event = verifyStripeEvent(raw, req.get('stripe-signature'));
+      const event = await verifyStripeEvent(raw, req.get('stripe-signature'));
       eventId = event.id;
 
       const outcome = await handleStripeEvent(event);

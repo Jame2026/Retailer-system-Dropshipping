@@ -39,6 +39,9 @@ const SourcingPage = lazy(() => import('./pages/SourcingPage.js').then((m) => ({
 const CjProductsPage = lazy(() => import('./pages/CjProductsPage.js').then((m) => ({ default: m.CjProductsPage })));
 const ShippingPage = lazy(() => import('./pages/ShippingPage.js').then((m) => ({ default: m.ShippingPage })));
 const SettingsPage = lazy(() => import('./pages/SettingsPage.js').then((m) => ({ default: m.SettingsPage })));
+const PaymentsPage = lazy(() => import('./pages/PaymentsPage.js').then((m) => ({ default: m.PaymentsPage })));
+const PaymentDetailPage = lazy(() => import('./pages/PaymentDetailPage.js').then((m) => ({ default: m.PaymentDetailPage })));
+const PaymentSettingsPage = lazy(() => import('./pages/PaymentSettingsPage.js').then((m) => ({ default: m.PaymentSettingsPage })));
 
 /**
  * Shown while a lazy route's chunk arrives. It reserves the viewport height rather
@@ -121,6 +124,10 @@ export const App: React.FC = () => {
                       <Route path="/admin/products" element={<CjProductsPage />} />
                       <Route path="/admin/cj-products" element={<Navigate to="/admin/products" replace />} />
                       <Route path="/admin/settings" element={<SettingsPage />} />
+                      {/* Payments (DS-37). /settings is declared before /:id so it is not read as an order id. */}
+                      <Route path="/admin/payments" element={<PaymentsPage />} />
+                      <Route path="/admin/payments/settings" element={<PaymentSettingsPage />} />
+                      <Route path="/admin/payments/:id" element={<PaymentDetailPage />} />
                     </Route>
                   </>
                 )}

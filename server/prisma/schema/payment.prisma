@@ -1,0 +1,44 @@
+enum PaymentMode {
+  TEST
+  LIVE
+}
+
+/// Stripe credentials and switches, managed from the admin panel (DS-37).
+/// One row per provider; `provider = "stripe"` is the only one today.
+/// The two secrets are AES-256-GCM sealed by utils/secretBox.ts and never leave
+/// the server unmasked. Empty columns mean "fall back to the .env values".
+model PaymentSettings {
+  provider               String      @id
+  mode                   PaymentMode @default(TEST)
+  enabled                Boolean     @default(false)
+  currency               String      @default("USD")
+  statementDescriptor    String?
+
+  publishableKey         String      @default("")
+  secretKeyEncrypted     String?
+  webhookSecretEncrypted String?
+
+  updatedBy              String?
+  createdAt              DateTime    @default(now())
+  updatedAt              DateTime    @updatedAt
+
+  @@map("payment_settings")
+}
+
+/// Who changed what, for settings edits and refunds (DS-37).
+/// `before`/`after` are stored with every secret already masked.
+model AdminAuditLog {
+  id         String   @id @default(uuid())
+  actorId    String?
+  actorEmail String
+  action     String
+  targetType String?
+  targetId   String?
+  before     Json?
+  after      Json?
+  createdAt  DateTime @default(now())
+
+  @@index([action, createdAt])
+  @@index([targetType, targetId])
+  @@map("admin_audit_log")
+}

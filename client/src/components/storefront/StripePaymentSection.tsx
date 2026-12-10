@@ -2,7 +2,8 @@ import React, { useMemo } from 'react';
 import { Elements } from '@stripe/react-stripe-js';
 import type { StripeElementsOptions } from '@stripe/stripe-js';
 import { AlertCircle, Loader2 } from 'lucide-react';
-import { getStripePromise, isStripeConfigured, stripeAppearance } from '../../lib/stripe.js';
+import { getStripePromise, stripeAppearance } from '../../lib/stripe.js';
+import { useStripeConfig } from '../../hooks/useStripeConfig.js';
 import { PaymentForm, type PaymentFormProps } from './PaymentForm.js';
 
 export interface StripePaymentSectionProps extends Omit<PaymentFormProps, 'formId' | 'returnUrl'> {
@@ -31,7 +32,8 @@ export const StripePaymentSection: React.FC<StripePaymentSectionProps> = ({
   onError,
   onConfirmed,
 }) => {
-  const stripePromise = getStripePromise();
+  const { config, loading: loadingConfig } = useStripeConfig();
+  const stripePromise = config ? getStripePromise(config.publishableKey) : null;
 
   const options = useMemo<StripeElementsOptions | null>(() => {
     if (!clientSecret) return null;
@@ -42,15 +44,24 @@ export const StripePaymentSection: React.FC<StripePaymentSectionProps> = ({
     };
   }, [clientSecret, preferredMethod]);
 
-  if (!isStripeConfigured || !stripePromise) {
+  if (loadingConfig) {
+    return (
+      <div className="flex items-center gap-2 text-xs text-slate-500 py-8 justify-center">
+        <Loader2 className="w-4 h-4 animate-spin" /> Loading payment options…
+      </div>
+    );
+  }
+
+  // Switched off in the admin panel, or no publishable key saved there or in
+  // client/.env. Either way there is no form to draw.
+  if (!config?.enabled || !stripePromise) {
     return (
       <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 flex items-start gap-2">
         <AlertCircle className="w-4 h-4 text-amber-600 mt-px shrink-0" aria-hidden="true" />
         <div className="text-xs text-amber-800">
           <p className="font-semibold">Card payments are not switched on yet.</p>
           <p className="mt-0.5">
-            Set <code className="font-mono">VITE_STRIPE_PUBLISHABLE_KEY</code> in{' '}
-            <code className="font-mono">client/.env</code> to take payments.
+            Set them up in the admin panel under <span className="font-semibold">Payments</span>.
           </p>
         </div>
       </div>
