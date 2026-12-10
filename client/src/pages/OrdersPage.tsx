@@ -141,7 +141,7 @@ export const OrdersPage: React.FC = () => {
           <Button variant="secondary" size="sm" onClick={handleSimulateDemo}>
             <Zap className="w-3.5 h-3.5 text-amber-500" /> + Test Order
           </Button>
-          <Button variant="outline" size="sm" onClick={refresh}>
+          <Button variant="outline" size="sm" onClick={() => { void refresh(); }}>
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} /> Refresh
           </Button>
         </div>

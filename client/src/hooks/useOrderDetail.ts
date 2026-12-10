@@ -1,34 +1,19 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { orderService } from '../services/orderService.js';
 import { Order } from '../types/order.types.js';
+import { queryKeys } from '../query/queryKeys.js';
 
 export function useOrderDetail(orderId?: string) {
-  const [order, setOrder] = useState<Order | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const fetchDetail = useCallback(async () => {
-    if (!orderId) return;
-    try {
-      setLoading(true);
-      setError(null);
-      const data = await orderService.getOrderById(orderId);
-      setOrder(data);
-    } catch (err: any) {
-      setError(err.message || 'Failed to load order details');
-    } finally {
-      setLoading(false);
-    }
-  }, [orderId]);
-
-  useEffect(() => {
-    fetchDetail();
-  }, [fetchDetail]);
+  const { data, isLoading, error, refetch } = useQuery<Order | null>({
+    queryKey: queryKeys.orders.detail(orderId || ''),
+    queryFn: () => orderService.getOrderById(orderId as string),
+    enabled: !!orderId,
+  });
 
   return {
-    order,
-    loading,
-    error,
-    refresh: fetchDetail,
+    order: (data ?? null) as Order | null,
+    loading: isLoading,
+    error: (error as Error | null)?.message ?? null,
+    refresh: refetch,
   };
-}
+}

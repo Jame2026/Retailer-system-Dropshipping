@@ -185,7 +185,7 @@ export const CatalogPage: React.FC = () => {
               ))}
             </div>
 
-            <Button variant="ghost" size="sm" onClick={refresh} title="Refresh catalog" className="p-1.5 text-slate-500 hover:text-primary">
+            <Button variant="ghost" size="sm" onClick={() => { void refresh(); }} title="Refresh catalog" className="p-1.5 text-slate-500 hover:text-primary">
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             </Button>
           </div>

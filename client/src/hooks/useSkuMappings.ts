@@ -1,36 +1,20 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { catalogService } from '../services/catalogService.js';
 import { SkuMapping } from '../types/catalog.types.js';
+import { PaginatedData } from '../types/api.types.js';
+import { queryKeys } from '../query/queryKeys.js';
 
 export function useSkuMappings(page = 1, limit = 50, search?: string, filter?: string) {
-  const [mappings, setMappings] = useState<SkuMapping[]>([]);
-  const [total, setTotal] = useState<number>(0);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const fetchMappings = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      const data = await catalogService.getMappings(page, limit, search, filter);
-      setMappings(data.items || []);
-      setTotal(data.total || 0);
-    } catch (err: any) {
-      setError(err.message || 'Failed to load SKU mappings');
-    } finally {
-      setLoading(false);
-    }
-  }, [page, limit, search, filter]);
-
-  useEffect(() => {
-    fetchMappings();
-  }, [fetchMappings]);
+  const { data, isLoading, error, refetch } = useQuery<PaginatedData<SkuMapping>>({
+    queryKey: queryKeys.catalog.mappings(page, limit, search, filter),
+    queryFn: () => catalogService.getMappings(page, limit, search, filter),
+  });
 
   return {
-    mappings,
-    total,
-    loading,
-    error,
-    refresh: fetchMappings,
+    mappings: data?.items || [],
+    total: data?.total || 0,
+    loading: isLoading,
+    error: (error as Error | null)?.message ?? null,
+    refresh: refetch,
   };
-}
+}

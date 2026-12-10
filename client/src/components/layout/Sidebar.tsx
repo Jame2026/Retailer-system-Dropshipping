@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
+import { prefetchDashboard, prefetchOrders } from '../../lib/prefetch.js';
 import {
   LayoutGrid,
   Package,
@@ -49,6 +50,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen = false, onClose })
               key={item.path}
               to={item.path}
               end={item.exact}
+              onMouseEnter={() => {
+                if (item.path === '/admin') prefetchDashboard();
+                if (item.path === '/admin/orders') prefetchOrders({ limit: 20 });
+              }}
               onClick={onClose}
               className={({ isActive }) =>
                 `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-all duration-150 ${

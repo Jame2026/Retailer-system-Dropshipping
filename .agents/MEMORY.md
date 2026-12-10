@@ -55,7 +55,9 @@ Fullstack automated dropshipping platform with **CJ Dropshipping API 2.0** as th
 
 ### Frontend (`client/src/`)
 - `services/api.client.ts`: Axios wrapper with token injection and caching (`apiCache.ts`, `cacheStorage.ts`).
-- `hooks/`: `useCachedQuery.ts`, `useCatalogPagination.ts`, `useDebounce.ts`, `useOrders.ts`, `useOrderDetail.ts`, `useSkuMappings.ts`.
+- `hooks/`: `useCatalogPagination.ts`, `useDebounce.ts`, `useOrders.ts`, `useOrderDetail.ts`, `useSkuMappings.ts`, `useProductDetail.ts`, `useStorefrontCatalog.ts` — now backed by **TanStack Query** (`@tanstack/react-query`) for server state (caching, dedup, background refetch) via `client/src/lib/queryClient.ts` + `client/src/query/queryKeys.ts`.
+- `stores/`: **Zustand** (`zustand`) for shared client/UI state (`client/src/stores/uiStore.ts`); `AdminLayout` mobile menu uses it.
+- Prefetch helpers: `client/src/lib/prefetch.ts` warms the cache on nav hover.
 - `context/`: `AuthContext.tsx`, `CartContext.tsx`, `NotificationContext.tsx`, `SavedProductsContext.tsx`.
 
 ## 5. Known Gotchas & Lessons Learned
