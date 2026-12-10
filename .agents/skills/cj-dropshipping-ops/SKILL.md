@@ -29,7 +29,7 @@ description: >-
 1. Update `CJ_API_KEY` in `server/.env` (never commit `.env` or paste real keys into tracked files).
 2. Restart the server so in-memory `accessToken` and `cjMemoryCache` (5-minute list TTL, 30-minute detail TTL, 1-hour category/warehouse TTL) are cleared.
 3. Verify `✅ CJ Dropshipping access token acquired and cached` in server logs and probe:
-   `GET http://localhost:4000/api/catalog/products?page=1&limit=4`
+   `GET http://localhost:4001/api/catalog/products?page=1&limit=4`
 
 ## Offline / Sandbox Mode
 

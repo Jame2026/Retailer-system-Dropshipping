@@ -31,7 +31,7 @@ export const ShippingProfitCalculator: React.FC<ShippingProfitCalculatorProps> =
     <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
       <div className="flex items-center justify-between border-b border-slate-200 pb-2">
         <div className="flex items-center gap-1.5">
-          <Calculator className="w-4 h-4 text-[#0E8478]" />
+          <Calculator className="w-4 h-4 text-primary" />
           <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wide">Profit Impact</h3>
         </div>
         {carrierName && (
@@ -50,9 +50,9 @@ export const ShippingProfitCalculator: React.FC<ShippingProfitCalculatorProps> =
           <span className="text-[10px] text-slate-500 block">Freight</span>
           <span className="font-mono font-bold text-slate-800">+${shippingFee.toFixed(2)}</span>
         </div>
-        <div className="p-2 bg-[#f0faf9] rounded-xl border border-[#0E8478]/25">
-          <span className="text-[10px] text-[#0E8478] font-bold block">Landed</span>
-          <span className="font-mono font-extrabold text-[#0E8478]">${totalCost.toFixed(2)}</span>
+        <div className="p-2 bg-primary-tint rounded-xl border border-primary/25">
+          <span className="text-[10px] text-primary font-bold block">Landed</span>
+          <span className="font-mono font-extrabold text-primary">${totalCost.toFixed(2)}</span>
         </div>
       </div>
 
@@ -60,7 +60,7 @@ export const ShippingProfitCalculator: React.FC<ShippingProfitCalculatorProps> =
         <div className="flex items-center justify-between mb-1">
           <label className="text-[11px] font-semibold text-slate-700">Customer Retail Price ($ USD)</label>
           {isCustomPrice && (
-            <button type="button" onClick={() => { setIsCustomPrice(false); setSellingPrice(suggestedPrice); }} className="text-[10px] font-semibold text-[#0E8478] hover:underline">
+            <button type="button" onClick={() => { setIsCustomPrice(false); setSellingPrice(suggestedPrice); }} className="text-[10px] font-semibold text-primary hover:underline">
               Reset (${suggestedPrice.toFixed(2)})
             </button>
           )}
@@ -70,16 +70,16 @@ export const ShippingProfitCalculator: React.FC<ShippingProfitCalculatorProps> =
           <input
             type="number" step="0.5" min={0} value={sellingPrice}
             onChange={(e) => { setIsCustomPrice(true); setSellingPrice(Math.max(0, parseFloat(e.target.value) || 0)); }}
-            className="w-full bg-white border border-slate-300 rounded-xl pl-7 pr-3 py-1.5 text-xs text-slate-900 font-mono font-bold focus:outline-none focus:border-[#0E8478]"
+            className="w-full bg-white border border-slate-300 rounded-xl pl-7 pr-3 py-1.5 text-xs text-slate-900 font-mono font-bold focus:outline-none focus:border-primary"
           />
         </div>
       </div>
 
       <div className={`p-3 rounded-xl border flex items-center justify-between ${
-        isHealthy ? 'bg-[#f0faf9] border-[#0E8478]/25 text-slate-900' : 'bg-amber-50 border-amber-200 text-amber-900'
+        isHealthy ? 'bg-primary-tint border-primary/25 text-slate-900' : 'bg-amber-50 border-amber-200 text-amber-900'
       }`}>
         <div className="flex items-center gap-2">
-          {isHealthy ? <CheckCircle className="w-4 h-4 text-[#0E8478] shrink-0" /> : <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />}
+          {isHealthy ? <CheckCircle className="w-4 h-4 text-primary shrink-0" /> : <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />}
           <div>
             <span className="text-[11px] font-bold block">
               {profit >= 0 ? `Net Profit: +$${profit.toFixed(2)} USD` : `Loss: -$${Math.abs(profit).toFixed(2)} USD`}

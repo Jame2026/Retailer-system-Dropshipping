@@ -19,14 +19,14 @@ export const AlertsCard: React.FC<AlertsCardProps> = ({
       aria-pressed={onToggleFilter ? isActiveFilter : undefined}
       disabled={!onToggleFilter}
       className={`w-full text-left bg-white border rounded-2xl p-5 shadow-sm transition-all ${
-        onToggleFilter ? 'cursor-pointer hover:border-[#0E8478] hover:shadow-md' : 'cursor-default'
-      } ${isActiveFilter ? 'border-[#0E8478] bg-[#f0faf9]/50 ring-2 ring-[#0E8478]/15' : 'border-slate-200'}`}
+        onToggleFilter ? 'cursor-pointer hover:border-primary hover:shadow-md' : 'cursor-default'
+      } ${isActiveFilter ? 'border-primary bg-primary-tint/50 ring-2 ring-primary/15' : 'border-slate-200'}`}
       title={onToggleFilter ? 'Click to toggle filtering issue orders' : undefined}
     >
       <div className="flex items-center justify-between mb-3">
         <h3 className="text-sm font-bold text-slate-900">Operations Alerts</h3>
         {isActiveFilter && (
-          <span className="text-[10px] font-bold text-[#0E8478] bg-[#f0faf9] border border-[#0E8478]/25 px-2 py-0.5 rounded-full">
+          <span className="text-[10px] font-bold text-primary bg-primary-tint border border-primary/25 px-2 py-0.5 rounded-full">
             Filter Active
           </span>
         )}

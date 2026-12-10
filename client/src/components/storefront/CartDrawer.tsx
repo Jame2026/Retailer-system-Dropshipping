@@ -9,6 +9,7 @@ import { CartItemRow } from './CartItemRow.js';
 import { CartFooter } from './CartFooter.js';
 import { CheckoutForm } from './CheckoutForm.js';
 import { CartConfirmedView } from './CartConfirmedView.js';
+import { PaymentMethodSelector } from './PaymentMethodSelector.js';
 import {
   CustomerShippingInfo, EMPTY_SHIPPING_INFO, FREE_SHIPPING_THRESHOLD, STANDARD_SHIPPING_FEE,
   loadSavedShippingInfo, validateShippingInfo, submitCustomerOrder, priceCartOnServer, PricedCart,
@@ -20,7 +21,8 @@ export const CartDrawer: React.FC = () => {
   const { showToast } = useNotification();
   const navigate = useNavigate();
 
-  const [step, setStep] = useState<'cart' | 'checkout'>('cart');
+  const [step, setStep] = useState<'cart' | 'checkout' | 'payment'>('cart');
+  const [paymentMethod, setPaymentMethod] = useState<string | null>(null);
   const [shipping, setShipping] = useState<CustomerShippingInfo>(() => {
     const saved = loadSavedShippingInfo();
     if (user?.email && !saved.email) return { ...saved, name: saved.name || user.name || '', email: user.email };
@@ -54,7 +56,7 @@ export const CartDrawer: React.FC = () => {
   // Confirm the real total with the server as soon as the customer reaches checkout, so the
   // figures they approve are the ones that will be charged rather than a local estimate.
   useEffect(() => {
-    if (step !== 'checkout' || cart.length === 0) {
+    if (step === 'cart' || cart.length === 0) {
       setServerCart(null);
       return;
     }
@@ -71,6 +73,7 @@ export const CartDrawer: React.FC = () => {
     setFormError(null);
     if (createdOrder || cart.length === 0) {
       setStep('cart');
+      setPaymentMethod(null);
     }
   }, [setIsCartOpen, createdOrder, cart.length]);
 
@@ -127,11 +130,27 @@ export const CartDrawer: React.FC = () => {
   const remainingForFree = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
   const progressPct = Math.min(100, Math.round((subtotal / FREE_SHIPPING_THRESHOLD) * 100));
 
-  const handlePlaceOrder = async () => {
+  const handleContinueToPayment = () => {
     if (cart.length === 0) return;
     const validationError = validateShippingInfo(shipping);
     if (validationError) {
       setFormError(validationError);
+      return;
+    }
+    setFormError(null);
+    setStep('payment');
+  };
+
+  const handlePlaceOrder = async () => {
+    if (cart.length === 0) return;
+    const validationError = validateShippingInfo(shipping);
+    if (validationError) {
+      setStep('checkout');
+      setFormError(validationError);
+      return;
+    }
+    if (!paymentMethod) {
+      setFormError('Please choose how you would like to pay.');
       return;
     }
 
@@ -171,9 +190,15 @@ export const CartDrawer: React.FC = () => {
       >
         <div className="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between bg-[#F8FAFC]">
           <div className="flex items-center gap-2.5">
-            <ShoppingBag className="w-5 h-5 text-[#0a6b61]" />
+            <ShoppingBag className="w-5 h-5 text-primary-dark" />
             <h3 className="font-bold text-sm uppercase tracking-wider text-slate-900">
-              {createdOrder ? 'Order Confirmed' : step === 'checkout' ? 'Checkout' : `Cart (${totalItems})`}
+              {createdOrder
+                ? 'Order Confirmed'
+                : step === 'payment'
+                ? 'Payment'
+                : step === 'checkout'
+                ? 'Checkout'
+                : `Cart (${totalItems})`}
             </h3>
           </div>
           <button
@@ -187,17 +212,17 @@ export const CartDrawer: React.FC = () => {
         </div>
 
         {cart.length > 0 && !createdOrder && (
-          <div className="px-5 py-2.5 bg-[#f0faf9] border-b border-[#0E8478]/15 space-y-1.5">
+          <div className="px-5 py-2.5 bg-primary-tint border-b border-primary/15 space-y-1.5">
             <div className="flex items-center gap-2 text-xs font-medium text-slate-700">
-              <Truck className="w-3.5 h-3.5 text-[#0a6b61] shrink-0" />
+              <Truck className="w-3.5 h-3.5 text-primary-dark shrink-0" />
               {remainingForFree === 0 ? (
-                <span className="text-[#0a6b61] font-semibold">You&apos;ve unlocked FREE tracked shipping!</span>
+                <span className="text-primary-dark font-semibold">You&apos;ve unlocked FREE tracked shipping!</span>
               ) : (
-                <span>Add <strong className="text-[#0a6b61]">{formatCurrency(remainingForFree)}</strong> more for FREE shipping</span>
+                <span>Add <strong className="text-primary-dark">{formatCurrency(remainingForFree)}</strong> more for FREE shipping</span>
               )}
             </div>
-            <div className="w-full h-1.5 rounded-full bg-white border border-[#0E8478]/20 overflow-hidden">
-              <div className="h-full bg-[#0E8478] transition-all duration-300" style={{ width: `${progressPct}%` }} />
+            <div className="w-full h-1.5 rounded-full bg-white border border-primary/20 overflow-hidden">
+              <div className="h-full bg-primary transition-all duration-300" style={{ width: `${progressPct}%` }} />
             </div>
           </div>
         )}
@@ -221,13 +246,26 @@ export const CartDrawer: React.FC = () => {
               <button
                 type="button"
                 onClick={() => { handleClose(); navigate('/shop'); }}
-                className="inline-flex items-center px-4 py-2 rounded-lg bg-[#0E8478] hover:bg-[#0a6b61] text-white text-xs font-semibold transition-colors"
+                className="inline-flex items-center px-4 py-2 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-semibold transition-colors"
               >
                 Browse Shop
               </button>
             </div>
+          ) : step === 'payment' ? (
+            <PaymentMethodSelector
+              value={paymentMethod}
+              onChange={(id) => { setPaymentMethod(id); setFormError(null); }}
+              error={formError}
+            />
           ) : step === 'checkout' ? (
-            <CheckoutForm shipping={shipping} cart={cart} onChange={setShipping} onSubmit={handlePlaceOrder} error={formError} />
+            <CheckoutForm
+              shipping={shipping}
+              cart={cart}
+              onChange={setShipping}
+              onSubmit={handleContinueToPayment}
+              submitLabel="Continue to payment"
+              error={formError}
+            />
           ) : (
             cart.map((item) => (
               <CartItemRow
@@ -247,8 +285,14 @@ export const CartDrawer: React.FC = () => {
             shippingFee={serverCart?.shipping ?? shippingFee}
             isCheckingOut={isCheckingOut}
             step={step}
-            onBack={() => { setStep('cart'); setFormError(null); }}
-            onAction={step === 'cart' ? () => setStep('checkout') : handlePlaceOrder}
+            onBack={() => { setStep(step === 'payment' ? 'checkout' : 'cart'); setFormError(null); }}
+            onAction={
+              step === 'cart'
+                ? () => setStep('checkout')
+                : step === 'checkout'
+                ? handleContinueToPayment
+                : handlePlaceOrder
+            }
           />
         )}
       </div>

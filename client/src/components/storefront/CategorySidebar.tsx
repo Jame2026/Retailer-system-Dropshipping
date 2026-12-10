@@ -40,10 +40,10 @@ export const CategorySidebar: React.FC<CategorySidebarProps> = ({
     <aside className="w-full lg:w-60 shrink-0 space-y-5 bg-white p-4 rounded-xl border border-slate-200 text-slate-800">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-          <SlidersHorizontal className="w-4 h-4 text-[#0a6b61]" />
+          <SlidersHorizontal className="w-4 h-4 text-primary-dark" />
           Filters
         </div>
-        <button type="button" onClick={onResetFilters} className="flex items-center gap-1 text-xs text-slate-600 hover:text-[#0a6b61] transition-colors">
+        <button type="button" onClick={onResetFilters} className="flex items-center gap-1 text-xs text-slate-600 hover:text-primary-dark transition-colors">
           <RotateCcw className="w-3 h-3" /> Reset
         </button>
       </div>
@@ -58,7 +58,7 @@ export const CategorySidebar: React.FC<CategorySidebarProps> = ({
             <button key={cat.name} type="button"
               onClick={() => onSelectCategory(cat.name === 'All Categories' ? '' : (cat.id || cat.name))}
               className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs transition-colors text-left ${
-                active ? 'bg-[#f0faf9] text-[#0a6b61] font-semibold' : 'text-slate-600 hover:bg-slate-50 hover:text-[#0a6b61]'
+                active ? 'bg-primary-tint text-primary-dark font-semibold' : 'text-slate-600 hover:bg-slate-50 hover:text-primary-dark'
               }`}>
               <span className="truncate">{cat.name}</span>
               {cat.count > 0 && <span className="text-slate-600 text-xs ml-1 shrink-0">{cat.count}</span>}
@@ -70,12 +70,12 @@ export const CategorySidebar: React.FC<CategorySidebarProps> = ({
       <div className="space-y-2.5">
         <div className="flex items-center justify-between border-b border-slate-100 pb-1">
           <p className="text-xs font-bold uppercase tracking-wider text-slate-600">Max Price</p>
-          <span className="text-xs font-bold text-[#0a6b61]">{maxPrice >= 300 ? 'Any ($300+)' : `Under $${maxPrice}`}</span>
+          <span className="text-xs font-bold text-primary-dark">{maxPrice >= 300 ? 'Any ($300+)' : `Under $${maxPrice}`}</span>
         </div>
         <input type="range" min="10" max="300" step="5" value={maxPrice}
           onChange={(e) => onChangeMaxPrice(Number(e.target.value))}
           aria-label="Maximum price filter"
-          className="w-full accent-[#0E8478] cursor-pointer" />
+          className="w-full accent-primary cursor-pointer" />
         <div className="flex justify-between text-xs text-slate-600">
           <span>$10</span><span>$300+</span>
         </div>
@@ -86,7 +86,7 @@ export const CategorySidebar: React.FC<CategorySidebarProps> = ({
               <button key={preset.label} type="button"
                 onClick={() => (onSelectMaxPricePreset || onChangeMaxPrice)(preset.value)}
                 className={`py-1 rounded-md text-xs font-semibold transition-colors ${
-                  active ? 'bg-[#0E8478] text-white' : 'bg-slate-50 border border-slate-200 text-slate-600 hover:border-[#0E8478] hover:text-[#0a6b61]'
+                  active ? 'bg-primary text-white' : 'bg-slate-50 border border-slate-200 text-slate-600 hover:border-primary hover:text-primary-dark'
                 }`}>
                 {preset.label}
               </button>

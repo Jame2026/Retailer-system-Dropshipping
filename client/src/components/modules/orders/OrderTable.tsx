@@ -39,7 +39,7 @@ export const OrderTable: React.FC<OrderTableProps> = ({
   if (loading) {
     return (
       <div className="w-full py-16 flex flex-col items-center justify-center text-slate-500 gap-3">
-        <div className="w-8 h-8 border-2 border-[#0E8478] border-t-transparent rounded-full animate-spin" />
+        <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
         <p className="text-xs font-semibold">Loading Dropship Orders...</p>
       </div>
     );
@@ -66,7 +66,7 @@ export const OrderTable: React.FC<OrderTableProps> = ({
                 checked={allSelected}
                 onChange={onToggleSelectAll}
                 aria-label="Select all orders on page"
-                className="w-3.5 h-3.5 rounded accent-[#0E8478] cursor-pointer"
+                className="w-3.5 h-3.5 rounded accent-primary cursor-pointer"
               />
             </TableHead>
           )}
@@ -97,7 +97,7 @@ export const OrderTable: React.FC<OrderTableProps> = ({
                     checked={isChecked}
                     onChange={() => onToggleSelect(order.id)}
                     aria-label={`Select order ${order.orderNumber}`}
-                    className="w-3.5 h-3.5 rounded accent-[#0E8478] cursor-pointer"
+                    className="w-3.5 h-3.5 rounded accent-primary cursor-pointer"
                   />
                 </TableCell>
               )}
@@ -139,13 +139,13 @@ export const OrderTable: React.FC<OrderTableProps> = ({
                 <div className="text-xs">
                   <span className="font-semibold text-slate-700">{order.supplierType || 'CJ'}</span>
                   {(order.supplierOrderNumber || order.supplierOrderId) && (
-                    <p className="font-mono text-[10px] text-[#0E8478] truncate max-w-[110px]" title={order.supplierOrderNumber || order.supplierOrderId || ''}>
+                    <p className="font-mono text-[10px] text-primary truncate max-w-[110px]" title={order.supplierOrderNumber || order.supplierOrderId || ''}>
                       {order.supplierOrderNumber || order.supplierOrderId}
                     </p>
                   )}
                 </div>
               </TableCell>
-              <TableCell className="font-bold text-[#0E8478] text-xs font-mono">
+              <TableCell className="font-bold text-primary text-xs font-mono">
                 {formatCurrency(order.totalPrice, order.currency)}
               </TableCell>
               <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
@@ -155,7 +155,7 @@ export const OrderTable: React.FC<OrderTableProps> = ({
                       type="button"
                       onClick={() => handleRelease(order)}
                       disabled={releasingId === order.id}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg bg-[#f0faf9] text-[#0E8478] border border-[#0E8478]/25 hover:bg-[#0E8478] hover:text-white transition-colors"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg bg-primary-tint text-primary border border-primary/25 hover:bg-primary hover:text-white transition-colors"
                     >
                       <Zap className={`w-3 h-3 ${releasingId === order.id ? 'animate-bounce' : ''}`} />
                       {releasingId === order.id ? 'Shipping...' : 'Ship Now'}
@@ -175,7 +175,7 @@ export const OrderTable: React.FC<OrderTableProps> = ({
                       type="button"
                       onClick={() => handleSync(order)}
                       disabled={syncingId === order.id}
-                      className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-lg bg-slate-50 text-slate-700 border border-slate-200 hover:border-[#0E8478] hover:text-[#0E8478] transition-colors"
+                      className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-lg bg-slate-50 text-slate-700 border border-slate-200 hover:border-primary hover:text-primary transition-colors"
                     >
                       <RefreshCw className={`w-3 h-3 ${syncingId === order.id ? 'animate-spin' : ''}`} /> Sync CJ
                     </button>
@@ -184,7 +184,7 @@ export const OrderTable: React.FC<OrderTableProps> = ({
                     <button
                       type="button"
                       onClick={() => onRetryOrder(order)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg text-slate-700 bg-white border border-slate-200 hover:border-[#0E8478] hover:text-[#0E8478] transition-colors"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg text-slate-700 bg-white border border-slate-200 hover:border-primary hover:text-primary transition-colors"
                     >
                       <SlidersHorizontal className="w-3 h-3" /> Actions
                     </button>
@@ -192,7 +192,7 @@ export const OrderTable: React.FC<OrderTableProps> = ({
                   <button
                     type="button"
                     onClick={() => navigate(`/admin/orders/${order.id}`)}
-                    className="p-1 text-slate-400 hover:text-[#0E8478] rounded-lg hover:bg-slate-100 transition-colors"
+                    className="p-1 text-slate-400 hover:text-primary rounded-lg hover:bg-slate-100 transition-colors"
                     aria-label="View order details"
                   >
                     <ChevronRight className="w-4 h-4" />

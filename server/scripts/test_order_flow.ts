@@ -2,7 +2,7 @@ import jwt from 'jsonwebtoken';
 import { env } from '../config/env.js';
 
 async function testOrders() {
-  const baseURL = 'http://localhost:4000';
+  const baseURL = 'http://localhost:4001';
   const token = jwt.sign(
     { adminId: 'test-admin', email: 'admin@dropship.com', role: 'admin' },
     env.JWT_SECRET,

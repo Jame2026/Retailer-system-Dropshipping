@@ -22,7 +22,7 @@ export const Button: React.FC<ButtonProps> = ({
 
   const variants = {
     primary:
-      'bg-[#0E8478] hover:bg-[#0a6b61] text-white font-semibold shadow-md shadow-[#0E8478]/20 focus:ring-[#0E8478] focus:ring-offset-white',
+      'bg-primary hover:bg-primary-dark text-white font-semibold shadow-md shadow-primary/20 focus:ring-primary focus:ring-offset-white',
     secondary:
       'bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 focus:ring-slate-400',
     danger:
@@ -30,7 +30,7 @@ export const Button: React.FC<ButtonProps> = ({
     ghost:
       'bg-transparent hover:bg-slate-100 text-slate-600 hover:text-slate-900 focus:ring-slate-300',
     outline:
-      'bg-white border border-slate-300 hover:border-[#0E8478] hover:bg-[#f0faf9] text-slate-800 shadow-sm',
+      'bg-white border border-slate-300 hover:border-primary hover:bg-primary-tint text-slate-800 shadow-sm',
   };
 
   const sizes = {

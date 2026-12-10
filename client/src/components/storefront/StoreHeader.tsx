@@ -72,7 +72,7 @@ export const StoreHeader: React.FC = () => {
         </NavLink>
 
         <form onSubmit={handleSearch} className="hidden md:flex flex-1 max-w-xl">
-          <div className="flex w-full rounded-lg border border-slate-200 overflow-hidden focus-within:border-[#0E8478] focus-within:ring-2 focus-within:ring-[#0E8478]/30 bg-white transition-colors">
+          <div className="flex w-full rounded-lg border border-slate-200 overflow-hidden focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/30 bg-white transition-colors">
             <input
               type="text"
               placeholder="Search electronics, apparel, accessories..."
@@ -94,7 +94,7 @@ export const StoreHeader: React.FC = () => {
             <button
               type="submit"
               aria-label="Search"
-              className="px-4 bg-[#0E8478] hover:bg-[#0a6b61] text-white flex items-center justify-center transition-colors"
+              className="px-4 bg-primary hover:bg-primary-dark text-white flex items-center justify-center transition-colors"
             >
               <Search className="w-4 h-4" />
             </button>
@@ -106,11 +106,11 @@ export const StoreHeader: React.FC = () => {
             type="button"
             onClick={() => setIsCartOpen(true)}
             aria-label="Cart"
-            className="relative p-2 text-slate-600 hover:text-[#0a6b61] rounded-full border border-slate-200 hover:border-[#0E8478] transition-colors"
+            className="relative p-2 text-slate-600 hover:text-primary-dark rounded-full border border-slate-200 hover:border-primary transition-colors"
           >
             <ShoppingCart className="w-4 h-4" />
             {totalItems > 0 && (
-              <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 bg-[#0E8478] text-white text-xs font-bold rounded-full flex items-center justify-center">
+              <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 bg-primary text-white text-xs font-bold rounded-full flex items-center justify-center">
                 {totalItems}
               </span>
             )}
@@ -119,11 +119,11 @@ export const StoreHeader: React.FC = () => {
           <Link
             to="/user?tab=saved"
             aria-label="Saved items"
-            className="relative p-2 text-slate-600 hover:text-[#0a6b61] rounded-full border border-slate-200 hover:border-[#0E8478] transition-colors"
+            className="relative p-2 text-slate-600 hover:text-primary-dark rounded-full border border-slate-200 hover:border-primary transition-colors"
           >
             <Heart className="w-4 h-4" />
             {totalSaved > 0 && (
-              <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 bg-[#0E8478] text-white text-xs font-bold rounded-full flex items-center justify-center">
+              <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 bg-primary text-white text-xs font-bold rounded-full flex items-center justify-center">
                 {totalSaved}
               </span>
             )}
@@ -136,7 +136,7 @@ export const StoreHeader: React.FC = () => {
             onClick={() => setMobileMenuOpen((v) => !v)}
             aria-label="Toggle navigation menu"
             aria-expanded={mobileMenuOpen}
-            className="md:hidden p-2 text-slate-600 hover:text-[#0a6b61] rounded-lg hover:bg-slate-100 transition-colors"
+            className="md:hidden p-2 text-slate-600 hover:text-primary-dark rounded-lg hover:bg-slate-100 transition-colors"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -151,7 +151,7 @@ export const StoreHeader: React.FC = () => {
               to={link.path}
               className={() =>
                 `text-xs font-medium transition-colors ${
-                  isLinkActive(link.path) ? 'text-[#0a6b61] font-semibold' : 'text-slate-600 hover:text-[#0a6b61]'
+                  isLinkActive(link.path) ? 'text-primary-dark font-semibold' : 'text-slate-600 hover:text-primary-dark'
                 }`
               }
             >

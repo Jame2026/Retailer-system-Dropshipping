@@ -58,7 +58,7 @@ export const StoreMobileNav: React.FC<StoreMobileNavProps> = ({
           aria-label="Search products"
           value={searchTerm}
           onChange={(e) => onSearchChange(e.target.value)}
-          className="w-full bg-slate-50 border border-slate-200 focus:border-[#0E8478] focus:bg-white rounded-lg py-2 pl-3.5 pr-16 text-sm text-slate-900 focus:outline-none"
+          className="w-full bg-slate-50 border border-slate-200 focus:border-primary focus:bg-white rounded-lg py-2 pl-3.5 pr-16 text-sm text-slate-900 focus:outline-none"
         />
         {searchTerm && (
           <button
@@ -70,7 +70,7 @@ export const StoreMobileNav: React.FC<StoreMobileNavProps> = ({
             <X className="w-4 h-4" />
           </button>
         )}
-        <button type="submit" aria-label="Search" className="absolute right-3 top-2.5 text-[#0a6b61]">
+        <button type="submit" aria-label="Search" className="absolute right-3 top-2.5 text-primary-dark">
           <Search className="w-4 h-4" />
         </button>
       </form>
@@ -84,7 +84,7 @@ export const StoreMobileNav: React.FC<StoreMobileNavProps> = ({
               to={link.path}
               onClick={onClose}
               className={`block py-2 px-2 rounded-lg text-sm font-medium transition-colors ${
-                active ? 'bg-[#f0faf9] text-[#0a6b61] font-semibold' : 'text-slate-700 hover:text-[#0a6b61] hover:bg-slate-50'
+                active ? 'bg-primary-tint text-primary-dark font-semibold' : 'text-slate-700 hover:text-primary-dark hover:bg-slate-50'
               }`}
             >
               {link.label}
@@ -96,13 +96,13 @@ export const StoreMobileNav: React.FC<StoreMobileNavProps> = ({
       <div className="pt-2.5 border-t border-slate-200 space-y-1">
         {isAuthenticated ? (
           <>
-            <Link to="/user?tab=orders" onClick={onClose} className="flex items-center gap-2 py-2 px-2 text-sm font-medium text-slate-700 hover:text-[#0a6b61]">
+            <Link to="/user?tab=orders" onClick={onClose} className="flex items-center gap-2 py-2 px-2 text-sm font-medium text-slate-700 hover:text-primary-dark">
               <Package className="w-4 h-4" /> My Orders
             </Link>
-            <Link to="/user?tab=saved" onClick={onClose} className="flex items-center gap-2 py-2 px-2 text-sm font-medium text-slate-700 hover:text-[#0a6b61]">
+            <Link to="/user?tab=saved" onClick={onClose} className="flex items-center gap-2 py-2 px-2 text-sm font-medium text-slate-700 hover:text-primary-dark">
               <Heart className="w-4 h-4" /> Saved Items
             </Link>
-            <Link to="/user?tab=profile" onClick={onClose} className="flex items-center gap-2 py-2 px-2 text-sm font-medium text-slate-700 hover:text-[#0a6b61]">
+            <Link to="/user?tab=profile" onClick={onClose} className="flex items-center gap-2 py-2 px-2 text-sm font-medium text-slate-700 hover:text-primary-dark">
               <User className="w-4 h-4" /> Account {userName ? `(${userName})` : ''}
             </Link>
             <button
@@ -118,14 +118,14 @@ export const StoreMobileNav: React.FC<StoreMobileNavProps> = ({
             <Link
               to="/account/login"
               onClick={onClose}
-              className="flex-1 text-center py-2 rounded-lg bg-[#0E8478] hover:bg-[#0a6b61] text-white text-xs font-semibold transition-colors"
+              className="flex-1 text-center py-2 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-semibold transition-colors"
             >
               Sign In
             </Link>
             <Link
               to="/account/login?mode=register"
               onClick={onClose}
-              className="flex-1 text-center py-2 rounded-lg border border-slate-200 hover:border-[#0E8478] text-slate-700 hover:text-[#0a6b61] text-xs font-semibold transition-colors"
+              className="flex-1 text-center py-2 rounded-lg border border-slate-200 hover:border-primary text-slate-700 hover:text-primary-dark text-xs font-semibold transition-colors"
             >
               Register
             </Link>

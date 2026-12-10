@@ -39,9 +39,9 @@ export function buildDatabaseUrl(db: DbConfig): string {
 
 const envSchema = z
   .object({
-    PORT: z.coerce.number().default(4000),
+    PORT: z.coerce.number().default(4001),
     NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
-    APP_URL: z.string().url().default('http://localhost:4000'),
+    APP_URL: z.string().url().default('http://localhost:4001'),
 
     // Optional explicit overrides; normally derived from DB_* above.
     DATABASE_URL: z.string().optional(),

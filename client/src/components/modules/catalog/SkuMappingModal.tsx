@@ -49,16 +49,16 @@ export const SkuMappingModal: React.FC<SkuMappingModalProps> = ({
 
         <Input label="Product Image URL (Optional)" value={mapping.productImage || ''} onChange={(e) => onChangeMapping({ ...mapping, productImage: e.target.value })} placeholder="https://..." />
 
-        <div className="p-3.5 rounded-xl bg-[#f0faf9] border border-[#0E8478]/25 space-y-2.5">
+        <div className="p-3.5 rounded-xl bg-primary-tint border border-primary/25 space-y-2.5">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-[#0E8478] uppercase tracking-wide">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-primary uppercase tracking-wide">
               <Zap className="w-3.5 h-3.5 text-amber-500 fill-amber-400" /> Primary Supplier
             </div>
             <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
               <input
                 type="checkbox" checked={mapping.isActive ?? true}
                 onChange={(e) => onChangeMapping({ ...mapping, isActive: e.target.checked })}
-                className="w-3.5 h-3.5 accent-[#0E8478]"
+                className="w-3.5 h-3.5 accent-primary"
               />
               Auto-Dispatch Active
             </label>
@@ -93,7 +93,7 @@ export const SkuMappingModal: React.FC<SkuMappingModalProps> = ({
 
         <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
           <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700 uppercase tracking-wide">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#0E8478]" /> Backup Supplier (Failover - Optional)
+            <ShieldCheck className="w-3.5 h-3.5 text-primary" /> Backup Supplier (Failover - Optional)
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <Select
@@ -131,21 +131,21 @@ export const SkuMappingModal: React.FC<SkuMappingModalProps> = ({
           />
         </div>
 
-        <div className="p-3.5 rounded-xl bg-[#f0faf9] border border-[#0E8478]/25 flex items-center justify-between text-xs">
+        <div className="p-3.5 rounded-xl bg-primary-tint border border-primary/25 flex items-center justify-between text-xs">
           <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#0E8478] flex items-center gap-1">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-primary flex items-center gap-1">
               <DollarSign className="w-3 h-3" /> Live Retail Price
             </span>
             <div className="flex items-center gap-2 mt-0.5">
               <span className="text-base font-extrabold text-slate-900 font-mono">{formatCurrency(currentSelling)}</span>
-              <button type="button" onClick={() => onChangeMapping({ ...mapping, calculatedSellingPrice: formulaSelling })} className="text-[10px] text-[#0E8478] hover:underline font-semibold cursor-pointer">
+              <button type="button" onClick={() => onChangeMapping({ ...mapping, calculatedSellingPrice: formulaSelling })} className="text-[10px] text-primary hover:underline font-semibold cursor-pointer">
                 Reset ({formatCurrency(formulaSelling)})
               </button>
             </div>
           </div>
           <div className="text-right">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#0E8478]">Net Profit</span>
-            <p className="text-base font-black text-[#0E8478] font-mono">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-primary">Net Profit</span>
+            <p className="text-base font-black text-primary font-mono">
               +{formatCurrency(estProfit)} <span className="text-xs font-bold">({estMargin}%)</span>
             </p>
           </div>

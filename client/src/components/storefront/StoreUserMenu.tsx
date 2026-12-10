@@ -37,11 +37,11 @@ export const StoreUserMenu: React.FC = () => {
         <div className="text-xs leading-tight">
           <span className="text-xs text-slate-600 block">Welcome!</span>
           <div className="flex items-center gap-1 text-slate-700 font-medium">
-            <Link to="/account/login" state={{ from }} className="hover:text-[#0a6b61]">
+            <Link to="/account/login" state={{ from }} className="hover:text-primary-dark">
               Sign in
             </Link>
             <span className="text-slate-300">|</span>
-            <Link to="/account/login?mode=register" state={{ from }} className="hover:text-[#0a6b61]">
+            <Link to="/account/login?mode=register" state={{ from }} className="hover:text-primary-dark">
               Register
             </Link>
           </div>
@@ -59,7 +59,7 @@ export const StoreUserMenu: React.FC = () => {
         aria-haspopup="menu"
         className="flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-slate-50 transition-colors"
       >
-        <div className="w-8 h-8 rounded-full bg-[#f0faf9] border border-[#0E8478]/25 flex items-center justify-center text-[#0a6b61] font-bold text-xs">
+        <div className="w-8 h-8 rounded-full bg-primary-tint border border-primary/25 flex items-center justify-center text-primary-dark font-bold text-xs">
           {user.name?.[0]?.toUpperCase() || <User className="w-4 h-4" />}
         </div>
         <div className="text-left leading-tight hidden lg:block">
@@ -75,20 +75,20 @@ export const StoreUserMenu: React.FC = () => {
             <p className="text-xs font-semibold text-slate-900 truncate">{user.name || 'Account'}</p>
             <p className="text-xs text-slate-500 truncate">{user.email}</p>
           </div>
-          <Link role="menuitem" to="/user?tab=orders" onClick={() => setOpen(false)} className="flex items-center gap-2.5 px-3.5 py-2 text-xs text-slate-700 hover:bg-[#f0faf9] hover:text-[#0a6b61]">
+          <Link role="menuitem" to="/user?tab=orders" onClick={() => setOpen(false)} className="flex items-center gap-2.5 px-3.5 py-2 text-xs text-slate-700 hover:bg-primary-tint hover:text-primary-dark">
             <Package className="w-3.5 h-3.5" /> My Orders
           </Link>
-          <Link role="menuitem" to="/user?tab=saved" onClick={() => setOpen(false)} className="flex items-center gap-2.5 px-3.5 py-2 text-xs text-slate-700 hover:bg-[#f0faf9] hover:text-[#0a6b61]">
+          <Link role="menuitem" to="/user?tab=saved" onClick={() => setOpen(false)} className="flex items-center gap-2.5 px-3.5 py-2 text-xs text-slate-700 hover:bg-primary-tint hover:text-primary-dark">
             <Heart className="w-3.5 h-3.5" /> Saved Items
           </Link>
-          <Link role="menuitem" to="/user?tab=buy-again" onClick={() => setOpen(false)} className="flex items-center gap-2.5 px-3.5 py-2 text-xs text-slate-700 hover:bg-[#f0faf9] hover:text-[#0a6b61]">
+          <Link role="menuitem" to="/user?tab=buy-again" onClick={() => setOpen(false)} className="flex items-center gap-2.5 px-3.5 py-2 text-xs text-slate-700 hover:bg-primary-tint hover:text-primary-dark">
             <RefreshCw className="w-3.5 h-3.5" /> Buy Again
           </Link>
-          <Link role="menuitem" to="/user?tab=profile" onClick={() => setOpen(false)} className="flex items-center gap-2.5 px-3.5 py-2 text-xs text-slate-700 hover:bg-[#f0faf9] hover:text-[#0a6b61]">
+          <Link role="menuitem" to="/user?tab=profile" onClick={() => setOpen(false)} className="flex items-center gap-2.5 px-3.5 py-2 text-xs text-slate-700 hover:bg-primary-tint hover:text-primary-dark">
             <User className="w-3.5 h-3.5" /> Account Settings
           </Link>
           {env.VITE_APP_MODE === 'all' && user.role !== 'customer' && (
-            <Link role="menuitem" to="/admin" onClick={() => setOpen(false)} className="flex items-center gap-2.5 px-3.5 py-2 text-xs font-semibold text-[#0a6b61] hover:bg-[#f0faf9]">
+            <Link role="menuitem" to="/admin" onClick={() => setOpen(false)} className="flex items-center gap-2.5 px-3.5 py-2 text-xs font-semibold text-primary-dark hover:bg-primary-tint">
               <Shield className="w-3.5 h-3.5" /> Admin Portal
             </Link>
           )}

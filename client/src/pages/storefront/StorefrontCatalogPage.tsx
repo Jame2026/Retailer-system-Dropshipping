@@ -37,9 +37,9 @@ export const StorefrontCatalogPage: React.FC = () => {
         <button
           type="button"
           onClick={() => setMobileFiltersOpen((v) => !v)}
-          className="lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-[#0E8478] text-xs font-semibold text-slate-700"
+          className="lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-primary text-xs font-semibold text-slate-700"
         >
-          <SlidersHorizontal className="w-3.5 h-3.5 text-[#0a6b61]" />
+          <SlidersHorizontal className="w-3.5 h-3.5 text-primary-dark" />
           {mobileFiltersOpen ? 'Hide Filters' : 'Filters'}
         </button>
       </div>

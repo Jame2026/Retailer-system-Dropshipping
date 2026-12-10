@@ -37,7 +37,7 @@ export const CatalogToolbar: React.FC<CatalogToolbarProps> = ({
           onClick={() => onViewModeChange('grid')}
           className={`p-1.5 rounded border transition-colors ${
             viewMode === 'grid'
-              ? 'bg-[#0E8478] text-white border-[#0E8478]'
+              ? 'bg-primary text-white border-primary'
               : 'border-slate-300 text-slate-500 hover:bg-slate-100'
           }`}
           title="Grid View"
@@ -51,7 +51,7 @@ export const CatalogToolbar: React.FC<CatalogToolbarProps> = ({
           onClick={() => onViewModeChange('list')}
           className={`p-1.5 rounded border transition-colors ${
             viewMode === 'list'
-              ? 'bg-[#0E8478] text-white border-[#0E8478]'
+              ? 'bg-primary text-white border-primary'
               : 'border-slate-300 text-slate-500 hover:bg-slate-100'
           }`}
           title="List View"
@@ -79,7 +79,7 @@ export const CatalogToolbar: React.FC<CatalogToolbarProps> = ({
             id="catalog-page-size"
             value={pageSize}
             onChange={(e) => onPageSizeChange(Number(e.target.value))}
-            className="bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1 text-slate-800 focus:outline-none focus:border-[#0E8478] cursor-pointer"
+            className="bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1 text-slate-800 focus:outline-none focus:border-primary cursor-pointer"
           >
             <option value={12}>12</option>
             <option value={24}>24</option>
@@ -93,7 +93,7 @@ export const CatalogToolbar: React.FC<CatalogToolbarProps> = ({
             id="catalog-sort-by"
             value={sortBy}
             onChange={(e) => onSortByChange(e.target.value)}
-            className="bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1 text-slate-800 focus:outline-none focus:border-[#0E8478] cursor-pointer"
+            className="bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1 text-slate-800 focus:outline-none focus:border-primary cursor-pointer"
           >
             <option value="featured">Featured</option>
             <option value="price-asc">Price: Low to High</option>

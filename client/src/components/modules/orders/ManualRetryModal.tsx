@@ -42,19 +42,19 @@ export const ManualRetryModal: React.FC<ManualRetryModalProps> = ({
       id: 'RELEASE_NOW' as ActionType, title: 'Ship Now (Skip Hold)', icon: Zap, btnText: 'Ship to Factory Now',
       desc: 'Bypass remaining safety hold time and submit directly to supplier factory.',
       variant: 'primary' as const, isRecommended: orderStatus === 'PENDING_HOLD',
-      border: 'border-[#0E8478] bg-[#f0faf9]', iconColor: 'text-[#0E8478] bg-white border border-[#0E8478]/25',
+      border: 'border-primary bg-primary-tint', iconColor: 'text-primary bg-white border border-primary/25',
     },
     {
       id: 'RETRY_DISPATCH' as ActionType, title: 'Retry Factory Dispatch', icon: RotateCcw, btnText: 'Retry Factory Dispatch',
       desc: 'Re-send order to factory after topping up wallet or resolving transient error.',
       variant: 'primary' as const, isRecommended: orderStatus === 'FAILED_BILLING' || orderStatus === 'MANUAL_REVIEW',
-      border: 'border-[#0E8478] bg-[#f0faf9]', iconColor: 'text-[#0E8478] bg-white border border-[#0E8478]/25',
+      border: 'border-primary bg-primary-tint', iconColor: 'text-primary bg-white border border-primary/25',
     },
     {
       id: 'SWITCH_SUPPLIER' as ActionType, title: 'Switch Supplier Partner', icon: ArrowLeftRight, btnText: 'Switch Supplier & Send',
       desc: 'Change fulfillment partner (route to Zendrop instead of CJ Dropshipping).',
       variant: 'primary' as const, isRecommended: false,
-      border: 'border-[#0E8478] bg-[#f0faf9]', iconColor: 'text-slate-700 bg-slate-100',
+      border: 'border-primary bg-primary-tint', iconColor: 'text-slate-700 bg-slate-100',
     },
     {
       id: 'SET_MANUAL_REVIEW' as ActionType, title: 'Pause for Manual Review', icon: AlertTriangle, btnText: 'Put on Manual Review',
@@ -128,7 +128,7 @@ export const ManualRetryModal: React.FC<ManualRetryModalProps> = ({
                       <div className="flex items-center gap-2">
                         <span className="text-xs font-bold text-slate-900">{act.title}</span>
                         {act.isRecommended && (
-                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-[#f0faf9] text-[#0E8478] border border-[#0E8478]/25">
+                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-primary-tint text-primary border border-primary/25">
                             Recommended
                           </span>
                         )}
@@ -137,7 +137,7 @@ export const ManualRetryModal: React.FC<ManualRetryModalProps> = ({
                     </div>
                   </div>
                   <div className={`w-4 h-4 rounded-full border-2 mt-1 shrink-0 flex items-center justify-center ${
-                    isSelected ? 'border-[#0E8478] bg-[#0E8478]' : 'border-slate-300'
+                    isSelected ? 'border-primary bg-primary' : 'border-slate-300'
                   }`}>
                     {isSelected && <Check className="w-2.5 h-2.5 text-white stroke-[3]" />}
                   </div>
@@ -173,7 +173,7 @@ export const ManualRetryModal: React.FC<ManualRetryModalProps> = ({
           <input
             type="text" value={notes} onChange={(e) => setNotes(e.target.value)}
             placeholder="e.g. Customer approved address via support ticket"
-            className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#0E8478] shadow-sm"
+            className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-primary shadow-sm"
           />
         </div>
 

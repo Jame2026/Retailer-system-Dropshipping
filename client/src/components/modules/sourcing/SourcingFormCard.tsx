@@ -13,7 +13,7 @@ const PLATFORMS = [
   { name: 'AliExpress', color: 'bg-rose-50 text-rose-700 border-rose-200' },
   { name: '1688 Factory', color: 'bg-orange-50 text-orange-700 border-orange-200' },
   { name: 'Amazon', color: 'bg-amber-50 text-amber-700 border-amber-200' },
-  { name: 'TikTok Shop', color: 'bg-[#f0faf9] text-[#0E8478] border-[#0E8478]/25' },
+  { name: 'TikTok Shop', color: 'bg-primary-tint text-primary border-primary/25' },
 ];
 
 export const SourcingFormCard: React.FC<SourcingFormCardProps> = ({ onSubmit, loading }) => {
@@ -53,12 +53,12 @@ export const SourcingFormCard: React.FC<SourcingFormCardProps> = ({ onSubmit, lo
     <Card className="space-y-4">
       <div className="flex items-center justify-between pb-2 border-b border-slate-100">
         <div className="flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-[#0E8478]" />
+          <Sparkles className="w-4 h-4 text-primary" />
           <h2 className="text-xs font-bold text-slate-900 uppercase tracking-wide">Submit Sourcing Query</h2>
         </div>
         <button
           type="button" onClick={handleLoadDemo}
-          className="text-[11px] font-semibold text-[#0E8478] hover:text-white bg-[#f0faf9] hover:bg-[#0E8478] px-2.5 py-1 rounded-lg border border-[#0E8478]/25 transition-colors flex items-center gap-1"
+          className="text-[11px] font-semibold text-primary hover:text-white bg-primary-tint hover:bg-primary px-2.5 py-1 rounded-lg border border-primary/25 transition-colors flex items-center gap-1"
         >
           <Wand2 className="w-3 h-3" /> Sample
         </button>
@@ -75,7 +75,7 @@ export const SourcingFormCard: React.FC<SourcingFormCardProps> = ({ onSubmit, lo
         <div>
           <label className="block text-xs font-semibold text-slate-700 mb-1">Product Title</label>
           <div className="relative">
-            <input type="text" required placeholder="e.g. RGB Sunset Atmosphere Lamp" value={productName} onChange={(e) => setProductName(e.target.value)} className="w-full bg-white border border-slate-300 rounded-xl pl-8 pr-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-[#0E8478]" />
+            <input type="text" required placeholder="e.g. RGB Sunset Atmosphere Lamp" value={productName} onChange={(e) => setProductName(e.target.value)} className="w-full bg-white border border-slate-300 rounded-xl pl-8 pr-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-primary" />
             <Tag className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
           </div>
         </div>
@@ -83,7 +83,7 @@ export const SourcingFormCard: React.FC<SourcingFormCardProps> = ({ onSubmit, lo
         <div>
           <label className="block text-xs font-semibold text-slate-700 mb-1">Product Link</label>
           <div className="relative">
-            <input type="url" required placeholder="https://aliexpress.com/item/..." value={productUrl} onChange={(e) => setProductUrl(e.target.value)} className="w-full bg-white border border-slate-300 rounded-xl pl-8 pr-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-[#0E8478] font-mono" />
+            <input type="url" required placeholder="https://aliexpress.com/item/..." value={productUrl} onChange={(e) => setProductUrl(e.target.value)} className="w-full bg-white border border-slate-300 rounded-xl pl-8 pr-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-primary font-mono" />
             <Link2 className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
           </div>
         </div>
@@ -91,7 +91,7 @@ export const SourcingFormCard: React.FC<SourcingFormCardProps> = ({ onSubmit, lo
         <div>
           <label className="block text-xs font-semibold text-slate-700 mb-1">Reference Image URL (Optional)</label>
           <div className="relative">
-            <input type="url" placeholder="https://..." value={productImage} onChange={(e) => setProductImage(e.target.value)} className="w-full bg-white border border-slate-300 rounded-xl pl-8 pr-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-[#0E8478] font-mono" />
+            <input type="url" placeholder="https://..." value={productImage} onChange={(e) => setProductImage(e.target.value)} className="w-full bg-white border border-slate-300 rounded-xl pl-8 pr-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-primary font-mono" />
             <Image className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
           </div>
         </div>
@@ -100,20 +100,20 @@ export const SourcingFormCard: React.FC<SourcingFormCardProps> = ({ onSubmit, lo
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">Target ($)</label>
             <div className="relative">
-              <input type="number" step="0.01" placeholder="4.50" value={targetPrice} onChange={(e) => setTargetPrice(e.target.value)} className="w-full bg-white border border-slate-300 rounded-xl pl-6 pr-2 py-2 text-xs text-slate-900 focus:outline-none focus:border-[#0E8478] font-mono font-bold" />
+              <input type="number" step="0.01" placeholder="4.50" value={targetPrice} onChange={(e) => setTargetPrice(e.target.value)} className="w-full bg-white border border-slate-300 rounded-xl pl-6 pr-2 py-2 text-xs text-slate-900 focus:outline-none focus:border-primary font-mono font-bold" />
               <DollarSign className="w-3 h-3 text-slate-400 absolute left-2 top-2.5" />
             </div>
           </div>
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">Orders/Day</label>
             <div className="relative">
-              <input type="number" min="1" placeholder="20" value={dailyOrders} onChange={(e) => setDailyOrders(e.target.value)} className="w-full bg-white border border-slate-300 rounded-xl pl-6 pr-2 py-2 text-xs text-slate-900 focus:outline-none focus:border-[#0E8478]" />
+              <input type="number" min="1" placeholder="20" value={dailyOrders} onChange={(e) => setDailyOrders(e.target.value)} className="w-full bg-white border border-slate-300 rounded-xl pl-6 pr-2 py-2 text-xs text-slate-900 focus:outline-none focus:border-primary" />
               <TrendingUp className="w-3 h-3 text-slate-400 absolute left-2 top-2.5" />
             </div>
           </div>
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">Supplier</label>
-            <select value={supplierType} onChange={(e) => setSupplierType(e.target.value as any)} className="w-full bg-white border border-slate-300 rounded-xl px-2 py-2 text-xs text-slate-900 focus:outline-none focus:border-[#0E8478]">
+            <select value={supplierType} onChange={(e) => setSupplierType(e.target.value as any)} className="w-full bg-white border border-slate-300 rounded-xl px-2 py-2 text-xs text-slate-900 focus:outline-none focus:border-primary">
               <option value="CJ">CJ</option>
               <option value="ZENDROP">Zendrop</option>
               <option value="CUSTOM">Custom</option>
@@ -123,7 +123,7 @@ export const SourcingFormCard: React.FC<SourcingFormCardProps> = ({ onSubmit, lo
 
         <div>
           <label className="block text-xs font-semibold text-slate-700 mb-1">Merchant Notes / Variants</label>
-          <textarea rows={2} placeholder="e.g. US plug, matte black, custom box packaging" value={notes} onChange={(e) => setNotes(e.target.value)} className="w-full bg-white border border-slate-300 rounded-xl p-2.5 text-xs text-slate-900 focus:outline-none focus:border-[#0E8478]" />
+          <textarea rows={2} placeholder="e.g. US plug, matte black, custom box packaging" value={notes} onChange={(e) => setNotes(e.target.value)} className="w-full bg-white border border-slate-300 rounded-xl p-2.5 text-xs text-slate-900 focus:outline-none focus:border-primary" />
         </div>
 
         <Button variant="primary" type="submit" className="w-full" isLoading={loading}>

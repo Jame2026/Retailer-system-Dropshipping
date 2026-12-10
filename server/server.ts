@@ -3,7 +3,7 @@ import { env } from './config/env.js';
 import { logger } from './utils/logger.js';
 import prisma from './database/client.js';
 
-const PORT = env.PORT || 4000;
+const PORT = env.PORT || 4001;
 
 async function connectWithRetry(retries = 5, delayMs = 1500) {
   for (let i = 1; i <= retries; i++) {

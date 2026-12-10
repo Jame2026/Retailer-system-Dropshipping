@@ -82,7 +82,7 @@ export const BuyAgainGrid: React.FC = () => {
         <h3 className="text-sm font-bold text-slate-900">No past items yet</h3>
         <Link
           to="/shop"
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0E8478] hover:bg-[#0a6b61] text-white text-xs font-semibold transition-colors"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-semibold transition-colors"
         >
           Browse Shop <ArrowRight className="w-3.5 h-3.5" />
         </Link>
@@ -100,7 +100,7 @@ export const BuyAgainGrid: React.FC = () => {
         return (
           <div
             key={key}
-            className="group bg-white rounded-xl border border-slate-200 hover:border-[#0E8478]/60 hover:shadow-md transition-all duration-200 flex flex-col justify-between overflow-hidden"
+            className="group bg-white rounded-xl border border-slate-200 hover:border-primary/60 hover:shadow-md transition-all duration-200 flex flex-col justify-between overflow-hidden"
           >
             <Link to={productUrl} className="relative aspect-square w-full bg-slate-50/70 p-4 overflow-hidden block">
               <span className="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 text-xs font-semibold rounded bg-white/95 text-slate-700 border border-slate-200">
@@ -122,7 +122,7 @@ export const BuyAgainGrid: React.FC = () => {
             <div className="p-4 flex flex-col justify-between flex-1 space-y-3">
               <div>
                 <div className="flex items-center justify-between gap-2 mb-1">
-                  <span className="text-xs uppercase tracking-wider text-[#0a6b61] font-semibold truncate">
+                  <span className="text-xs uppercase tracking-wider text-primary-dark font-semibold truncate">
                     {formatCategoryLabel(item.category, 'General')}
                   </span>
                   <span className="text-xs text-slate-600 shrink-0">
@@ -131,7 +131,7 @@ export const BuyAgainGrid: React.FC = () => {
                 </div>
                 <Link
                   to={productUrl}
-                  className="text-xs font-semibold text-slate-900 line-clamp-2 leading-relaxed hover:text-[#0a6b61] transition-colors"
+                  className="text-xs font-semibold text-slate-900 line-clamp-2 leading-relaxed hover:text-primary-dark transition-colors"
                   title={item.title}
                 >
                   {item.title}
@@ -161,8 +161,8 @@ export const BuyAgainGrid: React.FC = () => {
                   disabled={isAdded}
                   className={`px-3 py-1.5 rounded-lg font-semibold text-xs flex items-center gap-1.5 transition-colors ${
                     isAdded
-                      ? 'bg-[#0E8478] text-white'
-                      : 'bg-[#f0faf9] hover:bg-[#0E8478] text-[#0a6b61] hover:text-white'
+                      ? 'bg-primary text-white'
+                      : 'bg-primary-tint hover:bg-primary text-primary-dark hover:text-white'
                   }`}
                 >
                   {isAdded ? (

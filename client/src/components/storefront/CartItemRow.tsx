@@ -34,12 +34,12 @@ export const CartItemRow: React.FC<CartItemRowProps> = ({ item, onUpdateQuantity
         <Link
           to={`/shop/${item.id}`}
           onClick={onNavigate}
-          className="text-xs font-semibold text-slate-900 hover:text-[#0a6b61] line-clamp-2 leading-snug transition-colors"
+          className="text-xs font-semibold text-slate-900 hover:text-primary-dark line-clamp-2 leading-snug transition-colors"
         >
           {item.title}
         </Link>
         {item.variantName && (
-          <p className="text-xs text-[#0a6b61] font-medium mt-0.5 truncate">{item.variantName}</p>
+          <p className="text-xs text-primary-dark font-medium mt-0.5 truncate">{item.variantName}</p>
         )}
         <div className="flex items-baseline gap-2 mt-1">
           <span className="text-sm font-bold text-slate-900">{formatCurrency(item.price * item.quantity)}</span>
@@ -62,7 +62,7 @@ export const CartItemRow: React.FC<CartItemRowProps> = ({ item, onUpdateQuantity
             type="button"
             onClick={() => onUpdateQuantity(item.id, item.quantity - 1, item.variantId)}
             aria-label={`Decrease quantity of ${item.title}`}
-            className="text-slate-500 hover:text-[#0a6b61] transition-colors"
+            className="text-slate-500 hover:text-primary-dark transition-colors"
           >
             <Minus className="w-3 h-3" />
           </button>
@@ -71,7 +71,7 @@ export const CartItemRow: React.FC<CartItemRowProps> = ({ item, onUpdateQuantity
             type="button"
             onClick={() => onUpdateQuantity(item.id, item.quantity + 1, item.variantId)}
             aria-label={`Increase quantity of ${item.title}`}
-            className="text-slate-500 hover:text-[#0a6b61] transition-colors"
+            className="text-slate-500 hover:text-primary-dark transition-colors"
           >
             <Plus className="w-3 h-3" />
           </button>

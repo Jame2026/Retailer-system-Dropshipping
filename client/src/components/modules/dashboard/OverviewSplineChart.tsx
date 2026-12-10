@@ -54,7 +54,7 @@ export const OverviewSplineChart: React.FC<OverviewSplineChartProps> = ({
                   type="button"
                   aria-pressed={metric === m}
                   onClick={() => setMetric(m)}
-                  className={`px-2 py-0.5 rounded-md transition-colors ${metric === m ? 'bg-white text-[#0E8478] shadow-xs' : 'text-slate-500 hover:text-slate-800'}`}
+                  className={`px-2 py-0.5 rounded-md transition-colors ${metric === m ? 'bg-white text-primary shadow-xs' : 'text-slate-500 hover:text-slate-800'}`}
                 >
                   {m === 'sales' ? 'Revenue' : 'Orders'}
                 </button>
@@ -68,7 +68,7 @@ export const OverviewSplineChart: React.FC<OverviewSplineChartProps> = ({
                   type="button"
                   aria-pressed={rangeDays === d}
                   onClick={() => { setRangeDays(d); setActiveIdx(null); }}
-                  className={`px-2 py-0.5 rounded-md transition-colors ${rangeDays === d ? 'bg-white text-[#0E8478] shadow-xs' : 'text-slate-500 hover:text-slate-800'}`}
+                  className={`px-2 py-0.5 rounded-md transition-colors ${rangeDays === d ? 'bg-white text-primary shadow-xs' : 'text-slate-500 hover:text-slate-800'}`}
                 >
                   {d}D
                 </button>
@@ -81,7 +81,7 @@ export const OverviewSplineChart: React.FC<OverviewSplineChartProps> = ({
                 aria-label="Line chart view"
                 aria-pressed={chartType === 'line'}
                 onClick={() => setChartType('line')}
-                className={`p-1 rounded-md transition-colors ${chartType === 'line' ? 'bg-white text-[#0E8478] shadow-xs' : 'text-slate-500 hover:text-slate-800'}`}
+                className={`p-1 rounded-md transition-colors ${chartType === 'line' ? 'bg-white text-primary shadow-xs' : 'text-slate-500 hover:text-slate-800'}`}
               >
                 <TrendingUp className="w-3.5 h-3.5" />
               </button>
@@ -90,7 +90,7 @@ export const OverviewSplineChart: React.FC<OverviewSplineChartProps> = ({
                 aria-label="Bar chart view"
                 aria-pressed={chartType === 'bar'}
                 onClick={() => setChartType('bar')}
-                className={`p-1 rounded-md transition-colors ${chartType === 'bar' ? 'bg-white text-[#0E8478] shadow-xs' : 'text-slate-500 hover:text-slate-800'}`}
+                className={`p-1 rounded-md transition-colors ${chartType === 'bar' ? 'bg-white text-primary shadow-xs' : 'text-slate-500 hover:text-slate-800'}`}
               >
                 <BarChart3 className="w-3.5 h-3.5" />
               </button>
@@ -102,14 +102,14 @@ export const OverviewSplineChart: React.FC<OverviewSplineChartProps> = ({
           <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
             <div className="flex items-baseline gap-1.5">
               <span className="text-xl font-extrabold text-slate-900 font-mono tracking-tight">{formatCurrency(totalRevenue)}</span>
-              <span className="text-xs font-semibold text-[#0E8478]">All-Time Paid ({ordersCount})</span>
+              <span className="text-xs font-semibold text-primary">All-Time Paid ({ordersCount})</span>
             </div>
             <span className="text-xs text-slate-500">
               Avg Fulfillment: <strong className="font-mono text-slate-800">{Number(avgFulfillmentHours).toFixed(1)}h</strong>
             </span>
           </div>
           {activePoint && (
-            <span className="text-xs font-semibold text-[#0E8478] bg-[#f0faf9] border border-[#0E8478]/20 px-2.5 py-0.5 rounded-md animate-fade-in">
+            <span className="text-xs font-semibold text-primary bg-primary-tint border border-primary/20 px-2.5 py-0.5 rounded-md animate-fade-in">
               {activePoint.label}: {formatCurrency(activePoint.sales)} ({activePoint.count})
             </span>
           )}
@@ -125,8 +125,8 @@ export const OverviewSplineChart: React.FC<OverviewSplineChartProps> = ({
           <svg className="w-full h-full overflow-visible" viewBox="0 0 340 116" role="img" aria-label="Revenue and orders trend chart">
             <defs>
               <linearGradient id="tealTrendGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#0E8478" stopOpacity="0.24" />
-                <stop offset="100%" stopColor="#0E8478" stopOpacity="0.02" />
+                <stop offset="0%" stopColor="#0E7C70" stopOpacity="0.24" />
+                <stop offset="100%" stopColor="#0E7C70" stopOpacity="0.02" />
               </linearGradient>
             </defs>
             {[20, 50, 80, 108].map((gy) => (
@@ -135,15 +135,15 @@ export const OverviewSplineChart: React.FC<OverviewSplineChartProps> = ({
             {chartType === 'line' ? (
               <>
                 <path d={areaPath} fill="url(#tealTrendGrad)" />
-                <path d={linePath} fill="none" stroke="#0E8478" strokeWidth="2.4" strokeLinecap="round" />
+                <path d={linePath} fill="none" stroke="#0E7C70" strokeWidth="2.4" strokeLinecap="round" />
                 {points.map((pt, i) => (
                   <circle
                     key={pt.key}
                     cx={pt.x}
                     cy={pt.y}
                     r={activeIdx === i ? 5 : 3.5}
-                    fill={activeIdx === i ? '#0E8478' : '#FFFFFF'}
-                    stroke="#0E8478"
+                    fill={activeIdx === i ? '#0E7C70' : '#FFFFFF'}
+                    stroke="#0E7C70"
                     strokeWidth="2.2"
                     tabIndex={0}
                     aria-label={`${pt.label}: ${formatCurrency(pt.sales)}, ${pt.count} orders`}
@@ -166,7 +166,7 @@ export const OverviewSplineChart: React.FC<OverviewSplineChartProps> = ({
                     width={barWidth}
                     height={h}
                     rx={4}
-                    fill={activeIdx === i ? '#0a6b61' : '#0E8478'}
+                    fill={activeIdx === i ? '#0A6B61' : '#0E7C70'}
                     fillOpacity={activeIdx === null || activeIdx === i ? 0.92 : 0.45}
                     tabIndex={0}
                     aria-label={`${pt.label}: ${formatCurrency(pt.sales)}, ${pt.count} orders`}
@@ -185,7 +185,7 @@ export const OverviewSplineChart: React.FC<OverviewSplineChartProps> = ({
 
       <div className="flex justify-between items-center text-[10px] font-semibold text-slate-400 px-2 pt-2 border-t border-slate-100 mt-1 select-none">
         {points.filter((_, i) => rangeDays === 7 || i % 2 === 0 || i === points.length - 1).map((pt, idx, arr) => (
-          <span key={pt.key} className={idx === arr.length - 1 ? 'text-[#0E8478] font-bold' : ''}>
+          <span key={pt.key} className={idx === arr.length - 1 ? 'text-primary font-bold' : ''}>
             {pt.shortLabel}
           </span>
         ))}

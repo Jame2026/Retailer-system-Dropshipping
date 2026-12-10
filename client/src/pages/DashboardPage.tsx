@@ -123,14 +123,14 @@ export const DashboardPage: React.FC = () => {
             type="button"
             onClick={() => refresh()}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:border-[#0E8478] hover:text-[#0E8478] text-xs font-semibold text-slate-700 transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:border-primary hover:text-primary text-xs font-semibold text-slate-700 transition-colors"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} /> Refresh
           </button>
           <button
             type="button"
             onClick={() => { exportOrdersToCsv(displayRows); showToast('success', 'Exported', 'Downloaded live CSV orders report.'); }}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#0E8478] hover:bg-[#0a6b61] text-white text-xs font-semibold transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold transition-colors"
           >
             <Upload className="w-3.5 h-3.5" /> Export CSV
           </button>

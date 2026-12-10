@@ -29,7 +29,7 @@ export const HomeCategoryBar: React.FC<HomeCategoryBarProps> = ({
         return (
           <button key={cat.id} type="button" onClick={() => onSelectCategory(cat.id)}
             className={`px-3.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${
-              active ? 'bg-[#0E8478] text-white' : 'bg-white border border-slate-200 text-slate-600 hover:border-[#0E8478] hover:text-[#0a6b61]'
+              active ? 'bg-primary text-white' : 'bg-white border border-slate-200 text-slate-600 hover:border-primary hover:text-primary-dark'
             }`}>
             {cat.label}
           </button>
@@ -42,7 +42,7 @@ export const HomeCategoryBar: React.FC<HomeCategoryBarProps> = ({
         return (
           <button key={opt.label} type="button" onClick={() => onSelectMaxPrice(opt.value)}
             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-              active ? 'bg-[#0E8478] text-white' : 'bg-white border border-slate-200 text-slate-600 hover:border-[#0E8478] hover:text-[#0a6b61]'
+              active ? 'bg-primary text-white' : 'bg-white border border-slate-200 text-slate-600 hover:border-primary hover:text-primary-dark'
             }`}>
             {opt.label}
           </button>

@@ -9,6 +9,8 @@ export interface CheckoutFormProps {
   cart: CartItem[];
   onChange: (next: CustomerShippingInfo) => void;
   onSubmit?: () => void;
+  /** Label for the screen-reader submit button. */
+  submitLabel?: string;
   error?: string | null;
 }
 
@@ -22,10 +24,10 @@ const COUNTRIES = [
   { code: 'CH', name: 'Switzerland' },
 ];
 
-const INPUT = 'w-full px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 placeholder-slate-500 focus:outline-none focus:border-[#0E8478] focus:ring-2 focus:ring-[#0E8478]/10 transition-colors';
+const INPUT = 'w-full px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 placeholder-slate-500 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/10 transition-colors';
 const LABEL = 'block text-xs font-semibold text-slate-600 mb-1';
 
-export const CheckoutForm: React.FC<CheckoutFormProps> = ({ shipping, cart, onChange, onSubmit, error }) => {
+export const CheckoutForm: React.FC<CheckoutFormProps> = ({ shipping, cart, onChange, onSubmit, error, submitLabel = 'Place Order' }) => {
   const set = (field: keyof CustomerShippingInfo, value: string) => onChange({ ...shipping, [field]: value });
 
   const fillDemo = () => onChange({
@@ -58,10 +60,10 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({ shipping, cart, onCh
 
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2 text-sm font-semibold text-slate-800">
-          <MapPin className="w-4 h-4 text-[#0a6b61]" /> Shipping Details
+          <MapPin className="w-4 h-4 text-primary-dark" /> Shipping Details
         </div>
         {import.meta.env.DEV && (
-          <button type="button" onClick={fillDemo} className="flex items-center gap-1 text-xs text-[#0a6b61] hover:underline font-medium">
+          <button type="button" onClick={fillDemo} className="flex items-center gap-1 text-xs text-primary-dark hover:underline font-medium">
             <Sparkles className="w-3 h-3" /> Fill Sample
           </button>
         )}
@@ -121,7 +123,7 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({ shipping, cart, onCh
       <p className="text-xs text-slate-600 text-center">
         Your order is protected for 6 hours — cancel anytime before dispatch.
       </p>
-      <button type="submit" className="sr-only">Place Order</button>
+      <button type="submit" className="sr-only">{submitLabel}</button>
     </form>
   );
 };

@@ -60,7 +60,7 @@ export const OrderStatusDonutChart: React.FC<OrderStatusDonutChartProps> = ({
           <button
             type="button"
             onClick={() => onSelectFilter('')}
-            className="text-[11px] font-semibold text-[#0E8478] bg-[#f0faf9] border border-[#0E8478]/25 px-2 py-0.5 rounded-full hover:bg-[#0E8478] hover:text-white transition-colors"
+            className="text-[11px] font-semibold text-primary bg-primary-tint border border-primary/25 px-2 py-0.5 rounded-full hover:bg-primary hover:text-white transition-colors"
           >
             Clear filter ×
           </button>
@@ -131,7 +131,7 @@ export const OrderStatusDonutChart: React.FC<OrderStatusDonutChartProps> = ({
                   onMouseLeave={() => setHoveredKey(null)}
                   onClick={() => onSelectFilter(isSelected ? '' : s.filterKey)}
                   className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs transition-colors ${
-                    isSelected ? 'bg-[#f0faf9] border border-[#0E8478]/30 font-semibold text-[#0E8478]' : 'hover:bg-slate-50 text-slate-700 border border-transparent'
+                    isSelected ? 'bg-primary-tint border border-primary/30 font-semibold text-primary' : 'hover:bg-slate-50 text-slate-700 border border-transparent'
                   }`}
                 >
                   <span className="flex items-center gap-2 min-w-0">

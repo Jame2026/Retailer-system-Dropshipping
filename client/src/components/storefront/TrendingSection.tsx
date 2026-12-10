@@ -56,8 +56,8 @@ export const TrendingSection: React.FC = () => {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-[#f0faf9] flex items-center justify-center">
-            <TrendingUp className="w-4 h-4 text-[#0a6b61]" />
+          <div className="w-8 h-8 rounded-lg bg-primary-tint flex items-center justify-center">
+            <TrendingUp className="w-4 h-4 text-primary-dark" />
           </div>
           <div>
             <h2 className="text-base font-bold text-slate-900 leading-none">Trending Now</h2>
@@ -89,7 +89,7 @@ export const TrendingSection: React.FC = () => {
               type="button"
               onClick={() => load(geo)}
               aria-label="Refresh trends"
-              className="p-1.5 rounded-lg text-slate-600 hover:text-[#0a6b61] hover:bg-[#f0faf9] transition-colors"
+              className="p-1.5 rounded-lg text-slate-600 hover:text-primary-dark hover:bg-primary-tint transition-colors"
               title="Refresh trends"
             >
               <RefreshCw className="w-3.5 h-3.5" />
@@ -108,7 +108,7 @@ export const TrendingSection: React.FC = () => {
       ) : error ? (
         <div className="flex items-center gap-2 text-sm text-slate-500 py-2">
           <span>Could not load trends.</span>
-          <button type="button" onClick={() => load(geo)} className="text-[#0a6b61] hover:underline text-xs font-medium">Retry</button>
+          <button type="button" onClick={() => load(geo)} className="text-primary-dark hover:underline text-xs font-medium">Retry</button>
         </div>
       ) : (
         <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
@@ -122,8 +122,8 @@ export const TrendingSection: React.FC = () => {
                 onClick={() => setActiveTopic(topic.keyword)}
                 className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all shrink-0 ${
                   active
-                    ? 'bg-[#0E8478] text-white shadow-sm'
-                    : 'bg-white border border-slate-200 text-slate-600 hover:border-[#0E8478] hover:text-[#0a6b61]'
+                    ? 'bg-primary text-white shadow-sm'
+                    : 'bg-white border border-slate-200 text-slate-600 hover:border-primary hover:text-primary-dark'
                 }`}
               >
                 <Flame className={`w-3 h-3 shrink-0 ${active ? 'text-white' : 'text-orange-400'}`} />

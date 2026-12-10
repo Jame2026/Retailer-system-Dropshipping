@@ -25,7 +25,7 @@ export const OrderDestinationsBarCard: React.FC<OrderDestinationsBarCardProps> =
     <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3.5">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-[#f0faf9] text-[#0E8478] flex items-center justify-center">
+          <div className="w-8 h-8 rounded-lg bg-primary-tint text-primary flex items-center justify-center">
             <Globe className="w-4 h-4" />
           </div>
           <div>
@@ -37,7 +37,7 @@ export const OrderDestinationsBarCard: React.FC<OrderDestinationsBarCardProps> =
           <button
             type="button"
             onClick={() => onSelectCountry('')}
-            className="text-[11px] font-semibold text-[#0E8478] hover:underline"
+            className="text-[11px] font-semibold text-primary hover:underline"
           >
             All regions
           </button>
@@ -58,7 +58,7 @@ export const OrderDestinationsBarCard: React.FC<OrderDestinationsBarCardProps> =
                 aria-pressed={active}
                 onClick={() => onSelectCountry(active ? '' : item.code)}
                 className={`w-full text-left p-2 rounded-xl border transition-colors ${
-                  active ? 'bg-[#f0faf9] border-[#0E8478]/30' : 'border-transparent hover:bg-slate-50'
+                  active ? 'bg-primary-tint border-primary/30' : 'border-transparent hover:bg-slate-50'
                 }`}
               >
                 <div className="flex items-center justify-between text-xs mb-1">
@@ -68,7 +68,7 @@ export const OrderDestinationsBarCard: React.FC<OrderDestinationsBarCardProps> =
                   </span>
                 </div>
                 <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
-                  <div className="h-full rounded-full bg-[#0E8478] transition-all duration-300" style={{ width: `${pct}%` }} />
+                  <div className="h-full rounded-full bg-primary transition-all duration-300" style={{ width: `${pct}%` }} />
                 </div>
               </button>
             );

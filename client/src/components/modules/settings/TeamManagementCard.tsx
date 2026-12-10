@@ -63,7 +63,7 @@ export const TeamManagementCard: React.FC<TeamManagementCardProps> = ({ isSupera
     <Card className="space-y-4 lg:col-span-2">
       <div className="flex items-center justify-between pb-2 border-b border-slate-100">
         <div className="flex items-center gap-2.5">
-          <div className="p-1.5 rounded-lg bg-[#f0faf9] text-[#0E8478]">
+          <div className="p-1.5 rounded-lg bg-primary-tint text-primary">
             <Users className="w-4 h-4" />
           </div>
           <div>
@@ -75,7 +75,7 @@ export const TeamManagementCard: React.FC<TeamManagementCardProps> = ({ isSupera
           type="button"
           onClick={loadUsers}
           disabled={loading}
-          className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-[#0E8478]"
+          className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-primary"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} /> Refresh
         </button>
@@ -99,7 +99,7 @@ export const TeamManagementCard: React.FC<TeamManagementCardProps> = ({ isSupera
               </div>
               <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase shrink-0 border ${
                 u.role === 'superadmin'
-                  ? 'bg-[#f0faf9] text-[#0E8478] border-[#0E8478]/25'
+                  ? 'bg-primary-tint text-primary border-primary/25'
                   : 'bg-white text-slate-700 border-slate-200'
               }`}>
                 {u.role}
@@ -112,7 +112,7 @@ export const TeamManagementCard: React.FC<TeamManagementCardProps> = ({ isSupera
       {isSuperadmin && (
         <form onSubmit={handleCreate} className="pt-3 border-t border-slate-100 space-y-3">
           <p className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-            <UserPlus className="w-3.5 h-3.5 text-[#0E8478]" /> Provision New Staff Member
+            <UserPlus className="w-3.5 h-3.5 text-primary" /> Provision New Staff Member
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <Input label="Name" required value={name} onChange={(e) => setName(e.target.value)} placeholder="Alex Rivera" />

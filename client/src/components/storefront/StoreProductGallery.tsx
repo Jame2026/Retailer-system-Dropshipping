@@ -59,7 +59,7 @@ export const StoreProductGallery: React.FC<StoreProductGalleryProps> = ({
             type="button"
             onClick={() => setZoomOpen(true)}
             aria-label="Zoom product image"
-            className="absolute bottom-3 right-3 p-2 rounded-full bg-white/95 border border-slate-200 text-slate-600 hover:text-[#0a6b61] hover:border-[#0E8478] shadow-sm opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
+            className="absolute bottom-3 right-3 p-2 rounded-full bg-white/95 border border-slate-200 text-slate-600 hover:text-primary-dark hover:border-primary shadow-sm opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
           >
             <ZoomIn className="w-4 h-4" />
           </button>
@@ -69,7 +69,7 @@ export const StoreProductGallery: React.FC<StoreProductGalleryProps> = ({
                 type="button"
                 onClick={() => stepImage(-1)}
                 aria-label="Previous image"
-                className="absolute left-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-full bg-white/95 border border-slate-200 text-slate-600 hover:text-[#0a6b61] shadow-sm opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
+                className="absolute left-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-full bg-white/95 border border-slate-200 text-slate-600 hover:text-primary-dark shadow-sm opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -77,7 +77,7 @@ export const StoreProductGallery: React.FC<StoreProductGalleryProps> = ({
                 type="button"
                 onClick={() => stepImage(1)}
                 aria-label="Next image"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-full bg-white/95 border border-slate-200 text-slate-600 hover:text-[#0a6b61] shadow-sm opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-full bg-white/95 border border-slate-200 text-slate-600 hover:text-primary-dark shadow-sm opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -95,7 +95,7 @@ export const StoreProductGallery: React.FC<StoreProductGalleryProps> = ({
                 aria-label={`View image ${i + 1}`}
                 className={`w-14 h-14 rounded-lg overflow-hidden border-2 shrink-0 bg-white p-0.5 transition-all duration-150 ${
                   activeImage === img
-                    ? 'border-[#0E8478] ring-2 ring-[#0E8478]/20'
+                    ? 'border-primary ring-2 ring-primary/20'
                     : 'border-slate-200 opacity-75 hover:opacity-100 hover:border-slate-300'
                 }`}
               >
@@ -123,7 +123,7 @@ export const StoreProductGallery: React.FC<StoreProductGalleryProps> = ({
             type="button"
             onClick={() => setZoomOpen(false)}
             aria-label="Close zoomed image"
-            className="absolute top-4 right-4 p-2.5 rounded-full bg-white text-slate-800 hover:text-[#0a6b61] shadow-lg"
+            className="absolute top-4 right-4 p-2.5 rounded-full bg-white text-slate-800 hover:text-primary-dark shadow-lg"
           >
             <X className="w-5 h-5" />
           </button>

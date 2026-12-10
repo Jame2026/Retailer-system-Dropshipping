@@ -53,7 +53,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen = false, onClose })
               className={({ isActive }) =>
                 `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-all duration-150 ${
                   isActive
-                    ? 'bg-[#f0faf9] text-[#0E8478] border border-[#0E8478]/20 font-bold shadow-sm'
+                    ? 'bg-primary-tint text-primary border border-primary/20 font-bold shadow-sm'
                     : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-transparent font-medium'
                 }`
               }
@@ -69,7 +69,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen = false, onClose })
         <NavLink
           to="/admin/settings#automation"
           onClick={onClose}
-          className="flex items-center gap-2 hover:text-[#0E8478] transition-colors font-medium text-xs"
+          className="flex items-center gap-2 hover:text-primary transition-colors font-medium text-xs"
         >
           <Inbox className="w-3.5 h-3.5" />
           <span>Hold Buffer Rules</span>
@@ -77,7 +77,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen = false, onClose })
         <NavLink
           to="/admin/settings#credentials"
           onClick={onClose}
-          className="flex items-center gap-2 hover:text-[#0E8478] transition-colors font-medium text-xs"
+          className="flex items-center gap-2 hover:text-primary transition-colors font-medium text-xs"
         >
           <KeyRound className="w-3.5 h-3.5" />
           <span>Supplier Credentials</span>

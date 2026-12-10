@@ -8,7 +8,7 @@ Fullstack automated dropshipping platform with **CJ Dropshipping API 2.0** as th
 
 - **Storefront** (`client/src/pages/storefront/`): Public catalog (`/`, `/shop`), cart, saved items, and customer portal (`/user`, `/client`).
 - **Admin Dashboard** (`client/src/pages/`): Protected by JWT + optional TOTP 2FA (`/admin/login`, `/admin`, `/admin/orders`, `/admin/catalog`, `/admin/pricing`, `/admin/shipping`, `/admin/sourcing`, `/admin/products`, `/admin/settings`, `/profile`).
-- **Backend API** (`server/`): Express + TypeScript + Prisma + PostgreSQL (`4000`).
+- **Backend API** (`server/`): Express + TypeScript + Prisma + PostgreSQL (`4001`).
 - **Background Worker** (`server/worker.ts`): `node-cron` jobs for the 6-hour order hold buffer, tracking sync, and failed-billing retries.
 
 ## 2. Runtime & Ports
@@ -16,7 +16,7 @@ Fullstack automated dropshipping platform with **CJ Dropshipping API 2.0** as th
 | Service | Port | Entry / Command |
 | :--- | :--- | :--- |
 | Embedded PostgreSQL | `5434` | `npm run db:start --prefix server` (`server/scripts/devDatabase.mjs`, port from `PG_PORT`, data in `server/.pgdata/`) |
-| Backend API Server | `4000` | `npm run dev --prefix server` (`server/server.ts`), health at `GET /health` |
+| Backend API Server | `4001` | `npm run dev --prefix server` (`server/server.ts`), health at `GET /health` |
 | Storefront Website (Customer) | `5173` | `npm run dev:store --prefix client` (`VITE_APP_MODE=storefront`, routes `/`, `/shop`, `/user`, `/account/login`) |
 | Admin Dashboard (Staff) | `5173` | `npm run dev:admin --prefix client` (`VITE_APP_MODE=admin`, routes `/admin/login`, `/login`, `/admin/*`, `/profile`) |
 | Background Worker | — | `npm run worker --prefix server` (`server/worker.ts`) |
@@ -33,7 +33,7 @@ Fullstack automated dropshipping platform with **CJ Dropshipping API 2.0** as th
   - `AUTH_REQUIRE_OTP` (`true`), `OTP_*`, `RATE_LIMIT_*`.
   - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (optional Google Sign-In).
 - **Client config** (`client/.env`):
-  - `VITE_API_BASE_URL=http://localhost:4000`
+  - `VITE_API_BASE_URL=http://localhost:4001`
   - `VITE_GOOGLE_CLIENT_ID` (must match `GOOGLE_CLIENT_ID` on server).
 
 ## 4. Key Architecture Map
@@ -64,7 +64,7 @@ Fullstack automated dropshipping platform with **CJ Dropshipping API 2.0** as th
 2. **Line-Count Guard (`npm run lines`)**: `scripts/count-lines.mjs` enforces a **hard 200 non-empty line maximum** on all code files (`.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`, `.css`) across `client/src`, `server`, and `scripts` (`.prisma`/`.sql` files warn > 200 and fail > 250). Split large modules into helpers/subcomponents when approaching 200 lines.
 3. **CJ API Suspension (`1600014`)**: If live products suddenly return `0` items, check server logs for `code 1600014`. Reactivate at `https://www.cjdropshipping.com/my.html#/authorize/APIStores` or generate a new key at `https://www.cjdropshipping.com/my.html#/authorize/API`, update `CJ_API_KEY` in `server/.env`, and restart the server (to clear `cjMemoryCache`).
 4. **CJ Sandbox Mode**: Prefixing `CJ_API_KEY` with `sample_` or `dev_` routes CJ calls to `server/integrations/cj/cj.sandbox.ts` for offline/mock testing.
-5. **Local Postgres Port Collisions**: `PG_PORT` in `server/.env` must point at a free port. On this machine `5432` is a Windows service (`postgresql-x64-19`) and `5433` is published by the `scholarbot-db` Docker container, so the embedded cluster uses `5434`. `scripts/devDatabase.mjs` now detects an already-running cluster (live PID in `.pgdata/postmaster.pid`) and reuses it while staying alive (required because `concurrently -k` kills the whole stack when any child exits), and it clears a stale `postmaster.pid` left by a crashed server before starting. `localhost:4000` and `127.0.0.1:4000` can resolve to *different* servers (IPv6 vs IPv4 listeners), so always confirm `/health` reports `"service":"Retailer Dropshipping Backend"`.
+5. **Local Postgres Port Collisions**: `PG_PORT` in `server/.env` must point at a free port. On this machine `5432` is a Windows service (`postgresql-x64-19`) and `5433` is published by the `scholarbot-db` Docker container, so the embedded cluster uses `5434`. `scripts/devDatabase.mjs` now detects an already-running cluster (live PID in `.pgdata/postmaster.pid`) and reuses it while staying alive (required because `concurrently -k` kills the whole stack when any child exits), and it clears a stale `postmaster.pid` left by a crashed server before starting. `localhost:4001` and `127.0.0.1:4001` can resolve to *different* servers (IPv6 vs IPv4 listeners), so always confirm `/health` reports `"service":"Retailer Dropshipping Backend"`.
 6. **Windows Sandbox Behavior**:
    - Running `npm run test` inside a restricted sandbox passes unit tests (19/24) while `tests/e2e/googleAuthE2e.test.ts` (5 tests) fails with `EACCES` on `127.0.0.1` port binding. Run e2e tests or user-facing dev servers outside the sandbox when local port binding/browser access is needed.
 7. **Docker Deployment** (`docker-compose.yml`, see `DOCKER.md`):

@@ -30,11 +30,11 @@ export const BackgroundWorkersCard: React.FC = () => {
           {apiHealthy === false ? (
             <AlertCircle className="w-5 h-5 text-rose-600" />
           ) : (
-            <CheckCircle2 className="w-5 h-5 text-[#0E8478]" />
+            <CheckCircle2 className="w-5 h-5 text-primary" />
           )}
           <h3 className="text-sm font-bold text-slate-900">Worker &amp; API Schedules</h3>
         </div>
-        <button type="button" onClick={checkHealth} disabled={checking} className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-[#0E8478]">
+        <button type="button" onClick={checkHealth} disabled={checking} className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-primary">
           <RefreshCw className={`w-3.5 h-3.5 ${checking ? 'animate-spin' : ''}`} /> Ping API
         </button>
       </div>
@@ -42,7 +42,7 @@ export const BackgroundWorkersCard: React.FC = () => {
       <div className="space-y-2 text-xs">
         <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200">
           <span className="text-slate-700 font-medium">Backend API (/health)</span>
-          <span className={`font-bold ${apiHealthy === false ? 'text-rose-600' : 'text-[#0E8478]'}`}>
+          <span className={`font-bold ${apiHealthy === false ? 'text-rose-600' : 'text-primary'}`}>
             {apiHealthy === null ? 'Checking...' : apiHealthy ? 'Healthy' : 'Unreachable'}
           </span>
         </div>

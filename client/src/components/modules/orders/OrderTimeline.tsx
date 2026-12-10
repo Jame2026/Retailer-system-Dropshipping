@@ -81,7 +81,7 @@ export const OrderTimeline: React.FC<OrderTimelineProps> = ({ order }) => {
                 href={order.fulfillments[0].trackingUrl || getCarrierTrackingUrl(order.fulfillments[0].trackingNumber, order.fulfillments[0].trackingCompany)}
                 target="_blank"
                 rel="noreferrer"
-                className="text-[#0E8478] hover:underline inline-flex items-center gap-1 font-mono text-xs font-bold"
+                className="text-primary hover:underline inline-flex items-center gap-1 font-mono text-xs font-bold"
               >
                 {order.fulfillments[0].trackingCompany}: {order.fulfillments[0].trackingNumber}
                 <ExternalLink className="w-3 h-3" />
@@ -123,7 +123,7 @@ export const OrderTimeline: React.FC<OrderTimelineProps> = ({ order }) => {
           } else if (step.isCurrent) {
             badgeColor = 'text-amber-700 bg-amber-50 border-amber-400 ring-4 ring-amber-100/80 shadow-sm';
           } else if (step.isCompleted) {
-            badgeColor = 'text-[#0E8478] bg-[#f0faf9] border-[#0E8478]/30';
+            badgeColor = 'text-primary bg-primary-tint border-primary/30';
           }
 
           return (
@@ -144,7 +144,7 @@ export const OrderTimeline: React.FC<OrderTimelineProps> = ({ order }) => {
                     </span>
                   )}
                   {step.isCompleted && !step.isCurrent && step.id !== 'cancelled' && (
-                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#f0faf9] text-[#0E8478] border border-[#0E8478]/25">
+                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-primary-tint text-primary border border-primary/25">
                       Done
                     </span>
                   )}

@@ -13,7 +13,7 @@ export const RefundPolicyPage: React.FC = () => (
         Every order is held for <strong>{P.changeWindowHours} hours</strong> before it goes to our
         supplier. Cancel inside that window and you get a <strong>full refund</strong> with nothing to
         return and no fee. Cancel it yourself from{' '}
-        <NavLink to="/user?tab=orders" className="text-[#0a6b61] font-semibold hover:underline">
+        <NavLink to="/user?tab=orders" className="text-primary-dark font-semibold hover:underline">
           your orders page
         </NavLink>
         .
@@ -44,7 +44,7 @@ export const RefundPolicyPage: React.FC = () => (
         items={[
           <>
             Email{' '}
-            <a href={`mailto:${P.supportEmail}`} className="text-[#0a6b61] font-semibold hover:underline">
+            <a href={`mailto:${P.supportEmail}`} className="text-primary-dark font-semibold hover:underline">
               {P.supportEmail}
             </a>{' '}
             with your order number and what is wrong.
@@ -107,7 +107,7 @@ export const RefundPolicyPage: React.FC = () => (
       <p>
         If tracking has not moved for 10 business days, contact us and we will either replace the
         order or refund it in full. See the{' '}
-        <NavLink to="/policies/shipping" className="text-[#0a6b61] font-semibold hover:underline">
+        <NavLink to="/policies/shipping" className="text-primary-dark font-semibold hover:underline">
           Shipping policy
         </NavLink>{' '}
         for delivery estimates and tracking details.

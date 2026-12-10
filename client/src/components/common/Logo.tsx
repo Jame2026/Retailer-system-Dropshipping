@@ -97,7 +97,7 @@ export const Logo: React.FC<LogoProps> = ({
             </span>
             <span
               className={`${storeSizes.sub} font-semibold tracking-widest uppercase mt-0.5 ${
-                inverted ? 'text-[#0E8478]' : 'text-[#0E8478]'
+                inverted ? 'text-primary' : 'text-primary'
               }`}
             >
               Direct Store
@@ -127,7 +127,7 @@ export const Logo: React.FC<LogoProps> = ({
           <div className="mt-2 flex flex-col items-center">
             <span className={`${tSize.dropship} text-slate-900 uppercase`}>DROPSHIP</span>
             <div className="flex items-center gap-1 mt-0.5">
-              <span className={`${tSize.core} text-[#0E8478] tracking-tight`}>CORE</span>
+              <span className={`${tSize.core} text-primary tracking-tight`}>CORE</span>
               <div className="flex flex-col text-left">
                 <span className={`${tSize.sub} text-slate-600 uppercase`}>STORE</span>
                 <span className={`${tSize.sub} text-slate-600 uppercase`}>MANAGER</span>
@@ -146,7 +146,7 @@ export const Logo: React.FC<LogoProps> = ({
         <div className="flex flex-col text-left select-none">
           <span className={`${tSize.dropship} text-slate-900 uppercase`}>DROPSHIP</span>
           <div className="flex items-center gap-1.5">
-            <span className={`${tSize.core} text-[#0E8478] tracking-tight`}>CORE</span>
+            <span className={`${tSize.core} text-primary tracking-tight`}>CORE</span>
             <div className="flex flex-col text-left">
               <span className={`${tSize.sub} text-slate-600 uppercase font-bold`}>STORE</span>
               <span className={`${tSize.sub} text-slate-600 uppercase font-bold`}>MANAGER</span>

@@ -157,7 +157,7 @@ export const OrdersPage: React.FC = () => {
               type="button"
               onClick={() => handleTabChange(tab.id)}
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all shrink-0 flex items-center gap-1.5 ${
-                isActive ? 'bg-[#0E8478] text-white shadow-sm font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                isActive ? 'bg-primary text-white shadow-sm font-bold' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
               }`}
             >
               <span>{tab.label}</span>

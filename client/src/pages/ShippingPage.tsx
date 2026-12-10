@@ -105,7 +105,7 @@ export const ShippingPage: React.FC = () => {
         <div className="space-y-4">
           <Card className="space-y-4">
             <div className="flex items-center gap-2 pb-2 border-b border-slate-100">
-              <Globe className="w-4 h-4 text-[#0E8478]" />
+              <Globe className="w-4 h-4 text-primary" />
               <h2 className="text-xs font-bold text-slate-900 uppercase tracking-wide">Destination &amp; Product</h2>
             </div>
 
@@ -114,7 +114,7 @@ export const ShippingPage: React.FC = () => {
               <select
                 id="shipping-country"
                 value={country} onChange={(e) => setCountry(e.target.value)}
-                className="w-full bg-white border border-slate-300 rounded-xl p-2.5 text-xs text-slate-800 focus:outline-none focus:border-[#0E8478] font-medium"
+                className="w-full bg-white border border-slate-300 rounded-xl p-2.5 text-xs text-slate-800 focus:outline-none focus:border-primary font-medium"
               >
                 {countryOptions.map((c) => <option key={c.code} value={c.code}>{c.name} ({c.code})</option>)}
               </select>
@@ -131,7 +131,7 @@ export const ShippingPage: React.FC = () => {
                 id="shipping-qty"
                 type="number" min="1" max="100" value={quantity}
                 onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value, 10) || 1))}
-                className="w-full bg-white border border-slate-300 rounded-xl p-2.5 text-xs text-slate-900 focus:outline-none focus:border-[#0E8478]"
+                className="w-full bg-white border border-slate-300 rounded-xl p-2.5 text-xs text-slate-900 focus:outline-none focus:border-primary"
               />
             </div>
 
@@ -151,14 +151,14 @@ export const ShippingPage: React.FC = () => {
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-200">
             <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-              <Truck className="w-4 h-4 text-[#0E8478]" /> Available Carriers {rates.length > 0 && `(${rates.length})`}
+              <Truck className="w-4 h-4 text-primary" /> Available Carriers {rates.length > 0 && `(${rates.length})`}
             </h2>
             <div className="flex flex-wrap items-center gap-2">
               <ShippingFilterTabs currentFilter={filter} onFilterChange={setFilter} counts={filterCounts} />
               <select
                 value={sortBy} onChange={(e) => setSortBy(e.target.value as 'cheapest' | 'fastest')}
                 aria-label="Sort shipping options"
-                className="bg-white border border-slate-200 rounded-lg px-2 py-1 text-[11px] font-semibold text-slate-700 focus:outline-none focus:border-[#0E8478]"
+                className="bg-white border border-slate-200 rounded-lg px-2 py-1 text-[11px] font-semibold text-slate-700 focus:outline-none focus:border-primary"
               >
                 <option value="cheapest">Lowest Freight</option>
                 <option value="fastest">Fastest ETA</option>
@@ -170,7 +170,7 @@ export const ShippingPage: React.FC = () => {
             <div className="py-14 text-center border-2 border-dashed border-slate-200 rounded-2xl bg-slate-50/50">
               <Truck className="w-10 h-10 text-slate-300 mx-auto mb-2" />
               <p className="text-xs font-semibold text-slate-600">No matching carriers found for this filter.</p>
-              <button type="button" onClick={() => setFilter('all')} className="mt-2 text-xs text-[#0E8478] font-bold hover:underline">
+              <button type="button" onClick={() => setFilter('all')} className="mt-2 text-xs text-primary font-bold hover:underline">
                 Reset filters to see all {rates.length} lines
               </button>
             </div>

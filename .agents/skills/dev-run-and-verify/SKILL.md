@@ -31,7 +31,7 @@ npm run dev
 ```
 This launches four concurrent processes:
 - `DB`: Embedded PostgreSQL on `localhost:5432` (`server/scripts/devDatabase.mjs`, data in `server/.pgdata/`)
-- `SERVER`: Express API on `http://localhost:4000` (`server/server.ts`)
+- `SERVER`: Express API on `http://localhost:4001` (`server/server.ts`)
 - `CLIENT`: Vite dashboard & storefront on `http://localhost:5173` (`client/vite.config.ts`)
 - `WORKER`: Background cron jobs (`server/worker.ts`)
 
@@ -40,9 +40,9 @@ This launches four concurrent processes:
 ## 3. Verification Commands
 
 1. **Backend health check**:
-   `GET http://localhost:4000/health` -> expect HTTP `200` with `{"status":"healthy",...}`.
+   `GET http://localhost:4001/health` -> expect HTTP `200` with `{"status":"healthy",...}`.
 2. **Live CJ catalog check**:
-   `GET http://localhost:4000/api/catalog/products?page=1&limit=4` -> expect `success: true` and populated items.
+   `GET http://localhost:4001/api/catalog/products?page=1&limit=4` -> expect `success: true` and populated items.
 3. **Unit & E2E tests**:
    ```bash
    npm run test

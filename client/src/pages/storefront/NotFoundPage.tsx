@@ -15,7 +15,7 @@ export const NotFoundPage: React.FC = () => {
   return (
     <main className="flex-1 flex items-center justify-center px-4 py-20 bg-[#F8FAFC]">
       <div className="max-w-md w-full bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-5 shadow-sm">
-        <span className="inline-block px-3 py-1 rounded-full bg-[#f0faf9] border border-[#0E8478]/20 text-[#0a6b61] text-xs font-bold">
+        <span className="inline-block px-3 py-1 rounded-full bg-primary-tint border border-primary/20 text-primary-dark text-xs font-bold">
           404 · Not Found
         </span>
         <div className="space-y-1.5">
@@ -25,7 +25,7 @@ export const NotFoundPage: React.FC = () => {
           </p>
         </div>
 
-        <form onSubmit={handleSearch} className="flex rounded-lg border border-slate-200 overflow-hidden focus-within:border-[#0E8478] focus-within:ring-2 focus-within:ring-[#0E8478]/30">
+        <form onSubmit={handleSearch} className="flex rounded-lg border border-slate-200 overflow-hidden focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/30">
           <input
             type="text"
             value={query}
@@ -37,7 +37,7 @@ export const NotFoundPage: React.FC = () => {
           <button
             type="submit"
             aria-label="Search shop"
-            className="px-3.5 bg-[#0E8478] hover:bg-[#0a6b61] text-white transition-colors"
+            className="px-3.5 bg-primary hover:bg-primary-dark text-white transition-colors"
           >
             <Search className="w-4 h-4" />
           </button>
@@ -46,13 +46,13 @@ export const NotFoundPage: React.FC = () => {
         <div className="flex flex-wrap justify-center gap-2.5">
           <NavLink
             to="/"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-200 hover:border-[#0E8478] text-slate-700 hover:text-[#0a6b61] text-xs font-semibold transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-200 hover:border-primary text-slate-700 hover:text-primary-dark text-xs font-semibold transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" /> Back Home
           </NavLink>
           <NavLink
             to="/shop"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0E8478] hover:bg-[#0a6b61] text-white text-xs font-semibold transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-semibold transition-colors"
           >
             <ShoppingBag className="w-3.5 h-3.5" /> Browse Shop
           </NavLink>

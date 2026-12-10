@@ -8,7 +8,7 @@
 - **Docker**: stack verified from a clean volume on host ports `db:5435`, `api:4100`, `web:8081` (`DOCKER.md`). Local `.env` has `RUN_SEED=false`; the volume is already seeded.
 - **Prisma Client**: Generated and in sync with `server/prisma/schema.prisma` (`npm run type-check` passes for both `server` and `client`).
 - **CJ Dropshipping Integration**: Active with live API key (`openId: 69141`, ~1.72M live products verified via `GET /api/catalog/products`).
-- **Dev Stack**: Configured to run via `npm run dev` (`DB:5434`, `SERVER:4000`, `STORE:5173`, `ADMIN:3001`, `WORKER`).
+- **Dev Stack**: Configured to run via `npm run dev` (`DB:5434`, `SERVER:4001`, `STORE:5173`, `ADMIN:3001`, `WORKER`).
 
 ## Completed Recently
 

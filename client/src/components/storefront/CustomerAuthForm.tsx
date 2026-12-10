@@ -5,8 +5,8 @@ const INPUT_BASE =
   'w-full px-3.5 py-2.5 text-sm rounded-xl border bg-white text-slate-900 placeholder-slate-500 focus:outline-none transition-colors';
 
 function fieldClass(touched: boolean, valid: boolean): string {
-  if (!touched) return `${INPUT_BASE} border-slate-200 focus:border-[#0E8478] focus:ring-2 focus:ring-[#0E8478]/10`;
-  if (valid) return `${INPUT_BASE} border-[#0E8478]/60 focus:border-[#0E8478] focus:ring-2 focus:ring-[#0E8478]/10`;
+  if (!touched) return `${INPUT_BASE} border-slate-200 focus:border-primary focus:ring-2 focus:ring-primary/10`;
+  if (valid) return `${INPUT_BASE} border-primary/60 focus:border-primary focus:ring-2 focus:ring-primary/10`;
   return `${INPUT_BASE} border-rose-400 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/10`;
 }
 
@@ -52,7 +52,7 @@ export const CustomerAuthForm: React.FC<CustomerAuthFormProps> = ({
             />
             {touched.name && (
               <span className="absolute right-3 top-1/2 -translate-y-1/2">
-                {validName ? <CheckCircle2 className="w-4 h-4 text-[#0a6b61]" /> : <AlertCircle className="w-4 h-4 text-rose-500" />}
+                {validName ? <CheckCircle2 className="w-4 h-4 text-primary-dark" /> : <AlertCircle className="w-4 h-4 text-rose-500" />}
               </span>
             )}
           </div>
@@ -71,7 +71,7 @@ export const CustomerAuthForm: React.FC<CustomerAuthFormProps> = ({
           />
           {touched.email && (
             <span className="absolute right-3 top-1/2 -translate-y-1/2">
-              {validEmail ? <CheckCircle2 className="w-4 h-4 text-[#0a6b61]" /> : <AlertCircle className="w-4 h-4 text-rose-500" />}
+              {validEmail ? <CheckCircle2 className="w-4 h-4 text-primary-dark" /> : <AlertCircle className="w-4 h-4 text-rose-500" />}
             </span>
           )}
         </div>
@@ -112,7 +112,7 @@ export const CustomerAuthForm: React.FC<CustomerAuthFormProps> = ({
         {mode === 'register' && touched.password && validPassword && (
           <div className="flex items-center gap-1 pl-1 pt-0.5">
             {[1, 2, 3].map((n) => (
-              <div key={n} className={`h-1 flex-1 rounded-full transition-colors ${password.length >= n * 4 ? 'bg-[#0E8478]' : 'bg-slate-200'}`} />
+              <div key={n} className={`h-1 flex-1 rounded-full transition-colors ${password.length >= n * 4 ? 'bg-primary' : 'bg-slate-200'}`} />
             ))}
             <span className="text-xs text-slate-500 ml-1">
               {password.length < 8 ? 'Fair' : password.length < 12 ? 'Good' : 'Strong'}
@@ -130,7 +130,7 @@ export const CustomerAuthForm: React.FC<CustomerAuthFormProps> = ({
 
       <button
         type="submit" disabled={loading}
-        className="w-full py-2.5 rounded-xl bg-[#0E8478] hover:bg-[#0a6b61] text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors active:scale-[0.98] disabled:opacity-70"
+        className="w-full py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors active:scale-[0.98] disabled:opacity-70"
       >
         {loading ? (
           <><Loader2 className="w-4 h-4 animate-spin" /> {mode === 'login' ? 'Signing in...' : 'Creating account...'}</>
@@ -142,7 +142,7 @@ export const CustomerAuthForm: React.FC<CustomerAuthFormProps> = ({
       {mode === 'login' && (
         <p className="text-center text-xs text-slate-600">
           Need help?{' '}
-          <a href="mailto:support@voisen-store.com" className="text-[#0a6b61] hover:underline font-medium">
+          <a href="mailto:support@voisen-store.com" className="text-primary-dark hover:underline font-medium">
             Contact support
           </a>
         </p>

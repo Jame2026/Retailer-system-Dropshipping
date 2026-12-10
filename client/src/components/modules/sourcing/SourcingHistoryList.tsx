@@ -19,7 +19,7 @@ export const SourcingHistoryList: React.FC<SourcingHistoryListProps> = ({ reques
     }
     if (s === 'SOURCING') {
       return (
-        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#f0faf9] text-[#0E8478] border border-[#0E8478]/25 flex items-center gap-1">
+        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary-tint text-primary border border-primary/25 flex items-center gap-1">
           <Factory className="w-3 h-3" /> Factory Negotiation
         </span>
       );

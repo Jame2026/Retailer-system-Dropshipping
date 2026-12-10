@@ -86,7 +86,7 @@ export const StorefrontHomePage: React.FC = () => {
           <div className="flex items-center gap-3">
             <h2 className="text-xl sm:text-2xl font-bold text-slate-900">{activeCategoryLabel}</h2>
             {!loading && totalAvailable > 0 && (
-              <span className="px-2.5 py-0.5 rounded-full bg-[#f0faf9] text-[#0a6b61] text-xs font-semibold">
+              <span className="px-2.5 py-0.5 rounded-full bg-primary-tint text-primary-dark text-xs font-semibold">
                 {totalAvailable} {totalAvailable === 1 ? 'item' : 'items'}
               </span>
             )}
@@ -94,7 +94,7 @@ export const StorefrontHomePage: React.FC = () => {
 
           <NavLink
             to={shopAllLink}
-            className="px-4 py-1.5 rounded-lg border border-[#0E8478] text-[#0a6b61] hover:bg-[#0E8478] hover:text-white text-xs font-semibold transition-colors inline-flex items-center gap-1.5 shrink-0"
+            className="px-4 py-1.5 rounded-lg border border-primary text-primary-dark hover:bg-primary hover:text-white text-xs font-semibold transition-colors inline-flex items-center gap-1.5 shrink-0"
           >
             View All <ArrowRight className="w-3.5 h-3.5" />
           </NavLink>
@@ -130,7 +130,7 @@ export const StorefrontHomePage: React.FC = () => {
           <div className="flex justify-center pt-2">
             <NavLink
               to={shopAllLink}
-              className="px-6 py-2.5 rounded-lg bg-[#0E8478] hover:bg-[#0a6b61] text-white text-sm font-semibold shadow-sm transition-colors inline-flex items-center gap-2"
+              className="px-6 py-2.5 rounded-lg bg-primary hover:bg-primary-dark text-white text-sm font-semibold shadow-sm transition-colors inline-flex items-center gap-2"
             >
               Browse All {totalAvailable} Products <ArrowRight className="w-4 h-4" />
             </NavLink>

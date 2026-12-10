@@ -14,7 +14,7 @@ export interface RecentOrdersTableProps {
 }
 
 const STATUS_BADGE: Record<DashboardRow['status'], string> = {
-  Shipped: 'bg-[#0E8478] text-white',
+  Shipped: 'bg-primary text-white',
   Processing: 'bg-emerald-700 text-white',
   Hold: 'bg-amber-600 text-white',
   Cancelled: 'bg-slate-600 text-white',
@@ -53,7 +53,7 @@ export const RecentOrdersTable: React.FC<RecentOrdersTableProps> = ({
               <button
                 type="button"
                 onClick={onClearFilter}
-                className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#f0faf9] text-[#0E8478] border border-[#0E8478]/25 hover:bg-[#0E8478] hover:text-white transition-colors"
+                className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-primary-tint text-primary border border-primary/25 hover:bg-primary hover:text-white transition-colors"
               >
                 {activeFilterLabel} ×
               </button>
@@ -61,7 +61,7 @@ export const RecentOrdersTable: React.FC<RecentOrdersTableProps> = ({
           </div>
 
           <div className="flex items-center gap-2">
-            <Link to="/admin/orders" className="text-xs font-semibold text-slate-500 hover:text-[#0E8478] transition-colors">
+            <Link to="/admin/orders" className="text-xs font-semibold text-slate-500 hover:text-primary transition-colors">
               View all →
             </Link>
             {onSimulateOrder && (
@@ -69,7 +69,7 @@ export const RecentOrdersTable: React.FC<RecentOrdersTableProps> = ({
                 type="button"
                 onClick={onSimulateOrder}
                 disabled={isSimulating}
-                className="text-xs font-semibold text-[#0E8478] hover:text-white bg-[#f0faf9] hover:bg-[#0E8478] border border-[#0E8478]/25 px-3 py-1.5 rounded-lg transition-all flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                className="text-xs font-semibold text-primary hover:text-white bg-primary-tint hover:bg-primary border border-primary/25 px-3 py-1.5 rounded-lg transition-all flex items-center gap-1 cursor-pointer disabled:opacity-50"
                 title="Inject a simulated store order to test automated dropship dispatch"
               >
                 <Plus className="w-3.5 h-3.5" />
@@ -106,18 +106,18 @@ export const RecentOrdersTable: React.FC<RecentOrdersTableProps> = ({
                 visibleRows.map((row) => (
                   <tr key={row.id} className="hover:bg-slate-50/80 transition-colors">
                     <td className="py-3 pr-2 font-semibold text-xs font-mono">
-                      <Link to={`/admin/orders/${row.id}`} className="text-[#0E8478] hover:underline">
+                      <Link to={`/admin/orders/${row.id}`} className="text-primary hover:underline">
                         {row.orderNumber}
                       </Link>
                     </td>
                     <td className="py-3 px-3 font-medium text-slate-900 text-sm">
-                      <Link to={`/admin/orders/${row.id}`} className="hover:text-[#0E8478] transition-colors">
+                      <Link to={`/admin/orders/${row.id}`} className="hover:text-primary transition-colors">
                         {row.customer}
                       </Link>
                     </td>
                     <td className="py-3 px-2">
                       <div className="flex items-center gap-2">
-                        <span className="w-6 h-6 rounded-full bg-[#f0faf9] border border-[#0E8478]/20 text-[#0E8478] text-[10px] font-bold flex items-center justify-center shrink-0">
+                        <span className="w-6 h-6 rounded-full bg-primary-tint border border-primary/20 text-primary text-[10px] font-bold flex items-center justify-center shrink-0">
                           {row.initials}
                         </span>
                         <span className="text-xs text-slate-500 font-medium">{row.countryCode}</span>
@@ -134,7 +134,7 @@ export const RecentOrdersTable: React.FC<RecentOrdersTableProps> = ({
                         type="button"
                         onClick={() => onActionClick(row)}
                         disabled={actionLoadingId === row.id}
-                        className="inline-flex items-center px-3 py-1 rounded-lg text-xs font-semibold border border-slate-200 bg-white hover:border-[#0E8478] hover:text-[#0E8478] text-slate-700 transition-all cursor-pointer disabled:opacity-50"
+                        className="inline-flex items-center px-3 py-1 rounded-lg text-xs font-semibold border border-slate-200 bg-white hover:border-primary hover:text-primary text-slate-700 transition-all cursor-pointer disabled:opacity-50"
                       >
                         {actionLoadingId === row.id && <RotateCcw className="w-3 h-3 animate-spin mr-1" />}
                         <span>{actionLoadingId === row.id ? 'Updating...' : row.action}</span>

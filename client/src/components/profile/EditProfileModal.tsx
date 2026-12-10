@@ -56,12 +56,12 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
           <div className="flex items-center justify-between">
             <span className="text-slate-500 flex items-center gap-1.5"><Mail className="w-3.5 h-3.5" /> Email Address</span>
             <span className="font-semibold text-slate-800 flex items-center gap-1">
-              {profile?.email || '—'} <CheckCircle2 className="w-3.5 h-3.5 text-[#0E8478]" />
+              {profile?.email || '—'} <CheckCircle2 className="w-3.5 h-3.5 text-primary" />
             </span>
           </div>
           <div className="flex items-center justify-between">
             <span className="text-slate-500 flex items-center gap-1.5"><Shield className="w-3.5 h-3.5" /> System Role</span>
-            <span className="font-bold uppercase tracking-wider text-[10px] px-2 py-0.5 rounded bg-[#f0faf9] text-[#0E8478] border border-[#0E8478]/25">
+            <span className="font-bold uppercase tracking-wider text-[10px] px-2 py-0.5 rounded bg-primary-tint text-primary border border-primary/25">
               {profile?.role || 'operator'}
             </span>
           </div>
