@@ -1,4 +1,5 @@
 import { apiClient } from '../services/api.client.js';
+import { buildCheckoutFingerprint } from './checkoutFingerprint.js';
 import { CartItem } from '../context/CartContext.js';
 
 export interface CustomerShippingInfo {
@@ -22,6 +23,7 @@ export const FREE_SHIPPING_THRESHOLD = 75;
 export const STANDARD_SHIPPING_FEE = 4.99;
 
 const SHIPPING_KEY = 'voisen_shipping_info';
+export const PENDING_ORDER_STORAGE_KEY = 'voisen_pending_payment_order';
 
 export const EMPTY_SHIPPING_INFO: CustomerShippingInfo = {
   name: '',
@@ -72,22 +74,23 @@ export function validateShippingInfo(shipping: CustomerShippingInfo): string | n
  * Sends only what the customer chose — SKU, variant and quantity — plus the shipping
  * address. Prices, shipping and the total are resolved by the server from the catalog
  * and returned here, so a tampered browser cannot change what an order costs. The order
- * is created awaiting payment; the Stripe redirect is added in DS-15.
+ * is created awaiting payment; the development-only demo payment is handled separately.
  */
 export interface PendingStoreOrder {
-  orderNumber: string; orderId: string; email: string; subtotal: number; shipping: number; total: number;
+  orderNumber: string; orderId: string; email: string; subtotal: number; shipping: number; total: number; checkoutFingerprint: string;
 }
 
 /** Creates or resumes an unpaid order. Payment is handled separately by the demo checkout page. */
 export async function submitCustomerOrder(params: {
-  cart: CartItem[]; shipping: CustomerShippingInfo; customerId?: string | null;
+  cart: CartItem[]; shipping: CustomerShippingInfo; customerId?: string | null; pricedCart: PricedCart;
 }): Promise<PendingStoreOrder> {
-  const { cart, shipping } = params;
+  const { cart, shipping, customerId, pricedCart } = params;
   saveShippingInfo(shipping);
-  const pendingKey = 'voisen_pending_payment_order';
+  const pendingKey = PENDING_ORDER_STORAGE_KEY;
+  const checkoutFingerprint = buildCheckoutFingerprint(cart, shipping, customerId, pricedCart);
   try {
     const pending = JSON.parse(localStorage.getItem(pendingKey) || 'null');
-    if (pending?.orderId && pending?.email?.toLowerCase() === shipping.email.trim().toLowerCase()) return pending as PendingStoreOrder;
+    if (pending?.orderId && pending?.checkoutFingerprint === checkoutFingerprint) return pending as PendingStoreOrder;
   } catch { /* Ignore malformed local pending-order data and create a fresh order. */ }
 
   const payload = {
@@ -103,12 +106,12 @@ export async function submitCustomerOrder(params: {
   if (!saved?.orderNumber || !saved?.id) throw new Error('The order could not be confirmed. Please try again.');
   const pendingOrder: PendingStoreOrder = {
     orderId: saved.id, orderNumber: saved.orderNumber, email: shipping.email.trim(),
-    subtotal: Number(saved.subtotal) || 0, shipping: Number(saved.shipping) || 0, total: Number(saved.total) || 0,
+    subtotal: Number(saved.subtotal) || 0, shipping: Number(saved.shipping) || 0, total: Number(saved.total) || 0, checkoutFingerprint,
   };
-  localStorage.setItem(pendingKey, JSON.stringify(pendingOrder));
+  try { localStorage.setItem(pendingKey, JSON.stringify(pendingOrder)); } catch { /* Server order remains valid if browser storage is unavailable. */ }
   return pendingOrder;
 }
-/** Creates a real Stripe Checkout URL for non-development deployments. */
+/** Legacy Stripe helper retained for future provider setup; not used by active storefront checkout. */
 export async function createStripeCheckoutSession(order: PendingStoreOrder): Promise<string> {
   const payment = await apiClient.post(`/api/orders/${encodeURIComponent(order.orderId)}/payment-session`, { email: order.email });
   const url = payment.data?.data?.url;

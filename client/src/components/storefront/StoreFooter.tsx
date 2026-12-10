@@ -1,11 +1,8 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { Lock } from 'lucide-react';
 import { useCart } from '../../context/CartContext.js';
 import { FREE_SHIPPING_THRESHOLD } from '../../utils/storeOrders.js';
 import { STORE_POLICY, POLICY_PAGES } from '../../config/storePolicy.js';
-import { PaymentMethodIcons } from './PaymentMethodIcons.js';
-import { securePaymentsLabel } from '../../config/paymentMethods.js';
 
 export const StoreFooter: React.FC = () => {
   const { setIsCartOpen, totalItems } = useCart();
@@ -99,11 +96,7 @@ export const StoreFooter: React.FC = () => {
 
         <div className="border-t border-slate-200">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <p className="flex items-center gap-1.5 text-xs text-slate-500">
-              <Lock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              {securePaymentsLabel}
-            </p>
-            <PaymentMethodIcons size="sm" />
+            <p className="text-xs text-slate-500">Real payment processing is not enabled yet. Demo checkout is for local development only.</p>
           </div>
         </div>
 

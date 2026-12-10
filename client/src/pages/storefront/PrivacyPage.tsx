@@ -36,7 +36,7 @@ export const PrivacyPage: React.FC = () => (
               ['Order history and totals', 'To process orders, handle returns, and keep tax and accounting records', 'Contract and legal obligation'],
               ['Account email and password', 'To let you sign in and see your orders. Passwords are stored only as a bcrypt hash — we cannot read them', 'Contract'],
               ['Saved items and reviews', 'To show your saved products and publish reviews you choose to write', 'Our legitimate interest in running the store'],
-              ['Payment confirmation', `What ${P.paymentProcessor} tells us: the amount, currency and card last four digits. Never your full card number`, 'Contract'],
+              ['Payment confirmation', P.paymentProcessor ? `What ${P.paymentProcessor} tells us: the amount, currency and card last four digits. Never your full card number` : 'No live payment provider is connected. Local demo payment results do not include card details or real payment information.', 'Contract'],
             ].map(([what, why, basis]) => (
               <tr key={what} className="border-t border-slate-200 align-top">
                 <td className="px-3.5 py-2 font-medium text-slate-900">{what}</td>
@@ -62,9 +62,9 @@ export const PrivacyPage: React.FC = () => (
             your account password or payment details.
           </>,
           <>
-            <strong>{P.paymentProcessor}</strong>, our payment processor — receives your payment
-            details directly from your browser and handles the card transaction. Its own privacy
-            notice governs that processing.
+            {P.paymentProcessor
+              ? <><strong>{P.paymentProcessor}</strong> receives payment details directly from your browser and handles the card transaction. Its privacy notice governs that processing.</>
+              : 'No live payment provider currently receives card details. Local demo payment results are recorded without card data or real payment information.'}
           </>,
           <>
             <strong>Google</strong> — only if you choose "Sign in with Google", in which case we
@@ -123,7 +123,7 @@ export const PrivacyPage: React.FC = () => (
       <p>
         Passwords are hashed with bcrypt and never stored in readable form. Staff accounts require
         two-factor authentication. Access to the admin system is role-restricted and rate-limited, and
-        payment pages are handled by {P.paymentProcessor} rather than by us. No system is perfectly
+        {P.paymentProcessor ? `Payment pages are handled by ${P.paymentProcessor} rather than by us.` : 'Live payment processing is not enabled; local demo checkout does not collect card details.'} No system is perfectly
         secure, but we will tell you and the relevant regulator promptly if a breach affects your
         data.
       </p>

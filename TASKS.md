@@ -5,6 +5,8 @@ React/Vite client (`client/`), Express server (`server/`). Products from CJ Drop
 
 Status key: `[ ]` to do · `[~]` in progress · `[x]` done · `[!]` blocked
 
+**Storefront roadmap:** [`STOREFRONT_ROADMAP.md`](./STOREFRONT_ROADMAP.md) tracks prioritized UI phases, owner, status, and test evidence.
+
 **Critical path (do first):** DS-01 → DS-03 → DS-04/05 → DS-06/07 → DS-09/10 → DS-13/14 → DS-15/17/18 → DS-22
 
 > **Audit 2026-12-09.** The tracker (and the mirrored xlsx) had every task at "To do"; the code was
@@ -17,11 +19,12 @@ Status key: `[ ]` to do · `[~]` in progress · `[x]` done · `[!]` blocked
 >   the `shopifyOrderId` column) and already-paid orders. The storefront was added later on top.
 > - Order statuses are the fulfilment set (`PENDING_HOLD`/`PROCESSING`/`DISPATCHED_TO_SUPPLIER`/…),
 >   not the `pending_payment → paid → sent_to_cj` set in CLAUDE.md. DS-18 reconciles these.
-> - **No Stripe anywhere** — no package, no keys, no code. All of Phase 4 is unstarted.
+> - Stripe intent/webhook code and dependencies exist, but live provider credentials are not configured. Per the user decision, customer checkout uses local demo payment only; the demo route is blocked in production.
 > - See DS-36: money is `Float` in the schema, which breaks the integer-cents rule.
 >
 > **Worked on 2026-12-09:** DS-13 and DS-14 (see those entries). After: 107 tests pass, typecheck clean.
 > **Worked on 2026-12-10 (backend review):** DS-37, DS-38, DS-39 (see "Added during the backend review"). After: 125 tests pass, server typecheck clean, 0 production vulnerabilities.
+> **Worked on 2026-12-10 (storefront Phase 1):** checkout now uses local demo payment only, server cart pricing gates checkout, pending-order reuse is fingerprinted, and payment policy claims are corrected. `npm test` covers 149 server tests + 4 storefront regression tests; root type-check, lint script, and production build pass.
 
 ---
 
@@ -119,7 +122,7 @@ Status key: `[ ]` to do · `[~]` in progress · `[x]` done · `[!]` blocked
   - Built: `payment.intent.ts` (amount read from the stored order, `orderId` in metadata, one intent
     per order, idempotency key), `POST /api/orders/:id/payment-intent`, `stripe.client.ts` pinned to
     API `2026-11-18.endive`. Client: `StripePaymentSection.tsx`, `PaymentForm.tsx`,
-    `useCheckoutPayment.ts`; the drawer's Pay button submits the Stripe form.
+    `useCheckoutPayment.ts`; these components remain for future provider setup but are no longer invoked by active storefront checkout, which uses local demo payment only.
   - Verified: 11 tests in `server/tests/paymentIntent.test.ts`; type-check, line limits and client
     build all pass. **Not verified live** — no `STRIPE_SECRET_KEY` exists yet (DS-01).
 - [~] **DS-16 Payment success and cancel pages** · Medium · 0.5d · after DS-15
@@ -195,9 +198,7 @@ Status key: `[ ]` to do · `[~]` in progress · `[x]` done · `[!]` blocked
     the code that enforces them rather than retyped, so the pages cannot drift from reality: the
     free-shipping threshold and flat fee come from `cart.service.ts`, and the 6-hour change
     window mirrors `HOLD_BUFFER_HOURS`.
-  - The privacy page describes what the code actually does — the exact fields stored, bcrypt
-    password hashing, the three recipients (CJ, Stripe, Google sign-in), and the fact that the
-    store sets no analytics or advertising cookies (verified: no tracker scripts anywhere).
+  - The privacy page describes what the code actually does: the exact fields stored, bcrypt password hashing, recipients (CJ Dropshipping, Google sign-in and carriers), and that no live payment provider currently receives card details. It also confirms the store sets no analytics or advertising cookies (verified: no tracker scripts anywhere).
   - **5 details are deliberately left as visible placeholders** — registered business name,
     registered address, governing law, support phone, returns address. They render in amber as
     `[Registered business name]` and a dev-only banner lists them. Nothing about the business

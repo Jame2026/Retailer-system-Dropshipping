@@ -3,7 +3,7 @@ import { FREE_SHIPPING_THRESHOLD, STANDARD_SHIPPING_FEE } from '../utils/storeOr
 /**
  * Single source of truth for the store's published policies (DS-31).
  *
- * Stripe asks to see shipping, refund, terms, privacy and contact pages before it
+ * Payment providers may require shipping, refund, terms, privacy and contact pages before they
  * activates an account, and the figures on them have to match what the server
  * actually does — so the numbers here are imported from, or kept in step with,
  * the code that enforces them rather than retyped into prose.
@@ -79,7 +79,7 @@ export const STORE_POLICY = {
   refundProcessingTime: '5–10 business days',
 
   // ── Processors and sub-processors the data actually reaches ──
-  paymentProcessor: 'Stripe',
+  paymentProcessor: null,
   fulfilmentPartner: 'CJ Dropshipping',
 } as const;
 

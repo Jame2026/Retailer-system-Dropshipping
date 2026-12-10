@@ -81,8 +81,7 @@ export const PolicyLayout: React.FC<PolicyLayoutProps> = ({ title, intro, childr
               </p>
               <p className="leading-relaxed">
                 Set <code className="font-mono">{missing.join(', ')}</code> in{' '}
-                <code className="font-mono">client/src/config/storePolicy.ts</code> before launch. Stripe
-                reviews these pages during account activation.
+                <code className="font-mono">client/src/config/storePolicy.ts</code> before launch. A payment provider may review these pages before account activation.
               </p>
             </div>
           )}

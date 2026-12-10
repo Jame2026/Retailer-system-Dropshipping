@@ -1,5 +1,5 @@
 import React from 'react';
-import { CustomerShippingInfo } from '../../utils/storeOrders.js';
+import { CustomerShippingInfo, PricedCart } from '../../utils/storeOrders.js';
 import { CartItem } from '../../context/CartContext.js';
 import { formatCurrency } from '../../utils/formatCurrency.js';
 import { MapPin, Sparkles } from 'lucide-react';
@@ -7,6 +7,7 @@ import { MapPin, Sparkles } from 'lucide-react';
 export interface CheckoutFormProps {
   shipping: CustomerShippingInfo;
   cart: CartItem[];
+  pricedCart?: PricedCart | null;
   onChange: (next: CustomerShippingInfo) => void;
   onSubmit?: () => void;
   /** Label for the screen-reader submit button. */
@@ -27,7 +28,7 @@ const COUNTRIES = [
 const INPUT = 'w-full px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 placeholder-slate-500 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/10 transition-colors';
 const LABEL = 'block text-xs font-semibold text-slate-600 mb-1';
 
-export const CheckoutForm: React.FC<CheckoutFormProps> = ({ shipping, cart, onChange, onSubmit, error, submitLabel = 'Place Order' }) => {
+export const CheckoutForm: React.FC<CheckoutFormProps> = ({ shipping, cart, pricedCart, onChange, onSubmit, error, submitLabel = 'Place Order' }) => {
   const set = (field: keyof CustomerShippingInfo, value: string) => onChange({ ...shipping, [field]: value });
 
   const fillDemo = () => onChange({
@@ -36,6 +37,7 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({ shipping, cart, onCh
   });
 
   const itemCount = cart.reduce((sum, i) => sum + i.quantity, 0);
+  const reviewLines = pricedCart?.lines ?? cart.map((item) => ({ sku: item.sku, variantId: item.variantId || null, title: item.title, quantity: item.quantity, lineTotal: item.price * item.quantity }));
 
   const handleFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -49,10 +51,10 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({ shipping, cart, onCh
           Order Review ({itemCount} {itemCount === 1 ? 'item' : 'items'})
         </p>
         <div className="max-h-24 overflow-y-auto space-y-1 pr-1">
-          {cart.map((item) => (
-            <div key={`${item.id}-${item.variantId || 'def'}`} className="flex items-center justify-between gap-2 text-xs text-slate-700">
+          {reviewLines.map((item) => (
+            <div key={`${item.sku}-${item.variantId || 'def'}`} className="flex items-center justify-between gap-2 text-xs text-slate-700">
               <span className="truncate">{item.quantity}× {item.title}</span>
-              <span className="font-mono font-semibold text-slate-900 shrink-0">{formatCurrency(item.price * item.quantity)}</span>
+              <span className="font-mono font-semibold text-slate-900 shrink-0">{formatCurrency(item.lineTotal)}</span>
             </div>
           ))}
         </div>

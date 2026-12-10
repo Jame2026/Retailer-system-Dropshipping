@@ -6,6 +6,7 @@ import { CartProvider } from './context/CartContext.js';
 import { SavedProductsProvider } from './context/SavedProductsContext.js';
 import { ProtectedRoute } from './components/auth/ProtectedRoute.js';
 import { env } from './config/env.js';
+import { STORE_POLICY } from './config/storePolicy.js';
 
 // Eager: the shopping funnel itself. These are what a first visit paints, so putting
 // them behind a dynamic import would add a round trip to the page we most want fast.
@@ -80,21 +81,21 @@ export const App: React.FC = () => {
                       <Route path="/" element={<StorefrontHomePage />} />
                       <Route path="/shop" element={<StorefrontCatalogPage />} />
                       <Route path="/shop/:id" element={<StoreProductDetailPage />} />
-                      <Route path="/checkout/demo" element={<DemoPaymentPage />} />
-                      <Route path="/checkout/success" element={<CheckoutResultPage success />} />
-                      <Route path="/checkout/cancel" element={<CheckoutResultPage success={false} />} />
+                      <Route path="/checkout/demo" element={import.meta.env.DEV ? <DemoPaymentPage /> : <Navigate to="/policies/payment-methods" replace />} />
+                      <Route path="/checkout/success" element={STORE_POLICY.paymentProcessor ? <CheckoutResultPage success /> : <Navigate to="/policies/payment-methods" replace />} />
+                      <Route path="/checkout/cancel" element={STORE_POLICY.paymentProcessor ? <CheckoutResultPage success={false} /> : <Navigate to="/policies/payment-methods" replace />} />
                       <Route path="/user" element={<UserPortalPage />} />
                       <Route path="/client" element={<Navigate to="/user" replace />} />
 
-                      {/* Store policies (DS-31). Stripe reviews these during account activation. */}
+                      {/* Store policies (DS-31). */}
                       <Route path="/policies/shipping" element={<ShippingPolicyPage />} />
                       <Route path="/policies/refunds" element={<RefundPolicyPage />} />
                       <Route path="/policies/terms" element={<TermsPage />} />
                       <Route path="/policies/privacy" element={<PrivacyPage />} />
                       <Route path="/policies/payment-methods" element={<PaymentMethodsPage />} />
                       <Route path="/contact" element={<ContactPage />} />
-                      {/* Where Stripe returns a customer after a redirect-based payment (DS-16). */}
-                      <Route path="/checkout/return" element={<PaymentReturnPage />} />
+                      {/* Legacy payment-provider return route (available only when a provider is configured). */}
+                      <Route path="/checkout/return" element={STORE_POLICY.paymentProcessor ? <PaymentReturnPage /> : <Navigate to="/policies/payment-methods" replace />} />
                       {/* Common alternative URLs, so an external link never 404s. */}
                       <Route path="/policies" element={<Navigate to="/policies/shipping" replace />} />
                       <Route path="/shipping" element={<Navigate to="/policies/shipping" replace />} />

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CartItem } from '../../context/CartContext.js';
-import { CustomerShippingInfo, submitCustomerOrder } from '../../utils/storeOrders.js';
+import { CustomerShippingInfo, PricedCart, submitCustomerOrder } from '../../utils/storeOrders.js';
 import { createOrderPaymentIntent } from '../../services/payment.api.js';
 
 export interface PaymentDraft {
@@ -10,7 +10,7 @@ export interface PaymentDraft {
 }
 
 /**
- * Owns the order-then-pay handshake behind the payment step (DS-15).
+ * Legacy Stripe-only order/payment hook. The active storefront uses the demo checkout flow instead.
  *
  * Reaching the payment step saves the order as PENDING_PAYMENT and asks the
  * server for a PaymentIntent. Both happen once per cart-and-address: going back
@@ -21,10 +21,11 @@ export function useCheckoutPayment(args: {
   cart: CartItem[];
   shipping: CustomerShippingInfo;
   customerId: string | null;
+  pricedCart: PricedCart | null;
   /** True once the customer is on the payment step and has chosen a method. */
   enabled: boolean;
 }) {
-  const { cart, shipping, customerId, enabled } = args;
+  const { cart, shipping, customerId, pricedCart, enabled } = args;
 
   const [draft, setDraft] = useState<PaymentDraft | null>(null);
   const [clientSecret, setClientSecret] = useState<string | null>(null);
@@ -41,7 +42,7 @@ export function useCheckoutPayment(args: {
   const requestedFor = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!enabled || cart.length === 0) return;
+    if (!enabled || cart.length === 0 || !pricedCart) return;
     if (requestedFor.current === signature) return;
     requestedFor.current = signature;
 
@@ -51,7 +52,7 @@ export function useCheckoutPayment(args: {
 
     (async () => {
       try {
-        const order = await submitCustomerOrder({ cart, shipping, customerId });
+        const order = await submitCustomerOrder({ cart, shipping, customerId, pricedCart });
         const intent = await createOrderPaymentIntent(order.orderId);
         if (cancelled) return;
         setDraft({ orderId: order.orderId, orderNumber: order.orderNumber, total: order.total });
@@ -71,7 +72,7 @@ export function useCheckoutPayment(args: {
     return () => {
       cancelled = true;
     };
-  }, [enabled, signature, cart, shipping, customerId]);
+  }, [enabled, signature, cart, shipping, customerId, pricedCart]);
 
   const reset = useCallback(() => {
     requestedFor.current = null;

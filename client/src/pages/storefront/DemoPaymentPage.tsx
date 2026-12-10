@@ -3,17 +3,18 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { apiClient } from '../../services/api.client.js';
 import { useCart } from '../../context/CartContext.js';
 import { formatCurrency } from '../../utils/formatCurrency.js';
+import { PENDING_ORDER_STORAGE_KEY } from '../../utils/storeOrders.js';
 type Order = { orderId: string; orderNumber: string; email: string; total: number };
 type Outcome = 'success' | 'failed' | 'cancelled';
 export const DemoPaymentPage: React.FC = () => {
  const loc=useLocation(), nav=useNavigate(), {clearCart}=useCart();
  let order=(loc.state as Order|null);
- if (!order?.orderId) { try { order=JSON.parse(localStorage.getItem('voisen_pending_payment_order')||'null'); } catch { order=null; } }
+ if (!order?.orderId) { try { order=JSON.parse(localStorage.getItem(PENDING_ORDER_STORAGE_KEY)||'null'); } catch { order=null; } }
  const [busy,setBusy]=useState<Outcome|null>(null), [result,setResult]=useState<{outcome:Outcome;message:string}|null>(null), [error,setError]=useState('');
  const pay=async(outcome:Outcome)=>{ if(!order||busy)return; setBusy(outcome);setError('');setResult(null);try{
   const r=await apiClient.post(`/api/orders/${encodeURIComponent(order.orderId)}/demo-payment`,{email:order.email,outcome});
-  const d=r.data?.data;if(!d?.outcome)throw new Error('Payment result could not be confirmed.');setResult({outcome,message:d.message||'Payment attempt recorded.'});
-  if(outcome==='success'){clearCart();localStorage.removeItem('voisen_pending_payment_order');}
+  const d=r.data?.data;if(d?.outcome!==outcome)throw new Error('Payment result could not be confirmed.');setResult({outcome,message:d.message||'Payment attempt recorded.'});
+  if(outcome==='success'){clearCart();try { localStorage.removeItem(PENDING_ORDER_STORAGE_KEY); } catch { /* Server payment succeeded; storage cleanup must not report a false failure. */ }}
  }catch(e:any){setError(e?.response?.data?.error||e?.message||'Unable to process demo payment.');}finally{setBusy(null);}};
  if(!order?.orderId||!order?.email)return <main className="min-h-[60vh] flex flex-col items-center justify-center p-8 text-center"><h1 className="text-xl font-bold">No pending checkout found</h1><p className="mt-2 text-slate-600">Return to the store and place your order again.</p><Link className="mt-5 text-teal-700 font-semibold" to="/shop">Return to shop</Link></main>;
  const actions: {outcome:Outcome;label:string;style:string}[]=[

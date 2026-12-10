@@ -60,16 +60,14 @@ export const TermsPage: React.FC = () => (
     </PolicySection>
 
     <PolicySection heading="4. Payment">
-      <p>
-        Card payments are processed by <strong>{P.paymentProcessor}</strong>. We never see or store
-        your full card number â€” it goes directly to {P.paymentProcessor}, and we receive only a
-        confirmation of the amount paid and the last four digits.
-      </p>
-      <p>
-        We mark an order paid only after {P.paymentProcessor} confirms the payment to us directly, and
-        we check the amount and currency against your order before dispatch. If the amount does not
-        match, we hold the order and contact you instead of shipping it.
-      </p>
+      {P.paymentProcessor ? (
+        <>
+          <p>Card payments are processed by <strong>{P.paymentProcessor}</strong>. We never see or store your full card number; it goes directly to the provider.</p>
+          <p>We mark an order paid only after the provider confirms payment and we verify the amount and currency against your order.</p>
+        </>
+      ) : (
+        <p>Live card payments are not currently enabled. During local development, the demo checkout records a simulated result only. It does not collect card details or move real money. A demo result is not a real payment receipt.</p>
+      )}
     </PolicySection>
 
     <PolicySection heading="5. Shipping, title and risk">

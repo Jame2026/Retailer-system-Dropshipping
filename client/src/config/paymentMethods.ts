@@ -1,23 +1,8 @@
 /**
- * Accepted payment methods, for display only.
- *
- * ──────────────────────────────────────────────────────────────────────────────
- * `enabled` MUST be kept in sync with the Stripe Dashboard.
- *
- * Which methods a customer actually sees is decided by Stripe: the methods
- * switched on in the Dashboard, plus their device, country and currency. This
- * file only states what the store advertises, so a method left `true` here
- * while it is off in the Dashboard promises something checkout will not offer.
- * When you turn a method on or off in Stripe, change it here in the same pass.
- *
- * As of this file's writing the Stripe integration itself is not built yet
- * (no stripe package, no STRIPE_* keys, no webhook route, and markOrderPaid
- * has no production caller — see DS-17). The values below are therefore the
- * store's intent and are UNVERIFIED against a live Dashboard.
- * ──────────────────────────────────────────────────────────────────────────────
- *
- * Nothing here starts a payment. Icons are display-only; payment happens on
- * Stripe's hosted Checkout page, never on our own pages.
+ * Legacy payment-method metadata retained for possible future provider setup.
+ * The active storefront does not render these methods or process real payments.
+ * Local development uses the simulated checkout; production checkout is blocked
+ * until a live provider has been approved, configured, and verified.
  */
 
 export type PaymentCategory = 'cards' | 'wallets' | 'bnpl' | 'local';
