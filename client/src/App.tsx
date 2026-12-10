@@ -25,6 +25,7 @@ const TermsPage = lazy(() => import('./pages/storefront/TermsPage.js').then((m) 
 const PrivacyPage = lazy(() => import('./pages/storefront/PrivacyPage.js').then((m) => ({ default: m.PrivacyPage })));
 const ContactPage = lazy(() => import('./pages/storefront/ContactPage.js').then((m) => ({ default: m.ContactPage })));
 const PaymentMethodsPage = lazy(() => import('./pages/storefront/PaymentMethodsPage.js').then((m) => ({ default: m.PaymentMethodsPage })));
+const PaymentReturnPage = lazy(() => import('./pages/storefront/PaymentReturnPage.js').then((m) => ({ default: m.PaymentReturnPage })));
 
 const AdminLayout = lazy(() => import('./components/layout/AdminLayout.js').then((m) => ({ default: m.AdminLayout })));
 const AdminLoginPage = lazy(() => import('./pages/AdminLoginPage.js').then((m) => ({ default: m.AdminLoginPage })));
@@ -87,6 +88,8 @@ export const App: React.FC = () => {
                       <Route path="/policies/privacy" element={<PrivacyPage />} />
                       <Route path="/policies/payment-methods" element={<PaymentMethodsPage />} />
                       <Route path="/contact" element={<ContactPage />} />
+                      {/* Where Stripe returns a customer after a redirect-based payment (DS-16). */}
+                      <Route path="/checkout/return" element={<PaymentReturnPage />} />
                       {/* Common alternative URLs, so an external link never 404s. */}
                       <Route path="/policies" element={<Navigate to="/policies/shipping" replace />} />
                       <Route path="/shipping" element={<Navigate to="/policies/shipping" replace />} />

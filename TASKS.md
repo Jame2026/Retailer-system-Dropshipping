@@ -111,16 +111,31 @@ Status key: `[ ]` to do · `[~]` in progress · `[x]` done · `[!]` blocked
 
 ## Phase 4 – Payment (Stripe)
 
-- [!] **DS-15 Create Stripe Checkout Session from the order** · High · 1.5d · after DS-05, DS-14
-  - Done when: line items built from the saved order; `order_id` in metadata; customer sent to Stripe's hosted page.
-  - Not started — no `stripe` package, no keys. Blocked on DS-01 for live verification.
-  - Ready for it: DS-14 leaves a priced `PENDING_PAYMENT` order to build the session from, and
-    `markOrderPaid(orderId, { amountCents, currency })` to call once the webhook is verified.
-- [ ] **DS-16 Payment success and cancel pages** · Medium · 0.5d · after DS-15
-- [!] **DS-17 Stripe webhook endpoint** · High · 2d · after DS-15
-  - Done when: raw body + signature verified; handles `checkout.session.completed` and async payment succeeded/failed; event IDs saved in `webhook_events` so duplicates are ignored.
-  - Not started. No `webhook_events` table yet. A verified CJ webhook with HMAC exists
-    (`verifyCjWebhook.ts`) and is a good model to follow. Blocked on DS-01 for live verification.
+- [~] **DS-15 Take payment from the saved order** · High · 1.5d · after DS-05, DS-14
+  - **Scope changed on request (2026-12-10):** an embedded **Stripe Payment Element** inside the cart
+    drawer, not a redirect to Stripe's hosted page. The card fields are Stripe-hosted iframes, so no
+    card data touches this server, but the customer never leaves the storefront.
+  - Built: `payment.intent.ts` (amount read from the stored order, `orderId` in metadata, one intent
+    per order, idempotency key), `POST /api/orders/:id/payment-intent`, `stripe.client.ts` pinned to
+    API `2026-11-18.endive`. Client: `StripePaymentSection.tsx`, `PaymentForm.tsx`,
+    `useCheckoutPayment.ts`; the drawer's Pay button submits the Stripe form.
+  - Verified: 11 tests in `server/tests/paymentIntent.test.ts`; type-check, line limits and client
+    build all pass. **Not verified live** — no `STRIPE_SECRET_KEY` exists yet (DS-01).
+- [~] **DS-16 Payment success and cancel pages** · Medium · 0.5d · after DS-15
+  - Built: `/checkout/return` (`PaymentReturnPage.tsx`) for methods that redirect (3-D Secure, bank
+    pages); it only *reads* the intent status. In-drawer success and failure states are in
+    `CartConfirmedView.tsx`. Not verified live.
+- [~] **DS-17 Stripe webhook endpoint** · High · 2d · after DS-15
+  - Done when: raw body + signature verified; handles async payment succeeded/failed; event IDs saved
+    in `webhook_events` so duplicates are ignored.
+  - Built: `POST /webhooks/stripe` on an `express.raw` route mounted before the JSON parser;
+    `payment.webhook.ts` verifies the signature, claims the event id in the new `webhook_events`
+    table, then calls `markOrderPaid` — still the only path to `paid`. Handles
+    `payment_intent.succeeded`, `.payment_failed` and `.processing`; `checkout.session.*` is not
+    used by this flow. Migration `20261210140000_add_stripe_payment` applied.
+  - Verified: 9 tests in `server/tests/stripeWebhook.test.ts` (paid, underpaid, wrong currency,
+    replay, missing metadata, unsupported type). **Not verified live** — needs
+    `STRIPE_WEBHOOK_SECRET` from `stripe listen` (DS-01, and the Stripe CLI is not installed).
 - [ ] **DS-18 Order status flow** · High · 1d · after DS-17
   - Done when: pending_payment → paid → sent_to_cj → shipped → delivered, plus cancelled and refunded; every change logged.
   - Partly in place: `order.stateMachine.ts` is a single compare-and-set gate with an explicit

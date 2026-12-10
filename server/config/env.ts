@@ -11,10 +11,6 @@ const boolFromEnv = (defaultValue: boolean) =>
       v === undefined || v === '' ? defaultValue : !['false', '0', 'no', 'off'].includes(v.toLowerCase())
     );
 
-// ── Database ──
-// The flat DB_* variables are the single source of truth. Prisma still needs a
-// literal DATABASE_URL, so it is derived below. An explicit DATABASE_URL wins,
-// which keeps hosted pooler URLs (Supabase/Neon) working unchanged.
 const dbSchema = z.object({
   DB_HOST: z.string().default('localhost'),
   DB_PORT: z.coerce.number().int().positive().default(5432),
@@ -64,6 +60,10 @@ const envSchema = z
     ZENDROP_API_KEY: z.string().optional().or(z.literal('')),
     ZENDROP_BASE_URL: z.string().url().default('https://api.zendrop.com/v1'),
 
+    // Stripe (DS-15/DS-17). Optional so the app still boots without payment keys;
+    STRIPE_SECRET_KEY: z.string().default(''),
+    STRIPE_WEBHOOK_SECRET: z.string().default(''),
+
     GOOGLE_CLIENT_ID: z.string().default(''),
     GOOGLE_CLIENT_SECRET: z.string().default(''),
 
@@ -99,8 +99,6 @@ if (!parsedEnv.success) {
 
 const databaseUrl = (process.env.DATABASE_URL || '').trim() || buildDatabaseUrl(parsedEnv.data);
 
-// PrismaClient reads DATABASE_URL straight from process.env, so resolve it once
-// here and let every consumer (client, seed script, CLI wrapper) share it.
 process.env.DATABASE_URL = databaseUrl;
 if (!process.env.DIRECT_URL) process.env.DIRECT_URL = databaseUrl;
 

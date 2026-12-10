@@ -32,6 +32,10 @@ export function createApp(): Express {
     })
   );
 
+  // Stripe signs the exact bytes it sends, so this path must never be JSON-parsed.
+  // It is mounted before express.json so req.body stays a Buffer here (DS-17).
+  app.use('/webhooks/stripe', express.raw({ type: 'application/json', limit: '1mb' }));
+
   app.use(
     express.json({
       limit: '1mb',

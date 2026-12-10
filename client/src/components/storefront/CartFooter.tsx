@@ -10,12 +10,15 @@ export interface CartFooterProps {
   shippingFee: number;
   isCheckingOut: boolean;
   step: 'cart' | 'checkout' | 'payment';
-  onAction: () => void;
+  onAction?: () => void;
   onBack?: () => void;
+  /** When set, the button submits that form instead of calling onAction. */
+  submitFormId?: string;
+  actionDisabled?: boolean;
 }
 
 export const CartFooter: React.FC<CartFooterProps> = ({
-  subtotal, shippingFee, isCheckingOut, step, onAction, onBack,
+  subtotal, shippingFee, isCheckingOut, step, onAction, onBack, submitFormId, actionDisabled,
 }) => {
   const total = subtotal + shippingFee;
   return (
@@ -44,15 +47,19 @@ export const CartFooter: React.FC<CartFooterProps> = ({
             <ArrowLeft className="w-3.5 h-3.5" /> Back
           </button>
         )}
-        <button type="button" onClick={onAction} disabled={isCheckingOut}
+        <button
+          type={submitFormId ? 'submit' : 'button'}
+          form={submitFormId}
+          onClick={submitFormId ? undefined : onAction}
+          disabled={isCheckingOut || actionDisabled}
           className="flex-1 py-2.5 px-4 bg-primary hover:bg-primary-dark text-white font-semibold text-sm rounded-lg transition-colors flex items-center justify-center gap-2 active:scale-[0.98] disabled:opacity-60">
           {isCheckingOut
-            ? <><Loader2 className="w-4 h-4 animate-spin" /> Placing Order...</>
+            ? <><Loader2 className="w-4 h-4 animate-spin" /> {step === 'payment' ? 'Processing Payment…' : 'Placing Order...'}</>
             : step === 'cart'
             ? <><span>Checkout</span><ArrowRight className="w-4 h-4" /></>
             : step === 'checkout'
             ? <><span>Continue to Payment</span><ArrowRight className="w-4 h-4" /></>
-            : <><span>Place Order</span><ArrowRight className="w-4 h-4" /></>}
+            : <><Lock className="w-4 h-4" aria-hidden="true" /><span>Pay {formatCurrency(total)}</span></>}
         </button>
       </div>
 

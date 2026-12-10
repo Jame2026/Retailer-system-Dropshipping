@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { orderController } from '../../controllers/order.controller.js';
 import { customerOrderController } from '../../controllers/customerOrder.controller.js';
+import { paymentController } from '../../controllers/payment.controller.js';
 import { authAdmin, optionalAuth, requireStaff } from '../../middleware/authAdmin.js';
 
 const router = Router();
@@ -22,6 +23,9 @@ router.get('/', authAdmin, requireStaff, orderController.getOrders.bind(orderCon
 
 // Dynamic /:id routes after all static routes
 router.get('/:id', authAdmin, orderController.getOrderById.bind(orderController));
+// Public: the storefront pays the order it just created. The amount is read from
+// the stored order, never from the request.
+router.post('/:id/payment-intent', optionalAuth, paymentController.createIntent.bind(paymentController));
 router.post('/:id/reorder', authAdmin, customerOrderController.reorderOrder.bind(customerOrderController));
 router.post('/:id/cancel', authAdmin, customerOrderController.cancelMyOrder.bind(customerOrderController));
 router.post('/:id/retry', authAdmin, requireStaff, orderController.retryOrder.bind(orderController));

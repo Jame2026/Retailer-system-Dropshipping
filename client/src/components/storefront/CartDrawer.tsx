@@ -3,10 +3,14 @@ import { X, ShoppingBag, Truck } from 'lucide-react';
 import { formatCurrency } from '../../utils/formatCurrency.js';
 import { CartItemRow } from './CartItemRow.js';
 import { PaymentMethodSelector } from './PaymentMethodSelector.js';
+import { StripePaymentSection } from './StripePaymentSection.js';
 import { CartFooter } from './CartFooter.js';
 import { CheckoutForm } from './CheckoutForm.js';
 import { CartConfirmedView } from './CartConfirmedView.js';
 import { useCartDrawer } from './useCartDrawer.js';
+
+/** The footer's Pay button submits the Stripe form, which lives further up the drawer. */
+const PAYMENT_FORM_ID = 'store-payment-form';
 
 export const CartDrawer: React.FC = () => {
   const d = useCartDrawer();
@@ -68,6 +72,7 @@ export const CartDrawer: React.FC = () => {
               orderSummary={d.createdOrder}
               isAuthenticated={d.isAuthenticated}
               isAdmin={d.isAuthenticated && d.user?.role !== 'customer'}
+              paymentStatus={d.paymentStatus}
               onTrackOrder={() => { d.handleClose(); navigate('/user?tab=orders'); }}
               onAdminOrders={() => { d.handleClose(); navigate('/admin/orders'); }}
               onContinue={d.handleClose}
@@ -86,11 +91,31 @@ export const CartDrawer: React.FC = () => {
               </button>
             </div>
           ) : d.step === 'payment' ? (
-            <PaymentMethodSelector
-              value={d.paymentMethod}
-              onChange={(id) => { d.setPaymentMethod(id); d.setFormError(null); }}
-              error={d.formError}
-            />
+            <div className="space-y-4">
+              <PaymentMethodSelector
+                value={d.paymentMethod}
+                onChange={(id) => { d.setPaymentMethod(id); d.setFormError(null); }}
+                error={d.paymentMethod ? null : d.formError}
+              />
+
+              {d.paymentMethod && (
+                <StripePaymentSection
+                  clientSecret={d.clientSecret}
+                  isPreparing={d.isPreparingPayment}
+                  preferredMethod={d.paymentMethod}
+                  formId={PAYMENT_FORM_ID}
+                  onBusyChange={d.setIsPaying}
+                  onError={d.handlePaymentError}
+                  onConfirmed={d.handlePaymentConfirmed}
+                />
+              )}
+
+              {(d.paymentError || (d.paymentMethod && d.formError)) && (
+                <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs">
+                  {d.paymentError || d.formError}
+                </div>
+              )}
+            </div>
           ) : d.step === 'checkout' ? (
             <CheckoutForm
               shipping={d.shipping}
@@ -125,8 +150,10 @@ export const CartDrawer: React.FC = () => {
                 ? () => d.setStep('checkout')
                 : d.step === 'checkout'
                 ? d.handleContinueToPayment
-                : d.handlePlaceOrder
+                : undefined
             }
+            submitFormId={d.step === 'payment' ? PAYMENT_FORM_ID : undefined}
+            actionDisabled={d.step === 'payment' && (!d.paymentMethod || !d.clientSecret)}
           />
         )}
       </div>
