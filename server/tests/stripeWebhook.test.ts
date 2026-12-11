@@ -127,7 +127,9 @@ describe('Replayed and unusable events (DS-17)', () => {
   });
 
   it('ignores event types it does not act on', async () => {
-    const outcome = await handleStripeEvent(paymentEvent('charge.refunded', { orderId: 'o1' }));
+    // charge.refunded and charge.dispute.* became supported in DS-37, so the
+    // example here has to be a type nothing in the server reacts to.
+    const outcome = await handleStripeEvent(paymentEvent('customer.created', { orderId: 'o1' }));
     assert.deepEqual(outcome, { handled: false, reason: 'unsupported' });
   });
 

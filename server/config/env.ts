@@ -63,11 +63,10 @@ const envSchema = z
     // Stripe (DS-15/DS-17). Optional so the app still boots without payment keys;
     STRIPE_SECRET_KEY: z.string().default(''),
     STRIPE_WEBHOOK_SECRET: z.string().default(''),
-    DEMO_PAYMENTS_ENABLED: boolFromEnv(false),
-    TRUST_PROXY: z.coerce.number().int().min(0).default(0),
-    RATE_LIMIT_CHECKOUT_WINDOW_SEC: z.coerce.number().int().positive().default(600),
-    RATE_LIMIT_CHECKOUT_MAX: z.coerce.number().int().positive().default(10),
-    RATE_LIMIT_PRICE_CART_MAX: z.coerce.number().int().positive().default(120),
+    // 32 bytes, base64. Seals the Stripe secrets the admin panel stores in
+    // payment_settings (DS-37). Unset, the store falls back to the two
+    // variables above. Generate: npm run payments:key --prefix server
+    PAYMENT_SETTINGS_ENCRYPTION_KEY: z.string().default(''),
 
     GOOGLE_CLIENT_ID: z.string().default(''),
     GOOGLE_CLIENT_SECRET: z.string().default(''),
@@ -91,6 +90,12 @@ const envSchema = z
     RATE_LIMIT_LOGIN_MAX: z.coerce.number().int().default(8),
     RATE_LIMIT_OTP_WINDOW_SEC: z.coerce.number().int().default(900),
     RATE_LIMIT_OTP_MAX: z.coerce.number().int().default(6),
+    RATE_LIMIT_CHECKOUT_WINDOW_SEC: z.coerce.number().int().default(600),
+    RATE_LIMIT_CHECKOUT_MAX: z.coerce.number().int().default(10),
+    RATE_LIMIT_PRICE_CART_MAX: z.coerce.number().int().default(120),
+
+    TRUST_PROXY: z.coerce.number().int().min(0).default(0),
+    DEMO_PAYMENTS_ENABLED: boolFromEnv(false),
   })
   .merge(dbSchema);
 

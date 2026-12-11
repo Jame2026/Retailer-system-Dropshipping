@@ -2,7 +2,8 @@ import { OrderStatus } from '@prisma/client';
 import { prisma } from '../database/client.js';
 import { logger } from '../utils/logger.js';
 import { createHttpError } from './reorder.helpers.js';
-import { getStripe } from '../integrations/stripe/stripe.client.js';
+import { getStripe, paymentsAreLive } from '../integrations/stripe/stripe.client.js';
+import { getPaymentSettings } from './paymentSettings.service.js';
 
 /**
  * PaymentIntent for a storefront order (DS-15).
@@ -27,6 +28,15 @@ export function orderAmountCents(totalPrice: number): number {
 }
 
 export async function createOrderPaymentIntent(orderId: string): Promise<PaymentIntentResult> {
+  // Switched off in the admin panel, or never set up: say so plainly rather
+  // than letting Stripe reject the call with something a shopper cannot read.
+  if (!(await paymentsAreLive())) {
+    throw createHttpError(
+      'Card payments are switched off for this store right now. Please try again later.',
+      503
+    );
+  }
+
   const order = await prisma.order.findUnique({ where: { id: orderId } });
   if (!order) throw createHttpError('Order not found', 404);
 
@@ -38,12 +48,31 @@ export async function createOrderPaymentIntent(orderId: string): Promise<Payment
   if (amountCents < 1) throw createHttpError('This order has no payable total.', 409);
 
   const currency = order.currency.toLowerCase();
-  const stripe = getStripe();
+  const stripe = await getStripe();
+
+  // Sent as the *suffix*: Stripe rejects statement_descriptor outright on a card
+  // charge, so the admin panel's descriptor is appended to the account's own
+  // prefix instead. Absent means Stripe uses the account default.
+  const { statementDescriptor } = await getPaymentSettings();
+  const descriptor = statementDescriptor?.trim()
+    ? { statement_descriptor_suffix: statementDescriptor.trim() }
+    : {};
 
   if (order.paymentIntentId) {
-    const existing = await stripe.paymentIntents.retrieve(order.paymentIntentId);
-    const reusable = existing.status === 'requires_payment_method' || existing.status === 'requires_confirmation';
-    if (reusable && existing.client_secret) {
+    // An intent opened under the other mode does not exist for these keys, so a
+    // store that switches test -> live must not strand the orders it already took.
+    // Anything Stripe will not give us back simply means "open a fresh one".
+    const existing = await stripe.paymentIntents.retrieve(order.paymentIntentId).catch((err: unknown) => {
+      logger.warn(
+        { orderId: order.id, intentId: order.paymentIntentId, reason: (err as Error).message },
+        'Stored PaymentIntent could not be read — opening a new one'
+      );
+      return null;
+    });
+    const reusable =
+      existing !== null &&
+      (existing.status === 'requires_payment_method' || existing.status === 'requires_confirmation');
+    if (existing && reusable && existing.client_secret) {
       // The cart cannot change after checkout, but re-price defensively anyway.
       const synced =
         existing.amount === amountCents && existing.currency === currency
@@ -64,6 +93,7 @@ export async function createOrderPaymentIntent(orderId: string): Promise<Payment
       amount: amountCents,
       currency,
       automatic_payment_methods: { enabled: true },
+      ...descriptor,
       receipt_email: order.customerEmail,
       description: `Order ${order.orderNumber}`,
       // The webhook trusts nothing but this: it is how a Stripe event finds its order.

@@ -11,6 +11,7 @@ let setStripeStub: (stub: any) => void;
 let created: any[] = [];
 let updated: any[] = [];
 let retrieveResult: any = null;
+let retrieveError: Error | null = null;
 
 function stripeStub() {
   return {
@@ -20,6 +21,7 @@ function stripeStub() {
         return { id: 'pi_new', client_secret: 'pi_new_secret', status: 'requires_payment_method', ...params };
       },
       async retrieve(id: string) {
+        if (retrieveError) throw retrieveError;
         return retrieveResult ? { id, ...retrieveResult } : null;
       },
       async update(id: string, params: any) {
@@ -55,6 +57,7 @@ beforeEach(() => {
   created = [];
   updated = [];
   retrieveResult = null;
+  retrieveError = null;
   setStripeStub(stripeStub() as any);
 });
 
@@ -163,5 +166,22 @@ describe('Returning to a payment already started (DS-15)', () => {
 
     assert.equal(created.length, 1);
     assert.equal(result.clientSecret, 'pi_new_secret');
+  });
+});
+
+describe('Switching Stripe mode does not strand existing orders (DS-37)', () => {
+  it('opens a fresh intent when the stored one belongs to the other mode', async () => {
+    const order = seedUnpaid(42.0, { paymentIntentId: 'pi_from_test_mode' });
+
+    // What live keys answer when asked for an intent created with test keys.
+    retrieveError = Object.assign(new Error('No such payment_intent: pi_from_test_mode'), {
+      type: 'StripeInvalidRequestError',
+    });
+
+    const result = await createOrderPaymentIntent(order.id);
+
+    assert.equal(result.amountCents, 4200);
+    assert.equal(created.length, 1, 'a replacement intent was opened');
+    assert.equal(orders.get(order.id)!.paymentIntentId, 'pi_new');
   });
 });

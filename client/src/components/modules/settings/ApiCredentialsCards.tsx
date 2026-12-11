@@ -4,7 +4,7 @@ import { Input } from '../../common/Input.js';
 import { Button } from '../../common/Button.js';
 import { sourcingService } from '../../../services/sourcingService.js';
 import { useNotification } from '../../../context/NotificationContext.js';
-import { Key, Shield, Eye, EyeOff, RefreshCw } from 'lucide-react';
+import { Key, Eye, EyeOff, RefreshCw } from 'lucide-react';
 
 export interface ApiCredentialsCardsProps {
   cjEmail: string; setCjEmail: (v: string) => void;
@@ -12,19 +12,14 @@ export interface ApiCredentialsCardsProps {
   cjKeyConfigured: boolean;
   cjKeyMasked: string;
   balanceAlertThreshold: number; setBalanceAlertThreshold: (v: number) => void;
-  zendropKey: string; setZendropKey: (v: string) => void;
-  zendropConfigured: boolean;
-  zendropMasked: string;
 }
 
 export const ApiCredentialsCards: React.FC<ApiCredentialsCardsProps> = ({
   cjEmail, setCjEmail, cjKey, setCjKey, cjKeyConfigured, cjKeyMasked,
   balanceAlertThreshold, setBalanceAlertThreshold,
-  zendropKey, setZendropKey, zendropConfigured, zendropMasked,
 }) => {
   const { showToast } = useNotification();
   const [showCj, setShowCj] = useState(false);
-  const [showZendrop, setShowZendrop] = useState(false);
   const [testingCj, setTestingCj] = useState(false);
 
   const testConnection = async () => {
@@ -91,41 +86,6 @@ export const ApiCredentialsCards: React.FC<ApiCredentialsCardsProps> = ({
           value={balanceAlertThreshold} onChange={(e) => setBalanceAlertThreshold(Number(e.target.value) || 0)}
           helperText="Warn when wallet drops below this amount"
         />
-      </Card>
-
-      <Card className="space-y-4">
-        <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
-          <div className="flex items-center gap-2">
-            <div className="p-1.5 rounded-lg bg-slate-100"><Shield className="w-4 h-4 text-slate-500" /></div>
-            <div>
-              <h3 className="text-sm font-bold text-slate-900">Zendrop</h3>
-              <p className="text-[11px] text-slate-500">Backup supplier (optional)</p>
-            </div>
-          </div>
-          {zendropConfigured && (
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-primary-tint text-primary border border-primary/25">
-              Saved ({zendropMasked})
-            </span>
-          )}
-        </div>
-
-        <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1">
-            API Token {zendropConfigured ? '(leave blank to keep current)' : ''}
-          </label>
-          <div className="relative">
-            <input
-              type={showZendrop ? 'text' : 'password'}
-              value={zendropKey}
-              onChange={(e) => setZendropKey(e.target.value)}
-              placeholder={zendropConfigured ? `Configured (${zendropMasked}) — enter new token to replace` : 'Paste Zendrop token (optional)'}
-              className="w-full px-3 py-2 text-sm font-mono rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-primary pr-10"
-            />
-            <button type="button" onClick={() => setShowZendrop(!showZendrop)} aria-label="Toggle token visibility" className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
-              {showZendrop ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-            </button>
-          </div>
-        </div>
       </Card>
     </div>
   );

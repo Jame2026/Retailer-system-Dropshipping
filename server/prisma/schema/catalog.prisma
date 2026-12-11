@@ -1,0 +1,97 @@
+model SkuMapping {
+  id                    String         @id @default(uuid())
+  storeSku              String         @unique
+  productName           String
+
+  primarySupplier       SupplierType   @default(CJ)
+  primarySupplierSku    String
+  primarySupplierPid    String?
+  primarySupplierVid    String?
+  primaryCostPrice      Float
+  primaryShippingCost   Float          @default(0.0)
+
+  backupSupplier        SupplierType?  @default(ZENDROP)
+  backupSupplierSku     String?
+  backupSupplierPid     String?
+  backupSupplierVid     String?
+  backupCostPrice       Float?
+  backupShippingCost    Float?         @default(0.0)
+
+  markupMultiplier      Float          @default(2.5)
+  shippingBufferUsd     Float          @default(3.0)
+  calculatedSellingPrice Float
+  isActive              Boolean        @default(true)
+
+  orderItems            OrderItem[]
+  productVariants       ProductVariant[]
+
+  createdAt             DateTime       @default(now())
+  updatedAt             DateTime       @updatedAt
+}
+
+model ProductVariant {
+  id                    String         @id @default(uuid())
+  externalVariantId     String         @unique @map("shopifyVariantId")
+  externalProductId     String         @map("shopifyProductId")
+  title                 String
+  sku                   String
+  price                 Float
+  costPrice             Float          @default(0.0)
+  inventoryQuantity     Int            @default(0)
+
+  skuMappingId          String?
+  skuMapping            SkuMapping?    @relation(fields: [skuMappingId], references: [id])
+
+  createdAt             DateTime       @default(now())
+  updatedAt             DateTime       @updatedAt
+}
+
+model SourcingRequest {
+  id                    String         @id @default(uuid())
+  productUrl            String
+  targetPrice           Float?
+  estimatedDailyOrders  Int?
+  notes                 String?
+  status                String         @default("PENDING")
+
+  supplierType          SupplierType   @default(CJ)
+  supplierProductId     String?
+  suggestedSku          String?
+  quotedCost            Float?
+
+  createdAt             DateTime       @default(now())
+  updatedAt             DateTime       @updatedAt
+}
+
+model Review {
+  id        String   @id @default(uuid())
+  rating    Int
+  comment   String
+  createdAt DateTime @default(now())
+}
+
+model Coupon {
+  id        String   @id @default(uuid())
+  title     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model SavedProduct {
+  id            String    @id @default(uuid())
+  userId        String
+  user          AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId     String
+  sku           String
+  title         String
+  price         Float
+  originalPrice Float?
+  image         String
+  category      String?
+  tag           String?
+  rating        Float?
+  createdAt     DateTime  @default(now())
+
+  @@unique([userId, productId])
+  @@index([userId])
+}

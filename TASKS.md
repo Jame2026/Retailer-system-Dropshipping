@@ -146,10 +146,95 @@ Status key: `[ ]` to do · `[~]` in progress · `[x]` done · `[!]` blocked
   - Partly in place: `order.stateMachine.ts` is a single compare-and-set gate with an explicit
     transition table (8 tests) — but it has no payment states and **history is logged, not stored**.
     Remaining: add the payment states (started in DS-14) and an order status history table.
-- [ ] **DS-19 Refunds from admin through the Stripe API** · Medium · 1d · after DS-18, DS-27
-- [ ] **DS-20 Dispute (chargeback) handling and alerts** · Medium · 0.5d · after DS-17
+- [x] **DS-19 Refunds from admin through the Stripe API** · Medium · 1d · after DS-18, DS-27
+  - Done 2026-12-10 as part of DS-37. `paymentRefund.service.ts` computes the refundable amount on
+    the server from `paidAmountCents - refundedAmountCents` (both `Int`), refuses anything above it,
+    and sends `refunds.create` with an idempotency key keyed to the amount already refunded, so a
+    double-clicked button refunds once. The endpoint never writes the order status: `charge.refunded`
+    does, which means a refund issued in the Stripe dashboard lands identically.
+  - `REFUNDED` was added to the state machine as a legal target from `PENDING_HOLD`, `HOLD_EXPIRED`,
+    `PROCESSING`, `FAILED_BILLING`, `DISPATCHED_TO_SUPPLIER`, `SUPPLIER_PROCESSING` and
+    `MANUAL_REVIEW`. It was previously reachable only from `SHIPPED`/`DELIVERED`/`CANCELLED`, so a
+    refund on a paid-but-unshipped order could not have been recorded at all.
+  - Verified: 15 tests in `server/tests/paymentRefund.test.ts`. **Not verified live** — no Stripe keys (DS-01).
+- [x] **DS-20 Dispute (chargeback) handling and alerts** · Medium · 0.5d · after DS-17
+  - Done 2026-12-10 as part of DS-37. `payment.chargeEvents.ts` handles `charge.dispute.created`
+    and `charge.dispute.closed`, stamping `disputeStatus`/`disputeReason`/`disputedAt` on the order
+    and logging an `error` when one opens. Charge events carry no order metadata, so they are matched
+    back to the order through the stored `paymentIntentId`.
+  - Surfaced in the admin panel: `GET /api/admin/payments/disputes`, a flag in the payments table and
+    a `DisputeCard` on the payment detail page linking to the Stripe dashboard, where evidence is filed.
+  - Remaining: alerting beyond the log line (email/external) stays with DS-25 and DS-35.
 - [!] **DS-21 Payment testing with Stripe CLI and test cards** · High · 1d · after DS-17
   - Blocked on DS-01 (test keys).
+
+- [x] **DS-37 Admin payment settings and management** · High · 2d · after DS-15, DS-17, DS-27
+  - Requested 2026-12-10 as "DS-36"; that id already belongs to *Store money as integer cents*
+    (Phase 4 addendum), so this task is DS-37.
+  - Set up and manage the Stripe integration from the admin panel instead of only through `.env`.
+  - Done when:
+    - `payment_settings` holds one row per provider (`provider = 'stripe'`): mode (`test`/`live`),
+      publishable key, encrypted secret key, encrypted webhook secret, currency, `enabled`,
+      statement descriptor, `updatedBy`, `updatedAt`.
+    - The secret key and webhook secret are encrypted at rest with AES-256-GCM under a new
+      `PAYMENT_SETTINGS_ENCRYPTION_KEY` (32-byte base64), added to `server/.env.example` and to the
+      zod schema in `server/config/env.ts`.
+    - No endpoint ever returns a secret: masked only (`sk_test_••••4242`) plus `isSet: true/false`.
+    - Key prefixes are validated — `sk_test_`/`pk_test_` in test mode, `sk_live_`/`pk_live_` in live
+      mode, `whsec_` for the webhook secret.
+    - Database settings take precedence and `.env` stays the fallback. One `getStripe()` factory
+      builds and caches the Stripe client from the current settings and the cache is cleared on
+      change; PaymentIntent creation (DS-15) and webhook verification (DS-17) both go through it.
+    - Admin API under `/api/admin/payments`: `GET`/`PUT /settings`,
+      `POST /settings/test-connection`, `GET /webhook-info`, `GET /payments` (paginated, filter by
+      status and date), `GET /payments/:orderId`, `POST /payments/:orderId/refund`, `GET /disputes`.
+    - Admin pages: payment settings, payments list, payment detail with a refund form behind a
+      confirm step, and a visible banner whenever the store is in TEST mode.
+    - Every settings change and refund is written to `admin_audit_log` (actor, action, before/after
+      with secrets masked, timestamp).
+    - Switching test → live requires typing `LIVE` to confirm.
+    - Checkout refuses to start with a friendly error when payments are disabled or keys are missing.
+    - Refund amounts are validated in integer cents against the refundable amount and sent with an
+      idempotency key; the order status moves only on the `charge.refunded` webhook (DS-19).
+    - No secrets in logs.
+  - **Done 2026-12-10.** Admin → Payments, with a Payment settings page, a filterable payments list
+    and a payment detail page carrying the refund form, dispute card and history.
+  - Server: `utils/secretBox.ts` (AES-256-GCM, `v1.<iv>.<tag>.<ciphertext>`),
+    `paymentSettings.service.ts` + `.helpers.ts` (database over .env, per field),
+    `paymentAdmin.service.ts` / `.detail.ts`, `paymentRefund.service.ts`, `auditLog.service.ts`,
+    `payment.chargeEvents.ts`, `validators/paymentAdmin.validator.ts`,
+    `controllers/paymentAdmin.controller.ts`, `routes/api/paymentAdmin.routes.ts` and
+    `paymentConfig.routes.ts`. Migration `20261210190000_add_payment_settings`.
+  - `getStripe()` in `integrations/stripe/stripe.client.ts` is now settings-backed and async; it
+    caches against the key that built it, so rotating a key in the admin panel takes effect on the
+    next call rather than after a restart. Its two callers and 20 existing tests were updated.
+  - **Routes are `/api/admin/payments/*`**, not `/admin/payments`, to match every other route in
+    this server. Reads need `authAdmin + requireStaff`; settings writes, test-connection and refunds
+    need `requireSuperadmin`, which re-reads the role from the database.
+  - **The publishable key now reaches the browser at runtime.** It used to be baked in at build time
+    from `VITE_STRIPE_PUBLISHABLE_KEY`, which a key saved in the admin panel could never override.
+    Public `GET /api/payments/config` returns `{enabled, mode, publishableKey, currency}`;
+    `client/src/lib/stripe.ts` fetches it and keeps the build-time value as a per-field fallback.
+  - **Admin UI is React, not plain HTML in `/public/admin`** as the request suggested: the admin is a
+    Vite SPA holding its JWT in `AuthContext`, so a `/public` page would sit outside
+    `ProtectedRoute` and need a second login. No new framework was added.
+  - `prisma/schema.prisma` was split into `prisma/schema/` (schema, enums, order, catalog, admin,
+    payment) because it had reached 250 non-empty lines — the exact point where `npm run lines`
+    fails — and this task adds two models. `prisma.config.ts` now names
+    `migrations: { path: 'prisma/migrations' }`; without it Prisma reports "no migration found".
+  - **Currency is stored but only USD is offered.** `cart.service.ts:51` types the cart currency as
+    the literal `'USD'` and hardcodes it at line 191, so another currency would need FX and pricing
+    work first.
+  - Order status history is still derived from the order's own timestamps plus `Fulfillment` rows and
+    the audit log. Real per-transition history remains DS-18.
+  - Verified: `npm run type-check`, `npm run lines` and `npm test` (160 pass, 0 fail — 33 new) all
+    clean, plus `npm run build --prefix client`. All 9 migrations applied to an empty schema with
+    zero drift, then the throwaway schema was dropped. Live probes on `localhost:4001`:
+    `/api/payments/config` returns `enabled:false` with no keys set, both admin routes 401 without a
+    token, and a probe against the real database stored `v1.u4at…` ciphertext with no plaintext key
+    in the row, returning `sk_test_••••4242` from the API (probe row deleted afterwards).
+  - **Not verified live against Stripe** — no account or keys yet (DS-01). Untested in anger:
+    test-connection, refunds, and the `charge.*` webhook handlers.
 
 ## Phase 5 – Fulfilment
 

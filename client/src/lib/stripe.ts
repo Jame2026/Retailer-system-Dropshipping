@@ -1,25 +1,70 @@
 import { loadStripe, type Stripe, type Appearance } from '@stripe/stripe-js';
+import { apiClient } from '../services/api.client.js';
 import { env } from '../config/env.js';
 
 /**
- * Stripe.js loader (DS-15).
+ * Stripe.js loader (DS-15, made runtime-configurable in DS-37).
  *
- * The publishable key is meant to be public, but the store must still work
- * without it: when it is unset the checkout shows a plain "payments not
- * configured" notice instead of a dead form.
+ * The publishable key now comes from the server, because the admin panel is
+ * where keys are set and a key baked in at build time could not follow a
+ * rotation without a rebuild. `VITE_STRIPE_PUBLISHABLE_KEY` is still honoured
+ * as a fallback, so an install that never opens the admin page keeps working.
  */
 
-const publishableKey = env.VITE_STRIPE_PUBLISHABLE_KEY.trim();
+export interface StorePaymentConfig {
+  enabled: boolean;
+  mode: 'test' | 'live';
+  publishableKey: string;
+  currency: string;
+}
 
-export const isStripeConfigured = publishableKey.length > 0;
+const envKey = env.VITE_STRIPE_PUBLISHABLE_KEY.trim();
 
-let stripePromise: Promise<Stripe | null> | null = null;
+const FALLBACK: StorePaymentConfig = {
+  enabled: envKey.length > 0,
+  mode: envKey.startsWith('pk_live_') ? 'live' : 'test',
+  publishableKey: envKey,
+  currency: 'USD',
+};
 
-/** One Stripe.js instance for the whole app; loaded on first use, not at boot. */
-export function getStripePromise(): Promise<Stripe | null> | null {
-  if (!isStripeConfigured) return null;
-  if (!stripePromise) stripePromise = loadStripe(publishableKey);
-  return stripePromise;
+let configPromise: Promise<StorePaymentConfig> | null = null;
+
+/** Fetched once per page load; the checkout asks for it as the drawer opens. */
+export function loadPaymentConfig(): Promise<StorePaymentConfig> {
+  if (!configPromise) {
+    configPromise = apiClient
+      .get('/api/payments/config')
+      .then((res) => {
+        const data = res.data?.data as StorePaymentConfig | undefined;
+        if (!data) return FALLBACK;
+        // An install that has not saved a key in the admin panel yet still has
+        // the build-time one, so fall back per field rather than wholesale.
+        return { ...data, publishableKey: data.publishableKey || FALLBACK.publishableKey };
+      })
+      .catch(() => FALLBACK);
+  }
+  return configPromise;
+}
+
+/** Drop the cached config after the keys change. */
+export function resetPaymentConfig(): void {
+  configPromise = null;
+}
+
+const loaders = new Map<string, Promise<Stripe | null>>();
+
+/** One Stripe.js instance per publishable key, loaded on first use. */
+export function getStripePromise(publishableKey: string): Promise<Stripe | null> | null {
+  const key = publishableKey.trim();
+  if (!key) return null;
+  if (!loaders.has(key)) loaders.set(key, loadStripe(key));
+  return loaders.get(key) ?? null;
+}
+
+/** For callers outside React that only need whatever key the store is using. */
+export async function getConfiguredStripe(): Promise<Stripe | null> {
+  const config = await loadPaymentConfig();
+  return getStripePromise(config.publishableKey) ?? null;
 }
 
 /** Match the Payment Element to the storefront: brand teal, slate text, 8px radii. */

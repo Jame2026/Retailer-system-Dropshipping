@@ -2,6 +2,8 @@ import dotenv from 'dotenv';
 import path from 'node:path';
 import { defineConfig } from 'prisma/config';
 
+// The schema lives in prisma/schema/ as several files (the project caps any one
+// file at 250 lines); Prisma merges every .prisma file in that folder.
 // The Prisma CLI runs outside the app, so `config/env.ts` never executes.
 // Load the same .env and derive DATABASE_URL from the flat DB_* variables.
 dotenv.config({ path: path.resolve(__dirname, '.env') });
@@ -27,6 +29,9 @@ process.env.DATABASE_URL = url;
 process.env.DIRECT_URL = (process.env.DIRECT_URL || '').trim() || url;
 
 export default defineConfig({
-  schema: 'prisma/schema.prisma',
+  schema: 'prisma/schema',
+  // Named explicitly: with a schema *folder*, Prisma otherwise looks for
+  // migrations beside the folder and reports "no migration found".
+  migrations: { path: 'prisma/migrations' },
   datasource: { url },
 });

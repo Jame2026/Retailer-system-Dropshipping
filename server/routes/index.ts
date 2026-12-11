@@ -8,6 +8,8 @@ import reviewRoutes from './api/review.routes.js';
 import shippingRoutes from './api/shipping.routes.js';
 import savedProductRoutes from './api/savedProduct.routes.js';
 import notificationRoutes from './api/notification.routes.js';
+import paymentAdminRoutes from './api/paymentAdmin.routes.js';
+import paymentConfigRoutes from './api/paymentConfig.routes.js';
 import supplierWebhookRoutes from './webhooks/supplier.routes.js';
 import stripeWebhookRoutes from './webhooks/stripe.routes.js';
 import { apiLimiter } from '../middleware/rateLimit.js';
@@ -25,6 +27,9 @@ router.use('/api/coupons', couponRoutes);
 router.use('/api/reviews', reviewRoutes);
 router.use('/api/saved-products', savedProductRoutes);
 router.use('/api/notifications', notificationRoutes);
+// Public: the storefront asks which publishable key and currency to use (DS-37).
+router.use('/api/payments', paymentConfigRoutes);
+router.use('/api/admin/payments', paymentAdminRoutes);
 
 router.use('/webhooks/cj', supplierWebhookRoutes);
 router.use('/webhooks/stripe', stripeWebhookRoutes);

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CheckCircle2, Clock, XCircle, Loader2 } from 'lucide-react';
-import { getStripePromise } from '../../lib/stripe.js';
+import { getConfiguredStripe } from '../../lib/stripe.js';
 
 type Outcome = 'loading' | 'succeeded' | 'processing' | 'failed' | 'unknown';
 
@@ -38,11 +38,11 @@ export const PaymentReturnPage: React.FC = () => {
   const clientSecret = params.get('payment_intent_client_secret');
 
   useEffect(() => {
-    const stripePromise = getStripePromise();
-    if (!clientSecret || !stripePromise) {
+    if (!clientSecret) {
       setOutcome('unknown');
       return;
     }
+    const stripePromise = getConfiguredStripe();
 
     let cancelled = false;
     (async () => {

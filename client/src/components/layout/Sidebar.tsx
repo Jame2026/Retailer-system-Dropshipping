@@ -12,6 +12,7 @@ import {
   Settings,
   Inbox,
   KeyRound,
+  CreditCard,
 } from 'lucide-react';
 
 export interface SidebarProps {
@@ -27,6 +28,7 @@ const NAVIGATION_ITEMS = [
   { name: 'Freight', path: '/admin/shipping', icon: Truck },
   { name: 'Sourcing', path: '/admin/sourcing', icon: Layers },
   { name: 'Pricing Rules', path: '/admin/pricing', icon: TrendingUp },
+  { name: 'Payments', path: '/admin/payments', icon: CreditCard },
   { name: 'Settings', path: '/admin/settings', icon: Settings },
 ];
 
@@ -86,6 +88,14 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen = false, onClose })
         >
           <KeyRound className="w-3.5 h-3.5" />
           <span>Supplier Credentials</span>
+        </NavLink>
+        <NavLink
+          to="/admin/payments/settings"
+          onClick={onClose}
+          className="flex items-center gap-2 hover:text-primary transition-colors font-medium text-xs"
+        >
+          <CreditCard className="w-3.5 h-3.5" />
+          <span>Stripe Keys</span>
         </NavLink>
       </div>
     </>

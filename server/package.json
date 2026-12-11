@@ -23,7 +23,8 @@
     "test": "tsx --test tests/*.test.ts tests/e2e/*.test.ts",
     "type-check": "tsc --noEmit",
     "lint": "tsc --noEmit",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "payments:key": "node scripts/generatePaymentKey.mjs"
   },
   "dependencies": {
     "@prisma/client": "^6.4.1",

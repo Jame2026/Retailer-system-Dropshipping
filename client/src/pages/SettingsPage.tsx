@@ -26,9 +26,6 @@ export const SettingsPage: React.FC = () => {
   const [cjKeyConfigured, setCjKeyConfigured] = useState(false);
   const [cjKeyMasked, setCjKeyMasked] = useState('');
   const [cjEmail, setCjEmail] = useState('');
-  const [zendropKey, setZendropKey] = useState('');
-  const [zendropConfigured, setZendropConfigured] = useState(false);
-  const [zendropMasked, setZendropMasked] = useState('');
   const [balanceAlertThreshold, setBalanceAlertThreshold] = useState(100.0);
   const [saving, setSaving] = useState(false);
   const [applyingPricing, setApplyingPricing] = useState(false);
@@ -66,8 +63,6 @@ export const SettingsPage: React.FC = () => {
       if (r.cjEmail) setCjEmail(r.cjEmail);
       setCjKeyConfigured(Boolean(r.cjApiKeyConfigured));
       setCjKeyMasked(r.cjApiKeyMasked || '');
-      setZendropConfigured(Boolean(r.zendropKeyConfigured));
-      setZendropMasked(r.zendropKeyMasked || '');
     }).catch((err: any) => {
       setLoadError((prev) => prev || err?.message || 'Unable to load pricing configuration.');
     });
@@ -112,7 +107,6 @@ export const SettingsPage: React.FC = () => {
     lowBalanceThreshold: balanceAlertThreshold,
     cjEmail,
     ...(cjKey.trim() ? { cjApiKey: cjKey.trim() } : {}),
-    ...(zendropKey.trim() ? { zendropKey: zendropKey.trim() } : {}),
   });
 
   const handleSave = async () => {
@@ -121,7 +115,6 @@ export const SettingsPage: React.FC = () => {
       await catalogService.savePricingRules(buildPayload());
       if (isSuperadmin) await applySecurityChanges();
       if (cjKey.trim()) { setCjKeyConfigured(true); setCjKeyMasked(`••••${cjKey.trim().slice(-4)}`); setCjKey(''); }
-      if (zendropKey.trim()) { setZendropConfigured(true); setZendropMasked(`••••${zendropKey.trim().slice(-4)}`); setZendropKey(''); }
       window.dispatchEvent(new Event('voisen_cj_updated'));
       showToast('success', 'Settings Saved', 'All changes applied successfully.');
     } catch (err: any) {
@@ -166,8 +159,6 @@ export const SettingsPage: React.FC = () => {
           cjEmail={cjEmail} setCjEmail={setCjEmail} cjKey={cjKey} setCjKey={setCjKey}
           cjKeyConfigured={cjKeyConfigured} cjKeyMasked={cjKeyMasked}
           balanceAlertThreshold={balanceAlertThreshold} setBalanceAlertThreshold={setBalanceAlertThreshold}
-          zendropKey={zendropKey} setZendropKey={setZendropKey}
-          zendropConfigured={zendropConfigured} zendropMasked={zendropMasked}
         />
 
         <LoginSecurityCard
