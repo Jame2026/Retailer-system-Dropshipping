@@ -8,6 +8,7 @@ export function toProfile(user: {
   email: string;
   name: string;
   role: string;
+  tokenVersion?: number;
   avatarUrl?: string | null;
 }): AdminProfile {
   return {
@@ -15,6 +16,7 @@ export function toProfile(user: {
     email: user.email,
     name: user.name,
     role: user.role,
+    tokenVersion: user.tokenVersion ?? 0,
     avatarUrl: user.avatarUrl ?? null,
   };
 }

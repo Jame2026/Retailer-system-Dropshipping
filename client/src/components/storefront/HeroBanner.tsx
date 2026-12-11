@@ -1,7 +1,7 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { ArrowRight, ShieldCheck, Truck } from 'lucide-react';
-import { HOME_CATEGORIES } from './HomeCategoryBar.js';
+import { HOME_CATEGORIES, HomeCategoryOption } from './HomeCategoryBar.js';
 import { HeroSpotlightGrid } from './HeroSpotlightGrid.js';
 import { ProductItem } from './ProductCard.js';
 
@@ -11,6 +11,7 @@ export interface HeroBannerProps {
   selectedCategory?: string;
   onSelectCategory?: (id: string) => void;
   onExploreDeals?: () => void;
+  categories?: HomeCategoryOption[];
 }
 
 export const HeroBanner: React.FC<HeroBannerProps> = ({
@@ -19,6 +20,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   selectedCategory = '',
   onSelectCategory,
   onExploreDeals,
+  categories = HOME_CATEGORIES,
 }) => (
   <section className="bg-gradient-to-br from-[#f2faf8] via-white to-[#f8fafc] border-b border-slate-200">
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-11">
@@ -29,7 +31,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           </h1>
 
           <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-md">
-            Discover vetted home, tech, and wardrobe staples backed by live carrier tracking and a 6-hour cancellation guarantee.
+            Discover home, tech, and wardrobe essentials with clear pricing, order tracking, and a 6-hour cancellation window.
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -49,7 +51,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
           </div>
 
           <div className="pt-1 flex flex-wrap gap-1.5">
-            {HOME_CATEGORIES.slice(0, 5).map((cat) => {
+            {categories.slice(0, 5).map((cat) => {
               const active = selectedCategory === cat.id;
               return (
                 <button
@@ -73,7 +75,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               <ShieldCheck className="w-4 h-4 text-primary-dark" /> 6h Free Cancel
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <Truck className="w-4 h-4 text-primary-dark" /> Tracked Worldwide
+              <Truck className="w-4 h-4 text-primary-dark" /> Order Tracking
             </span>
           </div>
         </div>

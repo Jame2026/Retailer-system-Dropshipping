@@ -18,6 +18,7 @@ type Row = {
   role: string;
   passwordHash: string;
   isActive: boolean;
+  tokenVersion: number;
   avatarUrl: string | null;
   totpEnabled: boolean;
   totpSecret: string | null;
@@ -33,6 +34,7 @@ function seed(partial: Partial<Row> & { email: string; role: string }): Row {
     name: partial.email.split('@')[0],
     passwordHash: 'x',
     isActive: true,
+    tokenVersion: 0,
     avatarUrl: null,
     totpEnabled: false,
     totpSecret: null,
@@ -56,7 +58,13 @@ const fakeAdminUser = {
   async update({ where, data }: { where: { id: string }; data: Partial<Row> }) {
     const row = users.get(where.id);
     if (!row) throw new Error('not found');
-    Object.assign(row, data);
+    for (const [key, value] of Object.entries(data)) {
+      if (value && typeof value === 'object' && 'increment' in value) {
+        (row as any)[key] = ((row as any)[key] ?? 0) + Number((value as any).increment);
+      } else {
+        (row as any)[key] = value;
+      }
+    }
     return { ...row };
   },
   async findMany() {
@@ -71,7 +79,7 @@ let requireOtp = true;
 
 function tokenFor(row: Row): string {
   return jwt.sign(
-    { adminId: row.id, email: row.email, role: row.role, purpose: 'access' },
+    { adminId: row.id, email: row.email, role: row.role, tokenVersion: row.tokenVersion, purpose: 'access' },
     process.env.JWT_SECRET as string
   );
 }
@@ -175,6 +183,20 @@ describe('POST /api/auth/register (staff accounts)', () => {
   });
 });
 
+describe('POST /api/auth/logout', () => {
+  it('revokes the current token persistently and rejects it on the next request', async () => {
+    const staff = seed({ email: 'logout@example.com', role: 'operator' });
+    const token = tokenFor(staff);
+    const logout = await request.post('/api/auth/logout').set('Authorization', `Bearer ${token}`).send({});
+    assert.equal(logout.status, 200);
+    assert.equal(users.get(staff.id)?.tokenVersion, 1);
+    const stale = await request.get('/api/auth/me').set('Authorization', `Bearer ${token}`);
+    assert.equal(stale.status, 401);
+    const staleSetup = jwt.sign({ adminId: staff.id, email: staff.email, purpose: '2fa-setup', tokenVersion: 0 }, process.env.JWT_SECRET as string, { expiresIn: '15m' });
+    const setup = await request.post('/api/auth/2fa/setup').send({ setupToken: staleSetup });
+    assert.equal(setup.status, 401, 'logout also invalidates pending 2FA setup challenges');
+  });
+});
 describe('POST /api/auth/google', () => {
   it('provisions brand-new Google users as customers, never staff', async () => {
     const res = await request.post('/api/auth/google').send({ credential: 'fake' });

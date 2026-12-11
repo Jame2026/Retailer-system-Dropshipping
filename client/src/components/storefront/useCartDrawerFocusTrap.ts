@@ -10,9 +10,17 @@ export function useCartDrawerFocusTrap(
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
+    // Make the rest of the storefront genuinely inert while the modal is open.
+    const overlay = panelRef.current?.parentElement;
+    const background = overlay?.parentElement;
+    const opener = document.activeElement as HTMLElement | null;
+    const inertSiblings = Array.from(background?.children ?? [])
+      .filter((element): element is HTMLElement => element instanceof HTMLElement && element !== overlay)
+      .map((element) => ({ element, wasInert: element.inert }));
+    inertSiblings.forEach(({ element }) => { element.inert = true; });
+
     // aria-modal tells a screen reader the rest of the page is inert, so focus has to
     // actually behave that way: move it in, keep Tab inside, and hand it back on close.
-    const opener = document.activeElement as HTMLElement | null;
     const focusables = () =>
       Array.from(
         panelRef.current?.querySelectorAll<HTMLElement>(
@@ -45,6 +53,7 @@ export function useCartDrawerFocusTrap(
     window.addEventListener('keydown', onKey);
     return () => {
       document.body.style.overflow = prevOverflow;
+      inertSiblings.forEach(({ element, wasInert }) => { element.inert = wasInert; });
       window.removeEventListener('keydown', onKey);
       opener?.focus?.();
     };

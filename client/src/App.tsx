@@ -10,10 +10,10 @@ import { STORE_POLICY } from './config/storePolicy.js';
 
 // Eager: the shopping funnel itself. These are what a first visit paints, so putting
 // them behind a dynamic import would add a round trip to the page we most want fast.
-import { StorefrontLayout } from './components/layout/StorefrontLayout.js';
-import { StorefrontHomePage } from './pages/storefront/StorefrontHomePage.js';
-import { StorefrontCatalogPage } from './pages/storefront/StorefrontCatalogPage.js';
-import { StoreProductDetailPage } from './pages/storefront/StoreProductDetailPage.js';
+const StorefrontLayout = lazy(() => import('./components/layout/StorefrontLayout.js').then((m) => ({ default: m.StorefrontLayout })));
+const StorefrontHomePage = lazy(() => import('./pages/storefront/StorefrontHomePage.js').then((m) => ({ default: m.StorefrontHomePage })));
+const StorefrontCatalogPage = lazy(() => import('./pages/storefront/StorefrontCatalogPage.js').then((m) => ({ default: m.StorefrontCatalogPage })));
+const StoreProductDetailPage = lazy(() => import('./pages/storefront/StoreProductDetailPage.js').then((m) => ({ default: m.StoreProductDetailPage })));
 import { NotFoundPage } from './pages/storefront/NotFoundPage.js';
 
 // Lazy: everything a shopper does not need in order to browse and buy. The admin

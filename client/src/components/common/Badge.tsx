@@ -21,7 +21,7 @@ export const Badge: React.FC<BadgeProps> = ({
     return (
       <span
         className={clsx(
-          'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border transition-all duration-150 shadow-sm',
+          'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border transition-colors duration-150',
           config.bg,
           config.color,
           config.border,
@@ -36,7 +36,7 @@ export const Badge: React.FC<BadgeProps> = ({
 
   const customVariants = {
     default: 'bg-slate-100 text-slate-700 border-slate-200',
-    success: 'bg-teal-500/10 text-teal-600 border-teal-500/30',
+    success: 'bg-success/10 text-success border-success/30',
     warning: 'bg-amber-500/10 text-amber-600 border-amber-500/30',
     error: 'bg-rose-500/10 text-rose-600 border-rose-500/30',
     info: 'bg-primary-tint text-primary border-primary/25',
@@ -45,7 +45,7 @@ export const Badge: React.FC<BadgeProps> = ({
   return (
     <span
       className={clsx(
-        'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border shadow-sm',
+        'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border',
         customVariants[variant || 'default'],
         className
       )}

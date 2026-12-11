@@ -44,7 +44,10 @@ apiClient.interceptors.response.use(
       error.response?.data?.message ||
       error.message ||
       'An unexpected network error occurred';
-    return Promise.reject(new Error(message));
+    const normalizedError = new Error(message) as Error & { status?: number; code?: string };
+    normalizedError.status = error.response?.status;
+    normalizedError.code = error.code;
+    return Promise.reject(normalizedError);
   }
 );
 

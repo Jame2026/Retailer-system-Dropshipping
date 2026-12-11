@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useCart } from '../../context/CartContext.js';
 import { useSavedProducts } from '../../context/SavedProductsContext.js';
 import { formatCurrency, formatCategoryLabel } from '../../utils/formatCurrency.js';
+import { areAllVariantsOutOfStock } from '../../utils/productAvailability.js';
 import { buildCartPayload } from '../../utils/storeOrders.js';
 import { ShoppingBag, Eye, Heart, Check, Star } from 'lucide-react';
 import { StoreProductModal } from './StoreProductModal.js';
@@ -42,7 +43,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, viewMode = 'g
 
   useEffect(() => { setImgSrc(product.image); }, [product.image]);
 
-  const allVariantsOutOfStock = !!product.variants?.length && product.variants.every((variant) => typeof variant.inventory === 'number' && variant.inventory <= 0);
+  const allVariantsOutOfStock = areAllVariantsOutOfStock(product.variants);
 
   const discountPct = product.originalPrice && product.originalPrice > product.price
     ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)

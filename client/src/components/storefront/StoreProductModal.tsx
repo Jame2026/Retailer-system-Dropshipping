@@ -5,6 +5,7 @@ import { catalogService } from '../../services/catalogService.js';
 import { useCart } from '../../context/CartContext.js';
 import { useSavedProducts } from '../../context/SavedProductsContext.js';
 import { formatCurrency, formatCategoryLabel } from '../../utils/formatCurrency.js';
+import { isVariantOutOfStock } from '../../utils/productAvailability.js';
 import { FREE_SHIPPING_THRESHOLD } from '../../utils/storeOrders.js';
 import { ProductItem, ProductVariantOption } from './ProductCard.js';
 import { ProductPurchaseOptions } from './ProductPurchaseOptions.js';
@@ -94,7 +95,7 @@ export const StoreProductModal: React.FC<StoreProductModalProps> = ({ product, i
   });
 
   const handleAdd = (openDrawer: boolean) => {
-    if (loading || (typeof selectedVariant?.inventory === 'number' && selectedVariant.inventory <= 0)) return;
+    if (loading || isVariantOutOfStock(selectedVariant)) return;
     addToCart(buildCartPayload(), quantity, openDrawer);
     if (openDrawer) onClose();
     else {

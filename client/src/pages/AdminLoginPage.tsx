@@ -12,6 +12,7 @@ import { OtpStage } from '../components/auth/OtpStage.js';
 import { TwoFactorSetupStage } from '../components/auth/TwoFactorSetupStage.js';
 import { authService } from '../services/authService.js';
 import { Logo } from '../components/common/Logo.js';
+import { getSafeAdminRedirect } from '../utils/adminAccess.js';
 
 export const AdminLoginPage: React.FC = () => {
   const { user, login, logout, isAuthenticated, setSession } = useAuth();
@@ -20,7 +21,7 @@ export const AdminLoginPage: React.FC = () => {
   const location = useLocation();
 
   const handoff = (location.state ?? {}) as { from?: string; challenge?: LoginChallenge };
-  const from = handoff.from || '/admin';
+  const from = getSafeAdminRedirect(handoff.from);
 
   const [email, setEmail] = useState(import.meta.env.DEV ? 'battambangprogrammer@gmail.com' : '');
   const [password, setPassword] = useState(import.meta.env.DEV ? 'admin123' : '');
@@ -191,7 +192,7 @@ export const AdminLoginPage: React.FC = () => {
       </main>
 
       <footer className="py-5 text-center text-xs text-slate-500 border-t border-slate-200 bg-white">
-        <p>© {new Date().getFullYear()} Dropship Core · Store Operations</p>
+        <p>Â© {new Date().getFullYear()} Dropship Core Â· Store Operations</p>
       </footer>
     </div>
   );

@@ -33,6 +33,15 @@ export class AccountController {
     }
   }
 
+  async logout(req: AuthenticatedRequest, res: Response, next: NextFunction) {
+    try {
+      await prisma.adminUser.update({ where: { id: req.user!.adminId }, data: { tokenVersion: { increment: 1 } } });
+      logger.info({ adminId: req.user!.adminId }, 'Admin session revoked');
+      return res.status(200).json({ success: true, message: 'Session revoked successfully' });
+    } catch (error) {
+      return next(error);
+    }
+  }
   async changePassword(req: AuthenticatedRequest, res: Response, next: NextFunction) {
     try {
       const { currentPassword, newPassword } = changePasswordSchema.parse(req.body);
@@ -49,13 +58,13 @@ export class AccountController {
       }
 
       const passwordHash = await bcrypt.hash(newPassword, 10);
-      await prisma.adminUser.update({ where: { id: user.id }, data: { passwordHash } });
+      await prisma.adminUser.update({ where: { id: user.id }, data: { passwordHash, tokenVersion: { increment: 1 } } });
       invalidateProfileCache(user.id);
       logger.info({ email: user.email }, 'Admin password changed');
 
       return res.status(200).json({
         success: true,
-        message: 'Password updated. Existing sessions stay valid until they expire.',
+        message: 'Password updated. All existing sessions have been revoked. Please sign in again.',
       });
     } catch (error) {
       return next(error);

@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
 import { apiClient } from '../services/api.client.js';
 import { clearCachedProfile } from '../utils/profileCache.js';
 
@@ -51,6 +51,11 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     const verifySession = async () => {
       const savedToken = localStorage.getItem(TOKEN_KEY);
       if (!savedToken) {
+        if (localStorage.getItem(USER_KEY)) {
+          localStorage.removeItem(USER_KEY);
+          setUser(null);
+          clearCachedProfile();
+        }
         setIsLoading(false);
         return;
       }
@@ -58,13 +63,27 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         const response = await apiClient.get('/api/auth/me');
         const payload = unwrap(response.data);
         const fresh = (payload?.user ?? payload) as AdminUser | undefined;
-        if (!cancelled && fresh?.id) {
+        if (cancelled || localStorage.getItem(TOKEN_KEY) !== savedToken) return;
+        if (!fresh?.id || typeof fresh.email !== 'string' || typeof fresh.role !== 'string') {
+          setToken(null);
+          setUser(null);
+          localStorage.removeItem(TOKEN_KEY);
+          localStorage.removeItem(USER_KEY);
+          clearCachedProfile();
+          return;
+        }
+        if (!cancelled) {
           setUser(fresh);
           localStorage.setItem(USER_KEY, JSON.stringify(fresh));
         }
       } catch (err) {
-        console.warn('Session verification failed, logging out:', err);
-        if (!cancelled) logout();
+        const status = (err as { status?: number; response?: { status?: number } })?.status ?? (err as { response?: { status?: number } })?.response?.status;
+        if (!cancelled && localStorage.getItem(TOKEN_KEY) === savedToken && [401, 403, 404].includes(status || 0)) {
+          console.warn('Stored session is no longer valid; signing out.');
+          logout();
+        } else if (!cancelled && localStorage.getItem(TOKEN_KEY) === savedToken) {
+          console.warn('Could not verify the stored session because the service is unavailable; keeping the local session for now.', err);
+        }
       } finally {
         if (!cancelled) setIsLoading(false);
       }
@@ -76,13 +95,13 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   }, []);
 
-  const setSession = (email: string, authToken: string, authUser: AdminUser) => {
+  const setSession = useCallback((email: string, authToken: string, authUser: AdminUser) => {
     const next = { ...authUser, email: authUser.email || email };
     setToken(authToken);
     setUser(next);
     localStorage.setItem(TOKEN_KEY, authToken);
     localStorage.setItem(USER_KEY, JSON.stringify(next));
-  };
+  }, []);
 
   const login = async (
     email: string,
@@ -138,14 +157,33 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   };
 
-  const logout = () => {
+  const logout = useCallback(() => {
+    const activeToken = localStorage.getItem(TOKEN_KEY);
+    if (activeToken) {
+      void Promise.resolve(apiClient.post('/api/auth/logout', {}, { headers: { Authorization: `Bearer ${activeToken}` } })).catch((error) => {
+        console.warn('Server session revocation could not be confirmed; local session was cleared.', error);
+      });
+    }
     setToken(null);
     setUser(null);
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
 
     clearCachedProfile();
-  };
+  }, []);
+
+  useEffect(() => {
+    const syncSession = (event: StorageEvent) => {
+      if (event.key !== TOKEN_KEY && event.key !== USER_KEY && event.key !== null) return;
+      const nextToken = localStorage.getItem(TOKEN_KEY);
+      const nextUser = readStoredUser();
+      if (!nextToken || !nextUser) logout();
+      else { setToken(nextToken); setUser(nextUser); }
+      setIsLoading(false);
+    };
+    window.addEventListener('storage', syncSession);
+    return () => window.removeEventListener('storage', syncSession);
+  }, [logout]);
 
   return (
     <AuthContext.Provider

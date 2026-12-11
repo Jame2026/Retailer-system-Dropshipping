@@ -3,10 +3,12 @@ import { Card } from '../common/Card.js';
 import { Button } from '../common/Button.js';
 import { useNotification } from '../../context/NotificationContext.js';
 import { authService } from '../../services/authService.js';
+import { useAuth } from '../../context/AuthContext.js';
 import { Lock, KeyRound, Eye, EyeOff, Check, X } from 'lucide-react';
 
 export const ChangePasswordCard: React.FC = () => {
   const { showToast } = useNotification();
+  const { logout } = useAuth();
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -28,7 +30,8 @@ export const ChangePasswordCard: React.FC = () => {
     setChangingPassword(true);
     try {
       await authService.changePassword(currentPassword, newPassword);
-      showToast('success', 'Password updated', 'Use your new password the next time you sign in.');
+      showToast('success', 'Password updated', 'Please sign in again with your new password.');
+      logout();
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');

@@ -4,9 +4,9 @@ import { FREE_SHIPPING_THRESHOLD } from '../../utils/storeOrders.js';
 
 const ITEMS = [
   { icon: Truck, title: 'Free Shipping', desc: `On orders $${FREE_SHIPPING_THRESHOLD}+` },
-  { icon: ShieldCheck, title: '6h Protection', desc: 'Cancel anytime in hold' },
-  { icon: Award, title: 'Quality Checked', desc: 'Inspected before ship' },
-  { icon: Clock, title: 'Live Tracking', desc: 'Real-time updates' },
+  { icon: ShieldCheck, title: 'Order Protection', desc: '6-hour cancellation window' },
+  { icon: Award, title: 'Server Pricing', desc: 'Totals verified at checkout' },
+  { icon: Clock, title: 'Order Tracking', desc: 'Tracking updates as shipped' },
 ];
 
 export const HomeTrustBar: React.FC = () => (

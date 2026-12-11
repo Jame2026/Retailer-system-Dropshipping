@@ -9,19 +9,10 @@ export interface CategorySidebarProps {
   onSelectMaxPricePreset?: (price: number) => void;
   onResetFilters: () => void;
   categoriesList?: Array<{ name: string; count: number; id?: string }>;
+  loading?: boolean;
 }
 
-const DEFAULT_CATS = [
-  { name: 'All Categories', count: 0, id: '' },
-  { name: "Women's Clothing", count: 0, id: '2FE8A083-5E7B-4179-896D-561EA116F730' },
-  { name: "Men's Clothing", count: 0, id: 'B8302697-CF47-4211-9BD0-DFE8995AEB30' },
-  { name: 'Jewelry & Watches', count: 0, id: '2837816E-2FEA-4455-845C-6F40C6D70D1E' },
-  { name: 'Bags & Shoes', count: 0, id: '2415A90C-5D7B-4CC7-BA8C-C0949F9FF5D8' },
-  { name: 'Consumer Electronics', count: 0, id: 'D9E66BF8-4E81-4CAB-A425-AEDEC5FBFBF2' },
-  { name: 'Sports & Outdoors', count: 0, id: '4B397425-26C1-4D0E-B6D2-96B0B03689DB' },
-  { name: 'Home & Garden', count: 0, id: '52FC6CA5-669B-4D0B-B1AC-415675931399' },
-  { name: 'Pet Supplies', count: 0, id: '2409110611570657700' },
-];
+
 
 const PRICE_PRESETS = [
   { label: 'Any', value: 300 },
@@ -32,9 +23,9 @@ const PRICE_PRESETS = [
 
 export const CategorySidebar: React.FC<CategorySidebarProps> = ({
   selectedCategory, onSelectCategory, maxPrice, onChangeMaxPrice,
-  onSelectMaxPricePreset, onResetFilters, categoriesList,
+  onSelectMaxPricePreset, onResetFilters, categoriesList, loading = false,
 }) => {
-  const categories = categoriesList?.length ? categoriesList : DEFAULT_CATS;
+  const categories = categoriesList?.length ? categoriesList : [{ name: 'All Categories', count: 0, id: '' }];
 
   return (
     <aside className="w-full lg:w-60 shrink-0 space-y-5 bg-white p-4 rounded-xl border border-slate-200 text-slate-800">
@@ -50,7 +41,11 @@ export const CategorySidebar: React.FC<CategorySidebarProps> = ({
 
       <div className="space-y-1">
         <p className="text-xs font-bold uppercase tracking-wider text-slate-600 pb-1 border-b border-slate-100">Categories</p>
-        {categories.map((cat) => {
+        {loading ? (
+          <div className="space-y-2 py-2" aria-label="Loading categories">
+            {[1, 2, 3, 4].map((item) => <div key={item} className="h-7 rounded-md bg-slate-100 animate-pulse" />)}
+          </div>
+        ) : categories.map((cat) => {
           const active = (selectedCategory === '' && cat.name === 'All Categories')
             || selectedCategory === cat.name
             || (Boolean(cat.id) && selectedCategory === cat.id);

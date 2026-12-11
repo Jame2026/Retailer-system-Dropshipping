@@ -1,18 +1,9 @@
 import { apiClient } from '../services/api.client.js';
 import { buildCheckoutFingerprint } from './checkoutFingerprint.js';
 import { CartItem } from '../context/CartContext.js';
-
-export interface CustomerShippingInfo {
-  name: string;
-  email: string;
-  phone: string;
-  address1: string;
-  address2?: string;
-  city: string;
-  province: string;
-  zip: string;
-  countryCode: string;
-}
+import { CustomerShippingInfo, EMPTY_SHIPPING_INFO, normalizeShippingInfo, validateShippingInfo as validateShippingDetails } from './shippingInfo.js';
+export type { CustomerShippingInfo } from './shippingInfo.js';
+export { EMPTY_SHIPPING_INFO } from './shippingInfo.js';
 
 /**
  * Display copy only — mirrors FREE_SHIPPING_THRESHOLD_CENTS / STANDARD_SHIPPING_FEE_CENTS in
@@ -25,49 +16,27 @@ export const STANDARD_SHIPPING_FEE = 4.99;
 const SHIPPING_KEY = 'voisen_shipping_info';
 export const PENDING_ORDER_STORAGE_KEY = 'voisen_pending_payment_order';
 
-export const EMPTY_SHIPPING_INFO: CustomerShippingInfo = {
-  name: '',
-  email: '',
-  phone: '',
-  address1: '',
-  address2: '',
-  city: '',
-  province: '',
-  zip: '',
-  countryCode: 'US',
-};
-
 export function loadSavedShippingInfo(): CustomerShippingInfo {
   try {
     const raw = localStorage.getItem(SHIPPING_KEY);
-    if (raw) return { ...EMPTY_SHIPPING_INFO, ...JSON.parse(raw) };
+    if (raw) return normalizeShippingInfo(JSON.parse(raw));
   } catch {
     // Ignore storage errors
   }
-  return EMPTY_SHIPPING_INFO;
+  return { ...EMPTY_SHIPPING_INFO };
 }
 
 export function saveShippingInfo(info: CustomerShippingInfo): void {
   try {
-    localStorage.setItem(SHIPPING_KEY, JSON.stringify(info));
+    localStorage.setItem(SHIPPING_KEY, JSON.stringify(normalizeShippingInfo(info)));
   } catch {
     // Ignore storage errors
   }
 }
 
 export function validateShippingInfo(shipping: CustomerShippingInfo): string | null {
-  if (!shipping.name.trim()) return 'Please enter your full name.';
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(shipping.email.trim())) return 'Please enter a valid email address.';
-  if (!shipping.address1.trim()) return 'Please enter your street address.';
-  if (!shipping.city.trim() || !shipping.province.trim()) {
-    return 'Please complete city and state/province.';
-  }
-  if (shipping.zip.trim().length < 3) {
-    return 'Please enter a valid ZIP/postal code (at least 3 characters).';
-  }
-  return null;
+  return validateShippingDetails(shipping);
 }
-
 /**
  * Place an order (DS-13/DS-14).
  *
@@ -84,7 +53,8 @@ export interface PendingStoreOrder {
 export async function submitCustomerOrder(params: {
   cart: CartItem[]; shipping: CustomerShippingInfo; customerId?: string | null; pricedCart: PricedCart;
 }): Promise<PendingStoreOrder> {
-  const { cart, shipping, customerId, pricedCart } = params;
+  const { cart, customerId, pricedCart } = params;
+  const shipping = normalizeShippingInfo(params.shipping);
   saveShippingInfo(shipping);
   const pendingKey = PENDING_ORDER_STORAGE_KEY;
   const checkoutFingerprint = buildCheckoutFingerprint(cart, shipping, customerId, pricedCart);

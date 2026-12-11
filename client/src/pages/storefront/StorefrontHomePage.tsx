@@ -5,7 +5,7 @@ import { StoreHeader } from '../../components/storefront/StoreHeader.js';
 import { StoreFooter } from '../../components/storefront/StoreFooter.js';
 import { HeroBanner } from '../../components/storefront/HeroBanner.js';
 import { HomeTrustBar } from '../../components/storefront/HomeTrustBar.js';
-import { HOME_CATEGORIES, HomeCategoryBar } from '../../components/storefront/HomeCategoryBar.js';
+import { HomeCategoryBar, HomeCategoryOption } from '../../components/storefront/HomeCategoryBar.js';
 import { ProductCard, ProductItem } from '../../components/storefront/ProductCard.js';
 import { TrendingSection } from '../../components/storefront/TrendingSection.js';
 import { FloatingActions } from '../../components/storefront/FloatingActions.js';
@@ -15,9 +15,15 @@ import { ErrorState } from '../../components/common/ErrorState.js';
 import { CartDrawer } from '../../components/storefront/CartDrawer.js';
 import { catalogService } from '../../services/catalogService.js';
 import { useStorefrontLayout } from '../../components/layout/StorefrontLayout.js';
+import { useStorefrontMeta } from '../../hooks/useStorefrontMeta.js';
 
 export const StorefrontHomePage: React.FC = () => {
   const { isInsideStorefrontLayout } = useStorefrontLayout();
+  const { data: storeMeta, error: metaError, retry: retryMeta, isFetching: metaRefreshing } = useStorefrontMeta();
+  const homeCategories: HomeCategoryOption[] = [
+    { label: 'All', id: '' },
+    ...(storeMeta?.categories || []).filter((category) => !!category.id).map((category) => ({ label: category.name, id: category.id as string })),
+  ];
   const [heroProducts, setHeroProducts] = useState<ProductItem[]>([]);
   const [products, setProducts] = useState<ProductItem[]>([]);
   const [totalAvailable, setTotalAvailable] = useState<number>(0);
@@ -61,7 +67,7 @@ export const StorefrontHomePage: React.FC = () => {
 
   const activeCategoryLabel =
     selectedCategory
-      ? HOME_CATEGORIES.find((c) => c.id === selectedCategory)?.label || 'Featured Products'
+      ? homeCategories.find((c) => c.id === selectedCategory)?.label || 'Featured Products'
       : 'Featured Products';
 
   const shopParams = new URLSearchParams();
@@ -73,6 +79,7 @@ export const StorefrontHomePage: React.FC = () => {
     <main className="flex-1 bg-white">
       <HeroBanner
         featuredProducts={heroProducts.length > 0 ? heroProducts : products.slice(0, 3)}
+        categories={homeCategories}
         loadingFeatured={loading}
         selectedCategory={selectedCategory}
         onSelectCategory={setSelectedCategory}
@@ -100,7 +107,18 @@ export const StorefrontHomePage: React.FC = () => {
           </NavLink>
         </div>
 
+        {metaError && (
+          <ErrorState
+            variant="banner"
+            title="Category data unavailable"
+            message="Some category shortcuts may be missing. You can still browse all products."
+            onRetry={retryMeta}
+            isRetrying={metaRefreshing}
+          />
+        )}
+
         <HomeCategoryBar
+          categories={homeCategories}
           selectedCategory={selectedCategory}
           onSelectCategory={setSelectedCategory}
           maxPrice={maxPrice}

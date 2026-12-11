@@ -51,6 +51,8 @@
 
 - [x] **Resolved `main` → `development` merge conflicts (2026-12-09)** — the in-progress merge of `main` (`ef95ca5`) into `development` had 4 unresolved dashboard conflicts left in a broken half-merged state (duplicate `PlatformHealthCard` import, undefined `DashboardKpiRow`/`shippedCount`, an unbalanced `</div>` in `PlatformHealthCard`, and both dashboard layouts concatenated). Resolved in favour of `main`'s interactive real-data dashboard for `DashboardPage.tsx`, `OverviewSplineChart.tsx`, `PlatformHealthCard.tsx`, and `RecentOrdersTable.tsx`, because `main`'s commits are newer than `development`'s `d8c753d` and only `main`'s `useOrders`/`order.query.ts` supply the `dailyOrderEvents`/`countryStats` the page consumes. `development`'s compact `try/catch` formatting was kept in `DashboardPage.tsx`. Verified: `type-check` clean, `lines` exit 0, **87/87 tests pass**, `build` succeeds.
 
+- [x] **Repeated CJ webhooks ignored, DS-40 (2026-12-10)** — `server/controllers/webhook.controller.ts` now saves a `webhook_events` row (`provider=cj`, key `type:messageType:messageId`, helper `server/services/webhook.dedupe.ts`) after the signature check and answers 200 without doing anything on a repeat; a failed handler releases the row. CJ docs: `messageId` is the idempotency key, failed pushes are never retried by CJ, reply within 3s, so `trackingSync.job.ts` is the safety net. Verified: `server/tests/cjWebhookDedupe.test.ts` (7), 156 server tests pass, `type-check` clean.
+
 ## Backlog / Next Candidates
 
 - [ ] Check `origin/development` and feature branches before merging or deploying new features.

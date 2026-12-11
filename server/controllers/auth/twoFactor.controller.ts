@@ -38,8 +38,8 @@ export class TwoFactorController {
       }
 
       const user = await getActiveUser(payload.adminId);
-      if (!user) {
-        return res.status(401).json({ success: false, error: 'Account unavailable' });
+      if (!user || (payload.tokenVersion ?? 0) !== (user.tokenVersion ?? 0)) {
+        return res.status(401).json({ success: false, error: 'Account or setup session is no longer valid' });
       }
       if (user.totpEnabled) {
         return res.status(409).json({ success: false, error: ALREADY_ENABLED });
@@ -76,8 +76,8 @@ export class TwoFactorController {
       }
 
       const user = await getActiveUser(payload.adminId);
-      if (!user) {
-        return res.status(401).json({ success: false, error: 'Account unavailable' });
+      if (!user || (payload.tokenVersion ?? 0) !== (user.tokenVersion ?? 0)) {
+        return res.status(401).json({ success: false, error: 'Account or setup session is no longer valid' });
       }
       if (user.totpEnabled) {
         return res.status(409).json({ success: false, error: ALREADY_ENABLED });

@@ -7,6 +7,7 @@ export interface AdminProfile {
   email: string;
   name: string;
   role: string;
+  tokenVersion?: number;
 
   avatarUrl?: string | null;
 }
@@ -17,24 +18,25 @@ export interface PurposePayload {
   adminId: string;
   email: string;
   purpose: TokenPurpose;
+  tokenVersion?: number;
 }
 
 export function signAccessToken(profile: AdminProfile): string {
   const options: SignOptions = { expiresIn: env.JWT_EXPIRES_IN as SignOptions['expiresIn'] };
   return jwt.sign(
-    { adminId: profile.id, email: profile.email, role: profile.role, purpose: 'access' },
+    { adminId: profile.id, email: profile.email, role: profile.role, tokenVersion: profile.tokenVersion ?? 0, purpose: 'access' },
     env.JWT_SECRET,
     options
   );
 }
 
 export async function signPurposeToken(
-  user: { id: string; email: string },
+  user: { id: string; email: string; tokenVersion?: number },
   purpose: TokenPurpose
 ): Promise<string> {
   const settings = await settingsService.getAll();
   const ttlMinutes = purpose === 'otp' ? settings['auth.otpSessionTtlMinutes'] : 15;
-  return jwt.sign({ adminId: user.id, email: user.email, purpose }, env.JWT_SECRET, {
+  return jwt.sign({ adminId: user.id, email: user.email, tokenVersion: user.tokenVersion ?? 0, purpose }, env.JWT_SECRET, {
     expiresIn: `${ttlMinutes}m`,
   });
 }

@@ -8,6 +8,7 @@ export interface AdminAuthPayload {
   adminId: string;
   email: string;
   role: string;
+  tokenVersion?: number;
 }
 
 export interface AuthenticatedRequest extends Request {
@@ -16,29 +17,11 @@ export interface AuthenticatedRequest extends Request {
 
 const STAFF_ROLES = new Set(['superadmin', 'operator', 'support']);
 
-// ── Active-account check ──
-// A valid token is not enough: the account must still exist and be active.
-// Cached briefly so a busy API does not query the database on every request.
-const ACTIVE_USER_TTL_MS = env.NODE_ENV === 'test' ? 0 : 30_000;
-const ACTIVE_USER_MAX = 1000;
-type ActiveUser = { email: string; role: string } | null;
-const activeUserCache = new Map<string, { expires: number; user: ActiveUser }>();
-
+// Read account state on every request so revocation and role changes apply across instances.
+type ActiveUser = { email: string; role: string; tokenVersion: number } | null;
 async function lookupActiveUser(id: string): Promise<ActiveUser> {
-  const hit = activeUserCache.get(id);
-  if (hit && hit.expires > Date.now()) return hit.user;
   const row = await getActiveUser(id);
-  const user = row ? { email: row.email, role: row.role } : null;
-  if (ACTIVE_USER_TTL_MS > 0) {
-    if (activeUserCache.size >= ACTIVE_USER_MAX) activeUserCache.clear();
-    activeUserCache.set(id, { expires: Date.now() + ACTIVE_USER_TTL_MS, user });
-  }
-  return user;
-}
-
-/** Call after disabling an account or changing its role so the change applies at once. */
-export function forgetActiveUser(id: string) {
-  activeUserCache.delete(id);
+  return row ? { email: row.email, role: row.role, tokenVersion: row.tokenVersion ?? 0 } : null;
 }
 
 export function isStaffRole(role?: string): boolean {
@@ -72,13 +55,10 @@ export async function authAdmin(req: AuthenticatedRequest, res: Response, next: 
       });
     }
     const current = await lookupActiveUser(decoded.adminId);
-    if (!current) {
-      return res.status(401).json({
-        success: false,
-        error: 'This account is disabled or no longer exists.',
-      });
+    if (!current || (decoded.tokenVersion ?? 0) !== current.tokenVersion) {
+      return res.status(401).json({ success: false, error: 'This session is no longer valid. Please log in again.' });
     }
-    req.user = { adminId: decoded.adminId, email: current.email, role: current.role };
+    req.user = { adminId: decoded.adminId, email: current.email, role: current.role, tokenVersion: current.tokenVersion };
     return next();
   } catch (error) {
     if (!(error instanceof jwt.JsonWebTokenError)) return next(error);
@@ -97,7 +77,7 @@ export async function optionalAuth(req: AuthenticatedRequest, _res: Response, ne
       const decoded = decodeAccessToken(authHeader.split(' ')[1]);
       const current = decoded ? await lookupActiveUser(decoded.adminId) : null;
       if (decoded && current) {
-        req.user = { adminId: decoded.adminId, email: current.email, role: current.role };
+        if ((decoded.tokenVersion ?? 0) === current.tokenVersion) req.user = { adminId: decoded.adminId, email: current.email, role: current.role, tokenVersion: current.tokenVersion };
       }
     } catch {
       // Proceed as anonymous guest when optional token is invalid

@@ -57,6 +57,8 @@ export class AuthController {
           adminId: user.id,
           email: user.email,
           role: user.role,
+          tokenVersion: user.tokenVersion ?? 0,
+          purpose: 'access',
         },
         env.JWT_SECRET,
         { expiresIn: '7d' }

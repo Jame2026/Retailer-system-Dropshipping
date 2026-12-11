@@ -224,6 +224,7 @@ model AdminUser {
   name         String
   role         String    @default("operator")
   isActive     Boolean   @default(true)
+  tokenVersion Int       @default(0)
 
   totpSecret   String?
   totpEnabled  Boolean   @default(false)

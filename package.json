@@ -9,7 +9,7 @@
     "build": "npm run build --prefix server && npm run build --prefix client",
     "install:all": "npm install && npm install --prefix server && npm install --prefix client",
     "start": "concurrently -k -p \"[{name}]\" -n \"SERVER,CLIENT,WORKER\" -c \"blue.bold,cyan.bold,magenta.bold\" \"npm start --prefix server\" \"npm run preview --prefix client\" \"npm run worker --prefix server\"",
-    "test": "npm test --prefix server && npm run test:storefront",
+    "test": "npm test --prefix server && npm run test:storefront && npm run test:interaction --prefix client",
     "type-check": "npm run type-check --prefix server && npm run type-check --prefix client",
     "lint": "npm run lint --prefix server && npm run lint --prefix client",
     "lines": "node scripts/count-lines.mjs",

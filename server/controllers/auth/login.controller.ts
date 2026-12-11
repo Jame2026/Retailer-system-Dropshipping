@@ -109,8 +109,8 @@ export class LoginController {
       }
 
       const user = await getActiveUser(payload.adminId);
-      if (!user) {
-        return res.status(401).json({ success: false, error: 'Account unavailable' });
+      if (!user || (payload.tokenVersion ?? 0) !== (user.tokenVersion ?? 0)) {
+        return res.status(401).json({ success: false, error: 'Account or sign-in session is no longer valid' });
       }
 
       if (!(await verifyOtpCode(user, otp))) {

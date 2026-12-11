@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowUpRight, Check, Eye, ShieldCheck, ShoppingBag, Star } from 'lucide-react';
 import { useCart } from '../../context/CartContext.js';
 import { formatCurrency, formatCategoryLabel } from '../../utils/formatCurrency.js';
+import { areAllVariantsOutOfStock } from '../../utils/productAvailability.js';
 import { buildCartPayload } from '../../utils/storeOrders.js';
 import { ProductItem } from './ProductCard.js';
 import { StoreProductModal } from './StoreProductModal.js';
@@ -57,6 +58,7 @@ export const HeroSpotlightGrid: React.FC<HeroSpotlightGridProps> = ({ featuredPr
   const activeItem = featuredProducts[activeIndex] || featuredProducts[0];
   const discount = getDiscount(activeItem);
   const isAdded = addedId === activeItem.id;
+  const allVariantsOutOfStock = areAllVariantsOutOfStock(activeItem.variants);
 
   const handleQuickAdd = (item: ProductItem) => {
     if (item.variants && item.variants.length > 1) {
@@ -124,7 +126,7 @@ export const HeroSpotlightGrid: React.FC<HeroSpotlightGridProps> = ({ featuredPr
 
               <p className="text-xs text-slate-500 flex items-center gap-1.5">
                 <ShieldCheck className="w-3.5 h-3.5 text-primary-dark shrink-0" />
-                In stock · Tracked dispatch · 6h protection
+                {allVariantsOutOfStock ? 'Out of stock' : activeItem.variants?.length ? 'Availability varies by option' : 'Standard product'} · Tracking updates · 6h protection
               </p>
             </div>
 
@@ -144,13 +146,10 @@ export const HeroSpotlightGrid: React.FC<HeroSpotlightGridProps> = ({ featuredPr
                 <button
                   type="button"
                   onClick={() => handleQuickAdd(activeItem)}
-                  className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors shadow-sm ${
-                    isAdded
-                      ? 'bg-primary-dark text-white'
-                      : 'bg-primary hover:bg-primary-dark text-white'
-                  }`}
+                  disabled={allVariantsOutOfStock}
+                  className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors shadow-sm disabled:opacity-60 disabled:cursor-not-allowed ${allVariantsOutOfStock ? 'bg-slate-100 text-slate-500 border border-slate-200' : isAdded ? 'bg-primary-dark text-white' : 'bg-primary hover:bg-primary-dark text-white'}`}
                 >
-                  {isAdded ? <><Check className="w-4 h-4" /> Added to Cart</> : <><ShoppingBag className="w-4 h-4" /> Add to Cart</>}
+                  {allVariantsOutOfStock ? 'Out of Stock' : isAdded ? <><Check className="w-4 h-4" /> Added to Cart</> : <><ShoppingBag className="w-4 h-4" /> Add to Cart</>}
                 </button>
                 <Link
                   to={`/shop/${activeItem.id}`}

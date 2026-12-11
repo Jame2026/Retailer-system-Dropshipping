@@ -44,7 +44,7 @@ export const StoreMobileNav: React.FC<StoreMobileNavProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="md:hidden bg-white border-b border-slate-200 p-4 space-y-3 shadow-lg animate-fade-in">
+    <nav id="store-mobile-nav" aria-label="Mobile navigation" className="md:hidden bg-white border-b border-slate-200 p-4 space-y-3 shadow-lg animate-fade-in max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain">
       <form
         onSubmit={(e) => {
           onSearchSubmit(e);
@@ -132,6 +132,6 @@ export const StoreMobileNav: React.FC<StoreMobileNavProps> = ({
           </div>
         )}
       </div>
-    </div>
+    </nav>
   );
 };

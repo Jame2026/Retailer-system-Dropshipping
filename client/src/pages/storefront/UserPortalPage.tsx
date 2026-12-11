@@ -19,7 +19,7 @@ import { Heart, Search, ShoppingBag, Sparkles, Package, User, RefreshCw, RotateC
 type PortalTab = 'saved' | 'orders' | 'buy-again' | 'explore' | 'profile';
 
 export const UserPortalPage: React.FC = () => {
-  const { savedProducts, clearSavedProducts, totalSaved } = useSavedProducts();
+  const { savedProducts, clearSavedProducts, totalSaved, loadingSaved, savedProductsError, retrySavedProducts } = useSavedProducts();
   const { addToCart, totalItems: totalCartItems } = useCart();
   const { user, isAuthenticated } = useAuth();
   const { showToast } = useNotification();
@@ -143,17 +143,24 @@ export const UserPortalPage: React.FC = () => {
                 Sign In
               </NavLink>
             </div>
-          ) : filteredSaved.length > 0 ? (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
-              {filteredSaved.map((product) => <SavedProductCard key={product.id || product.sku} product={product} />)}
-            </div>
           ) : (
-            <div className="py-16 text-center rounded-xl border border-slate-200 bg-white p-8 space-y-3">
-              <Heart className="w-8 h-8 text-slate-600 mx-auto" />
-              <h3 className="text-sm font-bold text-slate-900">{searchQuery ? 'No matching items' : 'No saved items yet'}</h3>
-              <NavLink to="/shop" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary hover:bg-primary-dark text-white font-semibold text-xs">
-                <ShoppingBag className="w-3.5 h-3.5" /> Browse Shop
-              </NavLink>
+            <div className="space-y-4">
+              {savedProductsError && <ErrorState variant="banner" title="Saved Items Sync Issue" message={savedProductsError} onRetry={retrySavedProducts} isRetrying={loadingSaved} />}
+              {loadingSaved && savedProducts.length === 0 ? (
+                <ProductGridSkeleton count={4} className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5" />
+              ) : savedProductsError && savedProducts.length === 0 ? null : filteredSaved.length > 0 ? (
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
+                  {filteredSaved.map((product) => <SavedProductCard key={product.id || product.sku} product={product} />)}
+                </div>
+              ) : (
+                <div className="py-16 text-center rounded-xl border border-slate-200 bg-white p-8 space-y-3">
+                  <Heart className="w-8 h-8 text-slate-600 mx-auto" />
+                  <h3 className="text-sm font-bold text-slate-900">{searchQuery ? 'No matching items' : 'No saved items yet'}</h3>
+                  <NavLink to="/shop" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary hover:bg-primary-dark text-white font-semibold text-xs">
+                    <ShoppingBag className="w-3.5 h-3.5" /> Browse Shop
+                  </NavLink>
+                </div>
+              )}
             </div>
           )
         ) : (

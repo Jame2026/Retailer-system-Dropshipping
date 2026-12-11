@@ -2,7 +2,8 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ProductItem } from '../components/storefront/ProductCard.js';
-import { catalogService, StorefrontMeta } from '../services/catalogService.js';
+import { catalogService } from '../services/catalogService.js';
+import { useStorefrontMeta } from './useStorefrontMeta.js';
 import { queryKeys } from '../query/queryKeys.js';
 import { parseStorefrontQueryParams, STOREFRONT_SORT_OPTIONS, StorefrontSortOption } from '../utils/storefrontQueryParams.js';
 
@@ -42,11 +43,7 @@ export function useStorefrontCatalog() {
     limit: pageSize,
   };
 
-  const { data: meta = { categories: [], brands: [], totalProducts: 0 }, isLoading: metaLoading } = useQuery<StorefrontMeta>({
-    queryKey: queryKeys.catalog.storefrontMeta,
-    queryFn: () => catalogService.getStorefrontMeta(),
-    staleTime: 5 * 60_000,
-  });
+  const { data: meta = { categories: [], brands: [], totalProducts: 0 }, isLoading: metaLoading, isFetching: metaRefreshing, error: metaQueryError, retry: retryMeta } = useStorefrontMeta();
 
   const forceRefreshRef = useRef(false);
 
@@ -94,6 +91,10 @@ export function useStorefrontCatalog() {
     viewMode,
     products,
     meta,
+    metaLoading,
+    metaRefreshing,
+    metaError: (metaQueryError as Error | null)?.message ?? null,
+    retryMeta,
     loading,
     isRefreshing,
     error,

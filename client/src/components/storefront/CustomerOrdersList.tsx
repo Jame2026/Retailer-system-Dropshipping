@@ -9,6 +9,7 @@ import { useNotification } from '../../context/NotificationContext.js';
 import { ConfirmDialog } from '../common/ConfirmDialog.js';
 import { ErrorState } from '../common/ErrorState.js';
 import { CustomerOrderCard, LiveOrder, LiveOrderItem } from './CustomerOrderCard.js';
+import { findReorderMatch, matchesCustomerOrderStatus, parseCustomerOrders } from '../../utils/customerPortal.js';
 
 const ORDER_FILTERS = [
   { id: 'ALL', label: 'All' },
@@ -17,6 +18,8 @@ const ORDER_FILTERS = [
   { id: 'IN_PROGRESS', label: 'In Progress' },
   { id: 'SHIPPED', label: 'Shipped' },
   { id: 'DELIVERED', label: 'Delivered' },
+  { id: 'NEEDS_ATTENTION', label: 'Needs Attention' },
+  { id: 'REFUNDED', label: 'Refunded' },
   { id: 'CANCELLED', label: 'Cancelled' },
 ] as const;
 
@@ -39,7 +42,7 @@ export const CustomerOrdersList: React.FC = () => {
     setError('');
     try {
       const res = await apiClient.get('/api/orders/my');
-      setOrders(res.data?.data?.orders || []);
+      setOrders(parseCustomerOrders(res.data?.data));
     } catch (err: any) {
       setError(err?.message || 'Could not fetch your orders.');
     } finally {
@@ -54,11 +57,7 @@ export const CustomerOrdersList: React.FC = () => {
   const filteredOrders = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
     return orders.filter((order) => {
-      if (statusFilter === 'IN_PROGRESS') {
-        if (!['PROCESSING', 'HOLD_EXPIRED', 'DISPATCHED_TO_SUPPLIER', 'SUPPLIER_PROCESSING'].includes(order.status)) return false;
-      } else if (statusFilter !== 'ALL' && order.status !== statusFilter) {
-        return false;
-      }
+      if (!matchesCustomerOrderStatus(order.status, statusFilter)) return false;
       if (!q) return true;
       return (
         order.orderNumber.toLowerCase().includes(q) ||
@@ -100,13 +99,7 @@ export const CustomerOrdersList: React.FC = () => {
     setReorderingKey(`item:${orderId}:${idx}`);
     try {
       const result = await reorderService.reorderOrder(orderId);
-      const match =
-        result.items.find(
-          (r) =>
-            (item.externalVariantId && r.variantId === item.externalVariantId) ||
-            (item.storeSku && r.sku === item.storeSku) ||
-            r.title === item.title
-        ) || result.items[idx];
+      const match = findReorderMatch(result.items, item);
       if (!match) throw new Error('Item is no longer available.');
       addToCart(match, Math.max(1, item.quantity), true);
       showToast('success', 'Added to Cart', `${match.title} is ready for checkout.`);
@@ -185,7 +178,7 @@ export const CustomerOrdersList: React.FC = () => {
             <ShoppingBag className="w-3.5 h-3.5" /> Browse Shop
           </NavLink>
         </div>
-      ) : filteredOrders.length === 0 ? (
+      ) : orders.length === 0 && error ? null : filteredOrders.length === 0 ? (
         <div className="py-10 text-center rounded-xl border border-slate-200 bg-white p-6 space-y-2">
           <p className="text-sm font-semibold text-slate-700">No matching orders found</p>
           <button type="button" onClick={() => { setStatusFilter('ALL'); setSearchTerm(''); }} className="text-xs font-semibold text-primary-dark hover:underline">

@@ -31,6 +31,10 @@ export const StoreHeader: React.FC = () => {
     setSearchTerm(params.get('search') || '');
   }, [location.search]);
 
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [location.pathname, location.search]);
+
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = searchTerm.trim();
@@ -136,6 +140,7 @@ export const StoreHeader: React.FC = () => {
             onClick={() => setMobileMenuOpen((v) => !v)}
             aria-label="Toggle navigation menu"
             aria-expanded={mobileMenuOpen}
+            aria-controls="store-mobile-nav"
             className="md:hidden p-2 text-slate-600 hover:text-primary-dark rounded-lg hover:bg-slate-100 transition-colors"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}

@@ -24,6 +24,7 @@ Status key: `[ ]` to do · `[~]` in progress · `[x]` done · `[!]` blocked
 >
 > **Worked on 2026-12-09:** DS-13 and DS-14 (see those entries). After: 107 tests pass, typecheck clean.
 > **Worked on 2026-12-10 (backend review):** DS-37, DS-38, DS-39 (see "Added during the backend review"). After: 125 tests pass, server typecheck clean, 0 production vulnerabilities.
+> **Worked on 2026-12-10 (DS-40):** repeated CJ webhooks are now ignored (see DS-40). After: 156 server tests pass, server typecheck clean.
 > **Worked on 2026-12-10 (storefront Phase 1):** checkout now uses local demo payment only, server cart pricing gates checkout, pending-order reuse is fingerprinted, and payment policy claims are corrected. `npm test` covers 149 server tests + 8 storefront regression tests; root type-check, lint script, and production build pass.
 
 ---
@@ -254,9 +255,11 @@ Status key: `[ ]` to do · `[~]` in progress · `[x]` done · `[!]` blocked
   - `helmet()` is on. `TRUST_PROXY` (default 0) is the number of proxies in front of the API.
     Today nginx only serves the website, so 0 is correct. Set it to the exact number if you add a proxy.
   - Verified: `publicOrderLimits.test.ts` (3 tests).
-- [ ] **DS-40 Ignore repeated CJ webhooks** · High · 0.5d · next
+- [x] **DS-40 Ignore repeated CJ webhooks** · High · 0.5d
   - Done when: each CJ event is saved once (a `webhook_events` table) and a repeat does nothing.
-  - Today a repeated or out-of-order event is only stopped by the state machine, and nothing is recorded.
+  - Done 2026-12-10. After the signature check, `webhook.controller.ts` saves one `webhook_events` row per push (`provider=cj`, key = topic + change type + `messageId`). A repeat answers 200 and does nothing. If handling fails, the row is removed so a redelivery still works.
+  - From CJ's docs: `messageId` is the idempotency key, CJ does **not** retry a failed push, and it expects a 200 within 3 seconds. A missed event is therefore recovered by `trackingSync.job.ts`, not by CJ. A push with no `messageId` is still guarded only by the state machine.
+  - Code: `server/services/webhook.dedupe.ts`. Tests: `server/tests/cjWebhookDedupe.test.ts` (7). After: 156 server tests pass, typecheck clean.
 - [ ] **DS-41 Save order status history** · Medium · 1d · with DS-18
   - Done when: every status change is stored (who, when, from, to, why) and shown on the admin order page.
   - Today it is only written to the log, so it is lost on restart.

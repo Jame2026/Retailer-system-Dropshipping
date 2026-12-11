@@ -9,6 +9,7 @@ import { useNotification } from '../../context/NotificationContext.js';
 import { authService, AdminProfile } from '../../services/authService.js';
 import { savedProductService } from '../../services/savedProductService.js';
 import { env } from '../../config/env.js';
+import { resolveCustomerRedirect } from '../../utils/customerPortal.js';
 
 export const CustomerAuthPage: React.FC = () => {
   const navigate = useNavigate();
@@ -18,7 +19,7 @@ export const CustomerAuthPage: React.FC = () => {
   const { showToast } = useNotification();
 
   const handoff = (location.state ?? {}) as { from?: string; mode?: 'login' | 'register' };
-  const redirectTo = handoff.from && !handoff.from.startsWith('/admin') ? handoff.from : '/user';
+  const redirectTo = resolveCustomerRedirect(handoff.from);
   const hasPendingSave = typeof window !== 'undefined' && Boolean(localStorage.getItem('voisen_pending_save'));
   const urlMode = searchParams.get('mode') === 'register' || handoff.mode === 'register' ? 'register' : 'login';
 

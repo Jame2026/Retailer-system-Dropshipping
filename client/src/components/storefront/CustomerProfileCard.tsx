@@ -9,7 +9,7 @@ const INPUT_CLASS =
   'w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 placeholder-slate-500 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/10 transition-colors';
 
 export const CustomerProfileCard: React.FC = () => {
-  const { isAuthenticated, user, token, setSession } = useAuth();
+  const { isAuthenticated, user, token, setSession, logout } = useAuth();
   const { showToast } = useNotification();
 
   const [name, setName] = useState(user?.name || '');
@@ -79,7 +79,8 @@ export const CustomerProfileCard: React.FC = () => {
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
-      showToast('success', 'Password Changed', 'Your password has been updated.');
+      showToast('success', 'Password Changed', 'Please sign in again with your new password.');
+      logout();
     } catch (err: any) {
       showToast('error', 'Update Failed', err?.message || 'Could not change password.');
     } finally {

@@ -24,7 +24,7 @@ export interface LiveOrder {
   shippingName: string;
   shippingCity: string;
   items: LiveOrderItem[];
-  fulfillments: Array<{ trackingNumber: string; trackingUrl?: string; carrier?: string }>;
+  fulfillments: Array<{ trackingNumber: string; trackingUrl?: string; trackingCompany?: string }>;
 }
 
 const STATUS_STYLES: Record<string, string> = {
@@ -55,7 +55,7 @@ export const CustomerOrderCard: React.FC<CustomerOrderCardProps> = ({
   order, cancellingId, reorderingKey, onRequestCancel, onReorderOrder, onBuyAgainItem,
 }) => {
   const tracking = order.fulfillments?.[0];
-  const trackingHref = tracking ? (tracking.trackingUrl || getCarrierTrackingUrl(tracking.trackingNumber, tracking.carrier)) : '';
+  const trackingHref = tracking ? (tracking.trackingUrl || getCarrierTrackingUrl(tracking.trackingNumber, tracking.trackingCompany)) : '';
   const statusClass = STATUS_STYLES[order.status] || 'bg-slate-50 text-slate-700 border-slate-200';
   const isOrderReordering = reorderingKey === `order:${order.id}`;
 

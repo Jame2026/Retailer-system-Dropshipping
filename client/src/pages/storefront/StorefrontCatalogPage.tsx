@@ -20,7 +20,7 @@ export const StorefrontCatalogPage: React.FC = () => {
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const {
     selectedCategory, searchQuery, activeTag, sortBy, maxPriceSlider, activeMaxPrice,
-    page, pageSize, totalPages, totalCount, viewMode, products, meta, loading, isRefreshing, error,
+    page, pageSize, totalPages, totalCount, viewMode, products, meta, metaLoading, metaRefreshing, metaError, retryMeta, loading, isRefreshing, error,
     setViewMode, setMaxPriceSlider, fetchProducts, selectCategory, setMaxPriceImmediate,
     setSortBy, clearSearch, clearTag, setPage, setPageSize, resetFilters,
   } = useStorefrontCatalog();
@@ -37,6 +37,8 @@ export const StorefrontCatalogPage: React.FC = () => {
         <button
           type="button"
           onClick={() => setMobileFiltersOpen((v) => !v)}
+          aria-expanded={mobileFiltersOpen}
+          aria-controls="catalog-mobile-filters"
           className="lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-primary text-xs font-semibold text-slate-700"
         >
           <SlidersHorizontal className="w-3.5 h-3.5 text-primary-dark" />
@@ -44,8 +46,18 @@ export const StorefrontCatalogPage: React.FC = () => {
         </button>
       </div>
 
+      {metaError && (
+        <ErrorState
+          variant="banner"
+          title="Category data unavailable"
+          message={`Showing available products without updated category links. ${metaError}`}
+          onRetry={retryMeta}
+          isRetrying={metaRefreshing}
+        />
+      )}
+
       <div className="flex flex-col lg:flex-row items-start gap-7">
-        <div className={`${mobileFiltersOpen ? 'block' : 'hidden'} lg:block w-full lg:w-60 shrink-0`}>
+        <div id="catalog-mobile-filters" className={`${mobileFiltersOpen ? 'block' : 'hidden'} lg:block w-full lg:w-60 shrink-0`}>
           <CategorySidebar
             selectedCategory={selectedCategory}
             onSelectCategory={(cat) => { selectCategory(cat); setMobileFiltersOpen(false); }}
@@ -54,6 +66,7 @@ export const StorefrontCatalogPage: React.FC = () => {
             onSelectMaxPricePreset={setMaxPriceImmediate}
             onResetFilters={resetFilters}
             categoriesList={meta.categories}
+            loading={metaLoading}
           />
         </div>
 

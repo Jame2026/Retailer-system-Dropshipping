@@ -56,6 +56,7 @@ export const StoreUserMenu: React.FC = () => {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
+        aria-controls="store-user-menu"
         aria-haspopup="menu"
         className="flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-slate-50 transition-colors"
       >
@@ -70,7 +71,7 @@ export const StoreUserMenu: React.FC = () => {
       </button>
 
       {open && (
-        <div role="menu" className="absolute right-0 mt-2 w-52 bg-white border border-slate-200 rounded-xl shadow-lg py-1.5 z-50 animate-fade-in">
+        <div id="store-user-menu" role="menu" className="absolute right-0 mt-2 w-52 bg-white border border-slate-200 rounded-xl shadow-lg py-1.5 z-50 animate-fade-in">
           <div className="px-3.5 py-2 border-b border-slate-100">
             <p className="text-xs font-semibold text-slate-900 truncate">{user.name || 'Account'}</p>
             <p className="text-xs text-slate-500 truncate">{user.email}</p>

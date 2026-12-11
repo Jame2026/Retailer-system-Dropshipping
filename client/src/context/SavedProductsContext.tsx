@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef, ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ProductItem } from '../components/storefront/ProductCard.js';
 import { useAuth } from './AuthContext.js';
@@ -14,6 +14,8 @@ interface SavedProductsContextValue {
   clearSavedProducts: () => void;
   totalSaved: number;
   loadingSaved: boolean;
+  savedProductsError: string;
+  retrySavedProducts: () => void;
 }
 
 const PENDING_SAVE_KEY = 'voisen_pending_save';
@@ -35,22 +37,33 @@ export const SavedProductsProvider: React.FC<{ children: ReactNode }> = ({ child
   const location = useLocation();
   const [savedProducts, setSavedProducts] = useState<ProductItem[]>([]);
   const [loadingSaved, setLoadingSaved] = useState(false);
+  const [savedProductsError, setSavedProductsError] = useState("");
+  const [savedReloadKey, setSavedReloadKey] = useState(0);
+  const savedOwnerRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (!isAuthenticated || !user?.id) {
       setSavedProducts([]);
+      savedOwnerRef.current = null;
+      setLoadingSaved(false);
+      setSavedProductsError("");
       return;
+    }
+    if (savedOwnerRef.current !== user.id) {
+      setSavedProducts([]);
+      savedOwnerRef.current = user.id;
     }
 
     let cancelled = false;
     const syncAndLoad = async () => {
       setLoadingSaved(true);
+      setSavedProductsError("");
       try {
         const pending = readPendingSave();
         let items: ProductItem[];
         if (pending) {
-          localStorage.removeItem(PENDING_SAVE_KEY);
           items = await savedProductService.sync([pending]);
+          try { localStorage.removeItem(PENDING_SAVE_KEY); } catch { /* The server save already succeeded. */ }
           if (!cancelled) {
             showToast('success', 'Product Saved', `Saved "${pending.title}" to your account.`);
           }
@@ -59,6 +72,7 @@ export const SavedProductsProvider: React.FC<{ children: ReactNode }> = ({ child
         }
         if (!cancelled) setSavedProducts(items);
       } catch (err) {
+        if (!cancelled) setSavedProductsError(err instanceof Error ? err.message : "Could not load your saved items.");
         console.error('Failed to load saved products for user:', err);
       } finally {
         if (!cancelled) setLoadingSaved(false);
@@ -69,7 +83,7 @@ export const SavedProductsProvider: React.FC<{ children: ReactNode }> = ({ child
     return () => {
       cancelled = true;
     };
-  }, [isAuthenticated, user?.id]);
+  }, [isAuthenticated, user?.id, savedReloadKey]);
 
   const requireLoginToSave = (product: ProductItem) => {
     try {
@@ -135,6 +149,8 @@ export const SavedProductsProvider: React.FC<{ children: ReactNode }> = ({ child
         clearSavedProducts,
         totalSaved: savedProducts.length,
         loadingSaved,
+        savedProductsError,
+        retrySavedProducts: () => setSavedReloadKey((current) => current + 1),
       }}
     >
       {children}

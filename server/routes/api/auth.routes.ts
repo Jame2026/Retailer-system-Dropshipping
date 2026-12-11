@@ -26,6 +26,7 @@ router.post('/2fa/disable', authAdmin, otpLimiter, twoFactorController.disable2f
 router.post('/2fa/reset', authAdmin, passwordLimiter, twoFactorController.reset2fa.bind(twoFactorController));
 
 router.get('/me', authAdmin, accountController.me.bind(accountController));
+router.post('/logout', authAdmin, accountController.logout.bind(accountController));
 router.put('/profile', authAdmin, accountController.updateProfile.bind(accountController));
 router.put('/avatar', authAdmin, accountController.updateAvatar.bind(accountController));
 router.delete('/avatar', authAdmin, accountController.deleteAvatar.bind(accountController));

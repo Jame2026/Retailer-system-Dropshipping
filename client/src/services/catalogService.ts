@@ -3,6 +3,7 @@ import { ApiResponse, PaginatedData } from '../types/api.types.js';
 import { SkuMapping, PricingFormulaInput, PricingFormulaResult, PricingRulesDTO } from '../types/catalog.types.js';
 import { ProductItem } from '../components/storefront/ProductCard.js';
 import { clientApiCache } from './apiCache.js';
+import { assertStorefrontMetaResponse, assertStorefrontProductsResponse } from '../utils/catalogResponse.js';
 
 export interface StorefrontFilterParams {
   category?: string;
@@ -36,10 +37,9 @@ export const catalogService = {
             '/api/catalog/products',
             { params, signal }
           );
-          if (response.data.data?.items) {
-            return response.data.data;
-          }
-          return { items: [], total: 0, page: 1, limit: 12, totalPages: 1 };
+          const data = response.data.data;
+          assertStorefrontProductsResponse<ProductItem>(data);
+          return data;
         } catch (err: any) {
           if (err.name === 'CanceledError' || err.message === 'canceled') {
             throw err;
@@ -81,28 +81,17 @@ export const catalogService = {
     return clientApiCache.dedupeAndCache(
       'sf_meta',
       async (signal) => {
-        try {
-          const response = await apiClient.get<ApiResponse<StorefrontMeta>>(
-            '/api/catalog/categories',
-            { signal }
-          );
-          if (response.data.data) {
-            return response.data.data;
-          }
-        } catch (err: any) {
-          if (err.name === 'CanceledError' || err.message === 'canceled') throw err;
-          console.error('Failed to fetch catalog categories', err);
-        }
-        return {
-          categories: [{ name: 'All Categories', count: 0 }],
-          brands: [{ name: 'All Brands', count: 0 }],
-          totalProducts: 0,
-        };
+        const response = await apiClient.get<ApiResponse<StorefrontMeta>>(
+          '/api/catalog/categories',
+          { signal }
+        );
+        const data = response.data.data;
+        assertStorefrontMetaResponse(data);
+        return data;
       },
       { ttlMs: 600_000, forceRefresh }
     );
   },
-
   async getMappings(page = 1, limit = 50, search?: string, filter?: string): Promise<PaginatedData<SkuMapping>> {
     const response = await apiClient.get<ApiResponse<PaginatedData<SkuMapping>>>('/api/catalog/mappings', {
       params: {
