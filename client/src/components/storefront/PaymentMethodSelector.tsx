@@ -130,17 +130,10 @@ export const PaymentMethodSelector: React.FC<PaymentMethodSelectorProps> = ({
       <p className="flex items-start gap-1.5 text-xs text-slate-500">
         <Lock className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
         <span>
-          No card details are entered on this site. You are taken to the payment provider&apos;s
-          secure page to pay, and your order is only confirmed once payment succeeds.
+          Your payment details go straight to Stripe and never pass through our servers. Your order
+          is confirmed once payment succeeds.
         </span>
       </p>
-
-      {import.meta.env.DEV && (
-        <p className="rounded-lg border border-dashed border-amber-400 bg-amber-50 p-2.5 text-[11px] leading-relaxed text-amber-900">
-          <strong>Dev-only.</strong> This choice is kept in the browser and is not sent to the
-          server yet. Wiring it to a real payment session is part of DS-17.
-        </p>
-      )}
     </div>
   );
 };

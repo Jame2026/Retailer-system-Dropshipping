@@ -97,8 +97,8 @@ export const App: React.FC = () => {
                       <Route path="/policies/privacy" element={<PrivacyPage />} />
                       <Route path="/policies/payment-methods" element={<PaymentMethodsPage />} />
                       <Route path="/contact" element={<ContactPage />} />
-                      {/* Legacy payment-provider return route (available only when a provider is configured). */}
-                      <Route path="/checkout/return" element={STORE_POLICY.paymentProcessor ? <PaymentReturnPage /> : <Navigate to="/policies/payment-methods" replace />} />
+                      {/* Stripe 3-D Secure / redirect return route (DS-16, DS-37). */}
+                      <Route path="/checkout/return" element={<PaymentReturnPage />} />
                       {/* Common alternative URLs, so an external link never 404s. */}
                       <Route path="/policies" element={<Navigate to="/policies/shipping" replace />} />
                       <Route path="/shipping" element={<Navigate to="/policies/shipping" replace />} />

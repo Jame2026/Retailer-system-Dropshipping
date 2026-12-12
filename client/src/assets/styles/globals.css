@@ -97,6 +97,44 @@ body {
 .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
 .scrollbar-hide::-webkit-scrollbar { display: none; }
 
+progress.checkout-progress {
+  appearance: none;
+  border: 0 solid;
+  border-radius: 999px;
+  overflow: clip;
+  background: #e2e8f0;
+  container-type: inline-size;
+  --progress-bar-indeterminate-size: 35%;
+  --progress-bar-indeterminate-animation-duration: 1.4s;
+}
+progress.checkout-progress::-webkit-progress-bar {
+  background: transparent;
+}
+progress.checkout-progress::-webkit-progress-value {
+  background: rgb(var(--color-primary));
+  border-radius: 999px;
+  transition: inline-size 0.3s ease;
+}
+progress.checkout-progress::-moz-progress-bar {
+  background: rgb(var(--color-primary));
+  border-radius: 999px;
+  transition: inline-size 0.3s ease;
+}
+progress.checkout-progress:indeterminate::-webkit-progress-value {
+  animation: checkout-progress-slide var(--progress-bar-indeterminate-animation-duration) infinite linear;
+}
+progress.checkout-progress:indeterminate::-moz-progress-bar {
+  animation: checkout-progress-slide var(--progress-bar-indeterminate-animation-duration) infinite linear;
+}
+@keyframes checkout-progress-slide {
+  from, to {
+    inline-size: var(--progress-bar-indeterminate-size);
+    margin-right: auto;
+  }
+  from { translate: -100%; }
+  to { translate: 100cqi; }
+}
+
 @layer utilities {
   .shadow-xs { box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.04); }
   .shadow-2xs { box-shadow: 0 1px 1px 0 rgb(0 0 0 / 0.03); }
@@ -113,6 +151,10 @@ body {
   .animate-shimmer,.animate-backdrop-in,.animate-card-modal,.animate-scale-up,
   .animate-drawer-in,.animate-page-in,.animate-fade-up,.animate-slide-up,
   .animate-fade-in { animation: none; }
+
+  progress.checkout-progress {
+    --progress-bar-indeterminate-animation-duration: 10s;
+  }
 
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

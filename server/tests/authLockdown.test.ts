@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import express from 'express';
 import supertest from 'supertest';
 import jwt from 'jsonwebtoken';
+import { users, seed, fakeAdminUser, tokenFor } from './helpers/fakeAdminUsers.js';
 
 // Env must be set before the app modules load (config/env.ts parses at import).
 process.env.DATABASE_URL ||= 'postgresql://test:test@127.0.0.1:5432/test';
@@ -11,78 +12,10 @@ process.env.CJ_API_KEY ||= 'test-cj-key';
 process.env.GOOGLE_CLIENT_ID = 'test-client.apps.googleusercontent.com';
 process.env.NODE_ENV = 'test';
 
-type Row = {
-  id: string;
-  email: string;
-  name: string;
-  role: string;
-  passwordHash: string;
-  isActive: boolean;
-  tokenVersion: number;
-  avatarUrl: string | null;
-  totpEnabled: boolean;
-  totpSecret: string | null;
-  lastLoginAt: Date | null;
-};
-
-const users = new Map<string, Row>();
-let nextId = 1;
-
-function seed(partial: Partial<Row> & { email: string; role: string }): Row {
-  const row: Row = {
-    id: `u${nextId++}`,
-    name: partial.email.split('@')[0],
-    passwordHash: 'x',
-    isActive: true,
-    tokenVersion: 0,
-    avatarUrl: null,
-    totpEnabled: false,
-    totpSecret: null,
-    lastLoginAt: null,
-    ...partial,
-  };
-  users.set(row.id, row);
-  return row;
-}
-
-const fakeAdminUser = {
-  async findUnique({ where }: { where: { id?: string; email?: string } }) {
-    for (const u of users.values()) {
-      if ((where.id && u.id === where.id) || (where.email && u.email === where.email)) return { ...u };
-    }
-    return null;
-  },
-  async create({ data }: { data: Partial<Row> & { email: string } }) {
-    return { ...seed({ role: 'operator', ...data }) };
-  },
-  async update({ where, data }: { where: { id: string }; data: Partial<Row> }) {
-    const row = users.get(where.id);
-    if (!row) throw new Error('not found');
-    for (const [key, value] of Object.entries(data)) {
-      if (value && typeof value === 'object' && 'increment' in value) {
-        (row as any)[key] = ((row as any)[key] ?? 0) + Number((value as any).increment);
-      } else {
-        (row as any)[key] = value;
-      }
-    }
-    return { ...row };
-  },
-  async findMany() {
-    return [...users.values()];
-  },
-};
-
 let googlePayload: Record<string, unknown> = {};
 const realFetch = globalThis.fetch;
 let request: ReturnType<typeof supertest>;
 let requireOtp = true;
-
-function tokenFor(row: Row): string {
-  return jwt.sign(
-    { adminId: row.id, email: row.email, role: row.role, tokenVersion: row.tokenVersion, purpose: 'access' },
-    process.env.JWT_SECRET as string
-  );
-}
 
 before(async () => {
   const { prisma } = await import('../database/client.js');
@@ -197,6 +130,7 @@ describe('POST /api/auth/logout', () => {
     assert.equal(setup.status, 401, 'logout also invalidates pending 2FA setup challenges');
   });
 });
+
 describe('POST /api/auth/google', () => {
   it('provisions brand-new Google users as customers, never staff', async () => {
     const res = await request.post('/api/auth/google').send({ credential: 'fake' });

@@ -10,19 +10,19 @@ export interface PaymentDraft {
 }
 
 /**
- * Legacy Stripe-only order/payment hook. The active storefront uses the demo checkout flow instead.
+ * Stripe PaymentIntent checkout hook (DS-15).
  *
- * Reaching the payment step saves the order as PENDING_PAYMENT and asks the
- * server for a PaymentIntent. Both happen once per cart-and-address: going back
- * and returning resumes the same order, while editing the address abandons the
- * draft and starts a new one, because the stored total is what gets charged.
+ * Reaching the payment step when Stripe is enabled saves the order as
+ * PENDING_PAYMENT and asks the server for a PaymentIntent. Both happen once
+ * per cart-and-address: going back and returning resumes the same order, while
+ * editing the address abandons the draft and starts a new one.
  */
 export function useCheckoutPayment(args: {
   cart: CartItem[];
   shipping: CustomerShippingInfo;
   customerId: string | null;
   pricedCart: PricedCart | null;
-  /** True once the customer is on the payment step and has chosen a method. */
+  /** True once the customer is on the payment step and Stripe is active. */
   enabled: boolean;
 }) {
   const { cart, shipping, customerId, pricedCart, enabled } = args;

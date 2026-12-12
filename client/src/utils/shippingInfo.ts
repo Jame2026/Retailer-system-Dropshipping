@@ -19,6 +19,27 @@ const SUPPORTED_COUNTRY_CODES = new Set([
   'US', 'CA', 'GB', 'AU', 'DE', 'FR', 'NL', 'SE', 'JP', 'SG', 'NZ', 'IE', 'CH',
 ]);
 
+const US_STATE_CODES = new Set([
+  'AL', 'AK', 'AZ', 'AR', 'CA', 'CO', 'CT', 'DE', 'FL', 'GA', 'HI', 'ID', 'IL', 'IN', 'IA', 'KS', 'KY',
+  'LA', 'ME', 'MD', 'MA', 'MI', 'MN', 'MS', 'MO', 'MT', 'NE', 'NV', 'NH', 'NJ', 'NM', 'NY', 'NC', 'ND',
+  'OH', 'OK', 'OR', 'PA', 'RI', 'SC', 'SD', 'TN', 'TX', 'UT', 'VT', 'VA', 'WA', 'WV', 'WI', 'WY', 'DC',
+]);
+
+const US_STATE_NAMES = new Set([
+  'alabama', 'alaska', 'arizona', 'arkansas', 'california', 'colorado', 'connecticut', 'delaware', 'florida',
+  'georgia', 'hawaii', 'idaho', 'illinois', 'indiana', 'iowa', 'kansas', 'kentucky', 'louisiana', 'maine',
+  'maryland', 'massachusetts', 'michigan', 'minnesota', 'mississippi', 'missouri', 'montana', 'nebraska',
+  'nevada', 'new hampshire', 'new jersey', 'new mexico', 'new york', 'north carolina', 'north dakota', 'ohio',
+  'oklahoma', 'oregon', 'pennsylvania', 'rhode island', 'south carolina', 'south dakota', 'tennessee',
+  'texas', 'utah', 'vermont', 'virginia', 'washington', 'west virginia', 'wisconsin', 'wyoming',
+  'district of columbia',
+]);
+
+function isValidUsState(value: string): boolean {
+  const trimmed = value.trim();
+  return US_STATE_CODES.has(trimmed.toUpperCase()) || US_STATE_NAMES.has(trimmed.toLowerCase());
+}
+
 function stringField(value: unknown, fallback = ''): string {
   return typeof value === 'string' ? value : fallback;
 }
@@ -47,6 +68,11 @@ export function validateShippingInfo(value: unknown): string | null {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(shipping.email.trim())) return 'Please enter a valid email address.';
   if (!shipping.address1.trim()) return 'Please enter your street address.';
   if (!shipping.city.trim() || !shipping.province.trim()) return 'Please complete city and state/province.';
-  if (shipping.zip.trim().length < 3) return 'Please enter a valid ZIP/postal code (at least 3 characters).';
+  if (shipping.countryCode === 'US') {
+    if (!isValidUsState(shipping.province)) return 'Please enter a valid US state (for example TX or Texas), or switch Country.';
+    if (!/\b\d{5}\b/.test(shipping.zip.trim())) return 'Please enter a valid 5-digit US ZIP code.';
+  } else if (shipping.zip.trim().length < 3) {
+    return 'Please enter a valid ZIP/postal code (at least 3 characters).';
+  }
   return null;
 }

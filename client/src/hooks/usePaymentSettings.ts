@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { paymentsAdminService } from '../services/paymentsAdminService.js';
+import { resetPaymentConfig } from '../lib/stripe.js';
 import type {
   ConnectionResult,
   PaymentSettings,
@@ -43,6 +44,7 @@ export function usePaymentSettings() {
     try {
       const next = await paymentsAdminService.updateSettings(update);
       setSettings(next);
+      resetPaymentConfig();
       // The signing secret may have changed, so the webhook card is refetched.
       setWebhook(await paymentsAdminService.getWebhookInfo());
       return next;

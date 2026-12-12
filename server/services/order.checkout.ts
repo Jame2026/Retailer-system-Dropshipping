@@ -47,13 +47,14 @@ export async function createCheckoutOrder(
   // Prices, shipping and the total all come from here — never from the request.
   const cart = await cartService.priceCart({ items: input.items });
 
+  const trimmedProvince = input.shipping.province.trim();
   const normalizedAddress = normalizeAddress({
     name: input.shipping.name,
     address1: input.shipping.address1,
     address2: input.shipping.address2 ?? undefined,
     city: input.shipping.city,
-    province: input.shipping.province,
-    province_code: input.shipping.province.trim().slice(0, 2).toUpperCase(),
+    province: trimmedProvince,
+    province_code: trimmedProvince.length === 2 ? trimmedProvince.toUpperCase() : undefined,
     zip: input.shipping.zip,
     country: input.shipping.countryCode,
     country_code: input.shipping.countryCode,

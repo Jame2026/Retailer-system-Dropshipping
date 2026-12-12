@@ -16,6 +16,7 @@ export interface StorePaymentConfig {
   mode: 'test' | 'live';
   publishableKey: string;
   currency: string;
+  demoEnabled?: boolean;
 }
 
 const envKey = env.VITE_STRIPE_PUBLISHABLE_KEY.trim();
@@ -25,13 +26,17 @@ const FALLBACK: StorePaymentConfig = {
   mode: envKey.startsWith('pk_live_') ? 'live' : 'test',
   publishableKey: envKey,
   currency: 'USD',
+  demoEnabled: false,
 };
 
+const CONFIG_TTL_MS = 10_000;
 let configPromise: Promise<StorePaymentConfig> | null = null;
+let configFetchedAt = 0;
 
-/** Fetched once per page load; the checkout asks for it as the drawer opens. */
-export function loadPaymentConfig(): Promise<StorePaymentConfig> {
-  if (!configPromise) {
+/** Fetched once per page load (or refreshed after admin settings changes / short TTL). */
+export function loadPaymentConfig(force = false): Promise<StorePaymentConfig> {
+  if (force || !configPromise || Date.now() - configFetchedAt > CONFIG_TTL_MS) {
+    configFetchedAt = Date.now();
     configPromise = apiClient
       .get('/api/payments/config')
       .then((res) => {
@@ -39,7 +44,11 @@ export function loadPaymentConfig(): Promise<StorePaymentConfig> {
         if (!data) return FALLBACK;
         // An install that has not saved a key in the admin panel yet still has
         // the build-time one, so fall back per field rather than wholesale.
-        return { ...data, publishableKey: data.publishableKey || FALLBACK.publishableKey };
+        return {
+          ...data,
+          publishableKey: data.publishableKey || FALLBACK.publishableKey,
+          demoEnabled: Boolean(data.demoEnabled),
+        };
       })
       .catch(() => FALLBACK);
   }
@@ -49,6 +58,7 @@ export function loadPaymentConfig(): Promise<StorePaymentConfig> {
 /** Drop the cached config after the keys change. */
 export function resetPaymentConfig(): void {
   configPromise = null;
+  configFetchedAt = 0;
 }
 
 const loaders = new Map<string, Promise<Stripe | null>>();

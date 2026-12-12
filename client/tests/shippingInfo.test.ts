@@ -34,3 +34,15 @@ test('shipping validation accepts a complete supported address', () => {
     city: 'Austin', province: 'TX', zip: '78701', countryCode: 'US',
   }), null);
 });
+
+test('shipping validation rejects non-US states under US and allows international provinces', () => {
+  assert.match(validateShippingInfo({
+    name: 'Alex Morgan', email: 'alex@example.com', address1: '742 Evergreen Terrace',
+    city: 'Austin', province: 'BTB', zip: '78701', countryCode: 'US',
+  }) || '', /valid US state/);
+
+  assert.equal(validateShippingInfo({
+    name: 'Alex Morgan', email: 'alex@example.com', address1: '10 Downing St',
+    city: 'London', province: 'Greater London', zip: 'SW1A 1AA', countryCode: 'GB',
+  }), null);
+});

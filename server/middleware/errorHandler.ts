@@ -14,20 +14,8 @@ export function errorHandler(
 
   next: NextFunction
 ) {
-  logger.error(
-    {
-      err: {
-        message: err.message,
-        stack: err.stack,
-        details: err.details,
-      },
-      path: req.path,
-      method: req.method,
-    },
-    'Unhandled request error occurred'
-  );
-
   if (err instanceof ZodError) {
+    logger.warn({ statusCode: 400, path: req.path, method: req.method }, 'Request validation failed');
     return res.status(400).json({
       success: false,
       error: 'Validation failed',
@@ -40,6 +28,23 @@ export function errorHandler(
   }
 
   const statusCode = err.statusCode || 500;
+  if (statusCode >= 500) {
+    logger.error(
+      {
+        err: {
+          message: err.message,
+          stack: err.stack,
+          details: err.details,
+        },
+        path: req.path,
+        method: req.method,
+      },
+      'Unhandled request error occurred'
+    );
+  } else {
+    logger.warn({ statusCode, path: req.path, method: req.method, message: err.message }, 'Request rejected');
+  }
+
   const message =
     statusCode === 500 && process.env.NODE_ENV === 'production'
       ? 'Internal server error'

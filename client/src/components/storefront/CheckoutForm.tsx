@@ -3,33 +3,25 @@ import { CustomerShippingInfo, PricedCart } from '../../utils/storeOrders.js';
 import { CartItem } from '../../context/CartContext.js';
 import { formatCurrency } from '../../utils/formatCurrency.js';
 import { MapPin, Sparkles } from 'lucide-react';
+import { CountryCombobox } from './CountryCombobox.js';
 
 export interface CheckoutFormProps {
   shipping: CustomerShippingInfo;
   cart: CartItem[];
   pricedCart?: PricedCart | null;
-  onChange: (next: CustomerShippingInfo) => void;
+  onChange: React.Dispatch<React.SetStateAction<CustomerShippingInfo>>;
   onSubmit?: () => void;
   /** Label for the screen-reader submit button. */
   submitLabel?: string;
   error?: string | null;
 }
 
-const COUNTRIES = [
-  { code: 'US', name: 'United States' }, { code: 'CA', name: 'Canada' },
-  { code: 'GB', name: 'United Kingdom' }, { code: 'AU', name: 'Australia' },
-  { code: 'DE', name: 'Germany' }, { code: 'FR', name: 'France' },
-  { code: 'NL', name: 'Netherlands' }, { code: 'SE', name: 'Sweden' },
-  { code: 'JP', name: 'Japan' }, { code: 'SG', name: 'Singapore' },
-  { code: 'NZ', name: 'New Zealand' }, { code: 'IE', name: 'Ireland' },
-  { code: 'CH', name: 'Switzerland' },
-];
-
 const INPUT = 'w-full px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white text-slate-900 placeholder-slate-500 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/10 transition-colors';
 const LABEL = 'block text-xs font-semibold text-slate-600 mb-1';
 
 export const CheckoutForm: React.FC<CheckoutFormProps> = ({ shipping, cart, pricedCart, onChange, onSubmit, error, submitLabel = 'Place Order' }) => {
-  const set = (field: keyof CustomerShippingInfo, value: string) => onChange({ ...shipping, [field]: value });
+  const set = (field: keyof CustomerShippingInfo, value: string) =>
+    onChange((prev) => ({ ...prev, [field]: value }));
 
   const fillDemo = () => onChange({
     name: 'Alex Morgan', email: 'alex.morgan@example.com', phone: '+1 555-0148',
@@ -115,9 +107,7 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({ shipping, cart, pric
           </div>
           <div>
             <label htmlFor="checkout-country" className={LABEL}>Country</label>
-            <select id="checkout-country" autoComplete="country" value={shipping.countryCode} onChange={(e) => set('countryCode', e.target.value)} className={INPUT}>
-              {COUNTRIES.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
-            </select>
+            <CountryCombobox id="checkout-country" value={shipping.countryCode} onChange={(code) => set('countryCode', code)} />
           </div>
         </div>
       </div>

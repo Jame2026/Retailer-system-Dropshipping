@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import { z } from 'zod';
+import { env } from '../config/env.js';
 import { logger } from '../utils/logger.js';
 import { createOrderPaymentIntent } from '../services/payment.intent.js';
 import { verifyStripeEvent, handleStripeEvent } from '../services/payment.webhook.js';
@@ -23,6 +24,7 @@ export class PaymentController {
           mode: settings.mode,
           publishableKey: settings.publishableKey,
           currency: settings.currency,
+          demoEnabled: env.NODE_ENV !== 'production' && env.DEMO_PAYMENTS_ENABLED,
         },
       });
     } catch (error) {
