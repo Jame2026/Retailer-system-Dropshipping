@@ -1,7 +1,4 @@
-/**
- * Rate limiter ensuring at least minIntervalMs (1,050ms) between outgoing CJ API requests
- * to respect CJ's 1 QPS rate limit.
- */
+
 export class CJRateLimiter {
   private lastRequestTime: number = 0;
   private queue: Promise<void> = Promise.resolve();

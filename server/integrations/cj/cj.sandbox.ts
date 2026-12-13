@@ -1,8 +1,5 @@
 import { logger } from '../../utils/logger.js';
 
-/**
- * Returns mock sandbox responses for CJ API endpoints when working offline or in test environments.
- */
 export function getCjMockResponse(endpoint: string, data?: any, params?: any): any {
   logger.info({ endpoint }, '🧪 [CJ Sandbox Mode] Calling simulated response');
 

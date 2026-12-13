@@ -4,7 +4,6 @@ import { cjMemoryCache } from '../../utils/memoryCache.js';
 import {
   CJCategoryItem,
   CJProductListParams,
-  CJProductVariant,
   CJProductDetail,
   DEFAULT_CJ_CATEGORIES,
 } from './cj.types.js';
@@ -15,16 +14,84 @@ import {
 } from './cj.product.utils.js';
 import { registerCjCategoryTree } from './cj.category.mapper.js';
 
+export type { CJProductVariant } from './cj.types.js';
 export type {
   CJCategoryItem,
   CJProductListParams,
-  CJProductVariant,
   CJProductDetail,
 };
 
+function isNonEmptyArray(value: unknown): value is any[] {
+  return Array.isArray(value) && value.length > 0;
+}
+
+interface ParsedListArgs {
+  page: number;
+  size: number;
+  keyword: string;
+  categoryId?: string;
+  countryCode?: string;
+  minPrice?: number;
+  maxPrice?: number;
+}
+
+function buildListV1Params(args: ParsedListArgs): Record<string, any> {
+  return {
+    pageNum: args.page,
+    pageSize: args.size,
+    ...(args.countryCode ? { countryCode: args.countryCode } : {}),
+    ...(args.keyword ? { productNameEn: args.keyword } : {}),
+    ...(args.categoryId ? { categoryId: args.categoryId } : {}),
+    ...(args.minPrice !== undefined ? { minPrice: args.minPrice } : {}),
+    ...(args.maxPrice !== undefined ? { maxPrice: args.maxPrice } : {}),
+  };
+}
+
+function buildListV2Params(args: ParsedListArgs): Record<string, any> {
+  return {
+    page: args.page,
+    size: args.size,
+    ...(args.countryCode ? { countryCode: args.countryCode } : {}),
+    ...(args.keyword ? { keyWord: args.keyword } : {}),
+    ...(args.categoryId ? { categoryId: args.categoryId } : {}),
+  };
+}
+
+function extractListContent(d: any): { rawItems: any[]; fallbackTotal?: number } {
+  if (isNonEmptyArray(d.list)) return { rawItems: d.list };
+  if (!Array.isArray(d.content)) return { rawItems: [] };
+
+  const first = d.content[0];
+  if (!first) return { rawItems: [] };
+  if (Array.isArray(first.productList)) {
+    return { rawItems: first.productList, fallbackTotal: first.total || first.productList.length };
+  }
+  if (Array.isArray(first.content)) {
+    return { rawItems: first.content, fallbackTotal: first.total || first.content.length };
+  }
+  if (first.id || first.pid || first.sku || first.nameEn) {
+    return { rawItems: d.content };
+  }
+  return { rawItems: [] };
+}
+
+function parseListResponse(response: any, page: number, size: number, categoryId?: string) {
+  const d = response?.data;
+  if (!d) return { items: [], total: 0, page, limit: size, totalPages: 1 };
+
+  const { rawItems, fallbackTotal } = extractListContent(d);
+  const totalCount = (d.total ?? d.totalRecords ?? 0) || fallbackTotal || rawItems.length;
+  const currentPage = d.pageNum ?? d.pageNumber ?? page;
+  const returnedSize = d.pageSize ?? size;
+  const totalPages = d.totalPages ?? (totalCount > 0 ? Math.ceil(totalCount / returnedSize) : 1);
+  const items = rawItems.map((item) => transformCjListItem(item, categoryId));
+
+  return { items, total: totalCount, page: currentPage, limit: size, totalPages };
+}
+
 export class CJProductService {
   async getCategories(): Promise<CJCategoryItem[]> {
-    return cjMemoryCache.fetchOrDedupe('cj_categories', 3600_000, async () => {
+    return cjMemoryCache.fetchOrDedupe('cj_categories', 3_600_000, async () => {
       try {
         logger.info('Fetching live product categories from CJ Dropshipping API...');
         const response = await cjClient.request('/product/getCategory', 'GET');
@@ -50,98 +117,43 @@ export class CJProductService {
     });
   }
 
+  private async fetchProductList(args: ParsedListArgs) {
+    try {
+      logger.info(
+        { page: args.page, size: args.size, keyword: args.keyword, categoryId: args.categoryId, countryCode: args.countryCode },
+        'Fetching products from CJ Dropshipping API'
+      );
+
+      let response = await cjClient.request('/product/list', 'GET', undefined, buildListV1Params(args));
+      if (!isNonEmptyArray(response?.data?.list) && !isNonEmptyArray(response?.data?.content)) {
+        const v2Res = await cjClient.request('/product/listV2', 'GET', undefined, buildListV2Params(args));
+        if (v2Res?.data?.content || v2Res?.data?.list) {
+          response = v2Res;
+        }
+      }
+
+      return parseListResponse(response, args.page, args.size, args.categoryId);
+    } catch (error: any) {
+      logger.error({ error: error.message }, 'Failed to fetch CJ product list');
+      return { items: [], total: 0, page: 1, limit: args.size, totalPages: 1 };
+    }
+  }
+
   async listProducts(params: CJProductListParams = {}) {
     const page = Math.max(1, params.page || params.pageNum || 1);
     const size = Math.max(1, Math.min(100, params.size || params.pageSize || 20));
     const keyword = (params.keyWord || params.keyword || '').trim();
     const categoryId = resolveCjCategoryId(params.categoryId);
-    const countryCode = params.countryCode ? params.countryCode.trim() : undefined;
+    const countryCode = params.countryCode?.trim();
 
     const cacheKey = `cj_list_${page}_${size}_${keyword}_${categoryId || 'all'}_${params.minPrice || 0}_${params.maxPrice || 0}_${countryCode || 'all'}`;
+    const args: ParsedListArgs = { page, size, keyword, categoryId, countryCode, minPrice: params.minPrice, maxPrice: params.maxPrice };
 
-    return cjMemoryCache.fetchOrDedupe(cacheKey, 300_000, async () => {
-      try {
-        logger.info({ page, size, keyword, categoryId, countryCode }, 'Fetching products from CJ Dropshipping API');
-        
-        const queryParams: Record<string, any> = { pageNum: page, pageSize: size };
-        if (countryCode) queryParams.countryCode = countryCode;
-        if (keyword) queryParams.productNameEn = keyword;
-        if (categoryId) queryParams.categoryId = categoryId;
-        if (params.minPrice !== undefined) queryParams.minPrice = params.minPrice;
-        if (params.maxPrice !== undefined) queryParams.maxPrice = params.maxPrice;
-
-        let response = await cjClient.request('/product/list', 'GET', undefined, queryParams);
-
-        const hasList = Array.isArray(response?.data?.list) && response.data.list.length > 0;
-        const hasContent = Array.isArray(response?.data?.content) && response.data.content.length > 0;
-
-        if (!hasList && !hasContent) {
-          const v2Params: Record<string, any> = { page, size };
-          if (countryCode) v2Params.countryCode = countryCode;
-          if (keyword) v2Params.keyWord = keyword;
-          if (categoryId) v2Params.categoryId = categoryId;
-          const v2Res = await cjClient.request('/product/listV2', 'GET', undefined, v2Params);
-          if (v2Res?.data?.content || v2Res?.data?.list) {
-            response = v2Res;
-          }
-        }
-
-        let rawItems: any[] = [];
-        let totalCount = 0;
-        let totalPages = 1;
-        let currentPage = page;
-
-        if (response?.data) {
-          const d = response.data;
-          totalCount = d.total ?? d.totalRecords ?? 0;
-          currentPage = d.pageNum ?? d.pageNumber ?? page;
-          const returnedSize = d.pageSize ?? size;
-          totalPages = d.totalPages ?? (totalCount > 0 ? Math.ceil(totalCount / returnedSize) : 1);
-
-          if (Array.isArray(d.list) && d.list.length > 0) {
-            rawItems = d.list;
-          } else if (Array.isArray(d.content)) {
-            const first = d.content[0];
-            if (first) {
-              if (Array.isArray(first.productList)) {
-                rawItems = first.productList;
-                if (!totalCount) totalCount = first.total || first.productList.length;
-              } else if (Array.isArray(first.content)) {
-                rawItems = first.content;
-                if (!totalCount) totalCount = first.total || first.content.length;
-              } else if (first.id || first.pid || first.sku || first.nameEn) {
-                rawItems = d.content;
-              }
-            }
-          }
-        }
-
-        if (!totalCount && rawItems.length > 0) {
-          totalCount = rawItems.length;
-        }
-
-        if (rawItems.length > 0) {
-          const transformedItems = rawItems.map((item) => transformCjListItem(item, categoryId));
-
-          return {
-            items: transformedItems,
-            total: totalCount,
-            page: currentPage,
-            limit: size,
-            totalPages,
-          };
-        }
-
-        return { items: [], total: totalCount, page: currentPage, limit: size, totalPages };
-      } catch (error: any) {
-        logger.error({ error: error.message }, 'Failed to fetch CJ product list');
-        return { items: [], total: 0, page: 1, limit: size, totalPages: 1 };
-      }
-    });
+    return cjMemoryCache.fetchOrDedupe(cacheKey, 300_000, () => this.fetchProductList(args));
   }
 
   async getGlobalWarehouses() {
-    return cjMemoryCache.fetchOrDedupe('cj_warehouses', 3600_000, async () => {
+    return cjMemoryCache.fetchOrDedupe('cj_warehouses', 3_600_000, async () => {
       try {
         logger.info('Fetching supplier warehouses from CJ...');
         const response = await cjClient.request('/shop/inventorySyncSetting/supplierWarehouses', 'GET');
@@ -162,7 +174,7 @@ export class CJProductService {
 
   async getProductDetail(pid: string): Promise<CJProductDetail | null> {
     const cacheKey = `cj_detail_${pid}`;
-    return cjMemoryCache.fetchOrDedupe(cacheKey, 1800_000, async () => {
+    return cjMemoryCache.fetchOrDedupe(cacheKey, 1_800_000, async () => {
       try {
         logger.info({ pid }, 'Querying product detail from CJ /product/query');
         const response = await cjClient.request('/product/query', 'GET', undefined, { pid });

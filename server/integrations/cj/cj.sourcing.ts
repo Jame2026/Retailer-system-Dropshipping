@@ -64,8 +64,8 @@ export class CJSourcingService {
         if (typeof item.sellPrice === 'number') {
           price = item.sellPrice;
         } else if (typeof item.sellPrice === 'string') {
-          const m = item.sellPrice.match(/[\d.]+/);
-          if (m) price = parseFloat(m[0]);
+          const m = /[\d.]+/.exec(item.sellPrice);
+          if (m) price = Number.parseFloat(m[0]);
         }
 
         return {

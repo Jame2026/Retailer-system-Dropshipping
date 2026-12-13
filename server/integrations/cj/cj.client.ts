@@ -5,13 +5,13 @@ import { CJRateLimiter } from './cj.limiter.js';
 import { getCjMockResponse } from './cj.sandbox.js';
 
 export class CJClient {
-  private client: AxiosInstance;
+  private readonly client: AxiosInstance;
   private accessToken: string | null = null;
   private refreshToken: string | null = null;
   private openId: string | number | null = null;
   private tokenExpiresAt: number = 0;
   private pendingTokenPromise: Promise<string> | null = null;
-  private limiter: CJRateLimiter = new CJRateLimiter(1050);
+  private readonly limiter: CJRateLimiter = new CJRateLimiter(1050);
 
   constructor() {
     this.client = axios.create({

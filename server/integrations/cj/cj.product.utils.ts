@@ -1,13 +1,8 @@
 import { pricingService } from '../../services/pricing.service.js';
 import { CJProductVariant, CJProductDetail } from './cj.types.js';
-import { formatCategoryBreadcrumb, resolveCjCategoryId } from './cj.category.mapper.js';
+import { formatCategoryBreadcrumb } from './cj.category.mapper.js';
 import { parseCjVariantAttributes, parseVariantInventory } from './cj.variant.parser.js';
 
-/**
- * Shown when a supplier item has no image of its own. An inline SVG rather than a
- * stock photograph: a photo of an unrelated object presented in a product slot is
- * a picture of something the shop does not sell.
- */
 export const PRODUCT_IMAGE_PLACEHOLDER =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E" +
   "%3Crect width='600' height='600' fill='rgb(241,245,249)'/%3E" +
@@ -15,18 +10,24 @@ export const PRODUCT_IMAGE_PLACEHOLDER =
   "%3Crect x='195' y='205' width='210' height='190' rx='16'/%3E" +
   "%3Cpath d='M195 345l55-50 45 40 60-65 50 55'/%3E%3Ccircle cx='258' cy='258' r='18'/%3E%3C/g%3E%3C/svg%3E";
 
-export { resolveCjCategoryId, formatCategoryBreadcrumb };
+export { resolveCjCategoryId } from './cj.category.mapper.js';
+export { formatCategoryBreadcrumb };
 
 export function parsePrice(priceVal: any): number {
-  if (typeof priceVal === 'number' && !isNaN(priceVal)) return priceVal;
+  if (typeof priceVal === 'number' && !Number.isNaN(priceVal)) return priceVal;
   if (typeof priceVal === 'string') {
-    const match = priceVal.match(/[\d.]+/);
+    const match = /[\d.]+/.exec(priceVal);
     if (match) {
-      const parsed = parseFloat(match[0]);
-      if (!isNaN(parsed)) return parsed;
+      const parsed = Number.parseFloat(match[0]);
+      if (!Number.isNaN(parsed)) return parsed;
     }
   }
   return 10.0;
+}
+
+function parseWeight(primary: unknown, fallback: unknown): number | undefined {
+  const raw = primary || fallback;
+  return raw ? Number(raw) : undefined;
 }
 
 export function cleanTitle(rawName: any, rawNameEn: any): string {
@@ -82,17 +83,12 @@ export function transformCjListItem(item: any, queryContextCategoryId?: string) 
     sku: item.sku || item.productSku || String(item.id || item.pid),
     title,
     price: pricing.sellingPrice,
-    // No originalPrice. CJ does not return a prior selling price, and a "was" price
-    // derived from our own markup is a discount that never happened: the storefront
-    // would show a strikethrough and a percentage off against a figure nobody paid.
     image: item.bigImage || item.productImage || PRODUCT_IMAGE_PLACEHOLDER,
     tag,
     isTrending: Boolean(item.isHot || matchesUsTrending),
     isPopular: Boolean(matchesUsTrending || item.isHot),
     category,
     brand: 'CJ Factory Wholesale',
-    // No rating. CJ's list endpoint returns none, and a constant shown as a star
-    // rating is invented social proof on every product in the catalogue.
     supplierPid: String(item.id || item.pid),
     wholesaleCost,
   };
@@ -111,7 +107,7 @@ export function transformCjDetail(d: any, fallbackPid: string): CJProductDetail 
       variantImage: v.variantImage || v.img || d.bigImage || d.bigimg || '',
       variantPrice: typeof v.variantSellPrice === 'number' ? v.variantSellPrice : parsePrice(v.variantSellPrice || v.sellprice),
       variantStandard: v.variantStandard || v.standard || '',
-      variantWeight: v.variantWeight ? Number(v.variantWeight) : (v.weight ? Number(v.weight) : undefined),
+      variantWeight: parseWeight(v.variantWeight, v.weight),
       inventory: parseVariantInventory(v),
     };
   });
@@ -132,7 +128,7 @@ export function transformCjDetail(d: any, fallbackPid: string): CJProductDetail 
     productImage: d.bigImage || d.bigimg || d.productImage || (imageSet[0] || ''),
     productImageSet: imageSet,
     productType: d.productType || d.producttype || 'ORDINARY_PRODUCT',
-    productWeight: d.productWeight ? Number(d.productWeight) : (d.weight ? Number(d.weight) : undefined),
+    productWeight: parseWeight(d.productWeight, d.weight),
     productUnit: d.productUnit || d.unit || undefined,
     categoryId: d.categoryId || d.categoryid || undefined,
     categoryName,

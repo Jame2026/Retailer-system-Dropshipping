@@ -49,6 +49,21 @@ function stripTitlePrefix(fullName: string, productTitle: string): string {
   return fullName.trim();
 }
 
+function resolveDisplayName(
+  attrValues: string[],
+  rawKey: string,
+  rawEnName: unknown,
+  productTitle: string
+): string {
+  if (attrValues.length > 0) return attrValues.join(' / ');
+  if (rawKey) return rawKey;
+  if (typeof rawEnName === 'string' || typeof rawEnName === 'number') {
+    const str = String(rawEnName);
+    if (str) return stripTitlePrefix(str, productTitle);
+  }
+  return 'Standard';
+}
+
 export function parseVariantInventory(raw: any): number {
   const candidates = [raw.inventoryNum, raw.totalInventory, raw.inventory];
   for (const val of candidates) {
@@ -88,10 +103,7 @@ export function parseCjVariantAttributes(
   const rawEnName =
     rawVariant.variantNameEn || rawVariant.nameen || rawVariant.variantName || rawVariant.name || '';
   const attrValues = Object.values(attributes).filter(Boolean);
-  const displayName =
-    attrValues.length > 0
-      ? attrValues.join(' / ')
-      : rawKey || (rawEnName ? stripTitlePrefix(String(rawEnName), productTitle) : 'Standard');
+  const displayName = resolveDisplayName(attrValues, rawKey, rawEnName, productTitle);
 
   return {
     variantKey: rawKey || undefined,

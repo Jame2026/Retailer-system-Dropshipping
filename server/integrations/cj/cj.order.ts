@@ -8,10 +8,10 @@ export class CJOrderService {
       logger.info({ orderNumber: payload.orderNumber }, 'Submitting order to CJ Dropshipping via createOrderV2');
       const orderData = {
         ...payload,
-        fromCountryCode: payload.fromCountryCode || 'CN',
-        logisticName: payload.logisticName || 'CJPacket Fast US',
-        payType: payload.payType !== undefined ? payload.payType : 3,
-        isSandbox: payload.isSandbox !== undefined ? payload.isSandbox : 0,
+        fromCountryCode: payload.fromCountryCode ?? 'CN',
+        logisticName: payload.logisticName ?? 'CJPacket Fast US',
+        payType: payload.payType ?? 3,
+        isSandbox: payload.isSandbox ?? 0,
       };
       const response = await cjClient.request<CJOrderResponse>(
         '/shopping/order/createOrderV2',
@@ -98,7 +98,7 @@ export class CJOrderService {
     try {
       // CJ API: POST /logistic/freightCalculate
       const response = await cjClient.request('/logistic/freightCalculate', 'POST', {
-        startCountryCode: params.startCountryCode || 'CN',
+        startCountryCode: params.startCountryCode ?? 'CN',
         endCountryCode: params.endCountryCode || 'US',
         products: params.products,
       });
@@ -113,8 +113,8 @@ export class CJOrderService {
     try {
       // CJ API: GET /shopping/order/list
       const response = await cjClient.request('/shopping/order/list', 'GET', undefined, {
-        pageNum: params.pageNum || 1,
-        pageSize: params.pageSize || 20,
+        pageNum: params.pageNum ?? 1,
+        pageSize: params.pageSize ?? 20,
         ...(params.status ? { status: params.status } : {}),
       });
       return response?.data || null;

@@ -72,33 +72,41 @@ for (const item of COMMON_LEAF_MAP) {
   }
 }
 
+function toIdString(value: unknown): string {
+  return typeof value === 'string' || typeof value === 'number' ? String(value) : '';
+}
+
+function registerCategoryEntry(id: string, name: string, meta: ParentMeta) {
+  if (id) idToParentMap.set(id.toLowerCase(), meta);
+  if (name) nameToParentMap.set(name.toLowerCase(), meta);
+}
+
+function registerSubcategory(sub: any, pMeta: ParentMeta) {
+  const sId = sub.categorySecondId || sub.categoryId || toIdString(sub.id);
+  const sName = sub.categorySecondName || sub.categoryName || '';
+  registerCategoryEntry(sId, sName, { ...pMeta, subName: sName });
+
+  for (const leaf of sub.categorySecondList || sub.children || []) {
+    const lId = leaf.categoryThirdId || leaf.categoryId || toIdString(leaf.id);
+    const lName = leaf.categoryThirdName || leaf.categoryName || '';
+    registerCategoryEntry(lId, lName, { ...pMeta, subName: lName });
+  }
+}
+
 export function registerCjCategoryTree(rawCategories: any[]) {
   if (!Array.isArray(rawCategories)) return;
   for (const cat of rawCategories) {
-    const pId = cat.categoryFirstId || cat.categoryId || String(cat.id || '');
+    const pId = cat.categoryFirstId || cat.categoryId || toIdString(cat.id);
     const pName = cat.categoryFirstName || cat.categoryName || '';
     if (!pId || !pName) continue;
 
     const pMeta: ParentMeta = { parentName: pName, parentId: pId };
     aliasToIdMap.set(pId.toLowerCase(), pId);
     aliasToIdMap.set(pName.toLowerCase(), pId);
-    idToParentMap.set(pId.toLowerCase(), pMeta);
-    nameToParentMap.set(pName.toLowerCase(), pMeta);
+    registerCategoryEntry(pId, pName, pMeta);
 
-    const subList = cat.categoryFirstList || cat.children || [];
-    for (const sub of subList) {
-      const sId = sub.categorySecondId || sub.categoryId || String(sub.id || '');
-      const sName = sub.categorySecondName || sub.categoryName || '';
-      if (sId) idToParentMap.set(sId.toLowerCase(), { parentName: pName, parentId: pId, subName: sName });
-      if (sName) nameToParentMap.set(sName.toLowerCase(), { parentName: pName, parentId: pId, subName: sName });
-
-      const leafList = sub.categorySecondList || sub.children || [];
-      for (const leaf of leafList) {
-        const lId = leaf.categoryThirdId || leaf.categoryId || String(leaf.id || '');
-        const lName = leaf.categoryThirdName || leaf.categoryName || '';
-        if (lId) idToParentMap.set(lId.toLowerCase(), { parentName: pName, parentId: pId, subName: lName });
-        if (lName) nameToParentMap.set(lName.toLowerCase(), { parentName: pName, parentId: pId, subName: lName });
-      }
+    for (const sub of cat.categoryFirstList || cat.children || []) {
+      registerSubcategory(sub, pMeta);
     }
   }
 }
@@ -123,40 +131,27 @@ export function resolveCjCategoryId(rawCat?: string): string | undefined {
   return trimmed;
 }
 
-export function formatCategoryBreadcrumb(categoryName?: string, categoryId?: string, queryCatId?: string): string {
-  const rawName = (categoryName || '').trim();
-  if (!rawName && !categoryId && !queryCatId) return 'General';
-
+function resolveParentById(categoryId?: string, queryCatId?: string): ParentMeta | undefined {
   if (queryCatId) {
     const resolvedQueryId = resolveCjCategoryId(queryCatId);
-    const parentMeta = resolvedQueryId ? idToParentMap.get(resolvedQueryId.toLowerCase()) : undefined;
-    if (parentMeta) {
-      if (rawName && rawName.toLowerCase() !== parentMeta.parentName.toLowerCase()) {
-        return `${parentMeta.parentName} › ${rawName}`;
-      }
-      return parentMeta.parentName;
-    }
+    const hit = resolvedQueryId ? idToParentMap.get(resolvedQueryId.toLowerCase()) : undefined;
+    if (hit) return hit;
   }
+  return categoryId ? idToParentMap.get(categoryId.toLowerCase()) : undefined;
+}
 
-  if (categoryId) {
-    const byId = idToParentMap.get(categoryId.toLowerCase());
-    if (byId) {
-      if (rawName && rawName.toLowerCase() !== byId.parentName.toLowerCase()) {
-        return `${byId.parentName} › ${rawName}`;
-      }
-      return byId.parentName;
-    }
+function formatWithParent(meta: ParentMeta | undefined, rawName: string): string | undefined {
+  if (!meta) return undefined;
+  if (rawName && rawName.toLowerCase() !== meta.parentName.toLowerCase()) {
+    return `${meta.parentName} › ${rawName}`;
   }
+  return meta.parentName;
+}
 
-  if (rawName) {
-    const byName = nameToParentMap.get(rawName.toLowerCase());
-    if (byName) {
-      if (rawName.toLowerCase() !== byName.parentName.toLowerCase()) {
-        return `${byName.parentName} › ${rawName}`;
-      }
-      return byName.parentName;
-    }
-  }
-
-  return rawName || 'General';
+export function formatCategoryBreadcrumb(categoryName?: string, categoryId?: string, queryCatId?: string): string {
+  const rawName = (categoryName || '').trim();
+  const parent =
+    resolveParentById(categoryId, queryCatId) ??
+    (rawName ? nameToParentMap.get(rawName.toLowerCase()) : undefined);
+  return formatWithParent(parent, rawName) ?? (rawName || 'General');
 }
