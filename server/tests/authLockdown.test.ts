@@ -7,7 +7,7 @@ import { users, seed, fakeAdminUser, tokenFor } from './helpers/fakeAdminUsers.j
 
 // Env must be set before the app modules load (config/env.ts parses at import).
 process.env.DATABASE_URL ||= 'postgresql://test:test@127.0.0.1:5432/test';
-process.env.JWT_SECRET ||= 'test-secret-for-auth-lockdown';
+process.env.JWT_SECRET ||= 'test-secret-for-auth-lockdown-32ch';
 process.env.CJ_API_KEY ||= 'test-cj-key';
 process.env.GOOGLE_CLIENT_ID = 'test-client.apps.googleusercontent.com';
 process.env.NODE_ENV = 'test';

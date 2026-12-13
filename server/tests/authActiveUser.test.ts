@@ -5,7 +5,7 @@ import supertest from 'supertest';
 import jwt from 'jsonwebtoken';
 
 process.env.DATABASE_URL ||= 'postgresql://test:test@127.0.0.1:5432/test';
-process.env.JWT_SECRET ||= 'test-secret-for-active-user';
+process.env.JWT_SECRET ||= 'test-secret-for-active-user-32chars';
 process.env.CJ_API_KEY ||= 'test-cj-key';
 process.env.NODE_ENV = 'test';
 

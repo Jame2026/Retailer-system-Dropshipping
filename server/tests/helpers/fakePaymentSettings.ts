@@ -2,7 +2,7 @@
 // env a payments test needs. Imported first so these are set before config/env.ts runs.
 
 process.env.DATABASE_URL ||= 'postgresql://test:test@127.0.0.1:5432/test';
-process.env.JWT_SECRET ||= 'test-secret-for-payments';
+process.env.JWT_SECRET ||= 'test-secret-for-payments-32chars-min';
 process.env.CJ_API_KEY ||= 'test-cj-key';
 // A fixed 32-byte key, so sealed values are reproducible within a run.
 process.env.PAYMENT_SETTINGS_ENCRYPTION_KEY = Buffer.alloc(32, 7).toString('base64');

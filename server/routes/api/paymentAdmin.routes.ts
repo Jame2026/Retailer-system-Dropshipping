@@ -2,14 +2,6 @@ import { Router } from 'express';
 import { paymentAdminController as c } from '../../controllers/paymentAdmin.controller.js';
 import { authAdmin, requireStaff, requireSuperadmin } from '../../middleware/authAdmin.js';
 
-/**
- * Admin Payments API (DS-37), mounted at /api/admin/payments.
- *
- * Staff may look at payments; only a superadmin may change the keys, switch the
- * store live or move money. `requireSuperadmin` re-reads the role from the
- * database, so a demoted account loses these routes immediately.
- */
-
 const router = Router();
 
 router.use(authAdmin, requireStaff);

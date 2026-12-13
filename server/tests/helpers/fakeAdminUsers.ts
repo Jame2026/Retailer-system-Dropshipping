@@ -15,6 +15,7 @@ export type Row = {
   totpEnabled: boolean;
   totpSecret: string | null;
   lastLoginAt: Date | null;
+  createdAt?: Date;
 };
 
 export const users = new Map<string, Row>();
@@ -31,6 +32,7 @@ export function seed(partial: Partial<Row> & { email: string; role: string }): R
     totpEnabled: false,
     totpSecret: null,
     lastLoginAt: null,
+    createdAt: new Date(),
     ...partial,
   };
   users.set(row.id, row);
@@ -59,8 +61,21 @@ export const fakeAdminUser = {
     }
     return { ...row };
   },
-  async findMany() {
-    return [...users.values()];
+  async findMany(args?: { skip?: number; take?: number; select?: Record<string, boolean> }) {
+    const start = args?.skip ?? 0;
+    const end = args?.take ? start + args.take : undefined;
+    const slice = [...users.values()].slice(start, end);
+    if (!args?.select) return slice;
+    return slice.map((u) => {
+      const picked: Record<string, unknown> = {};
+      for (const [k, on] of Object.entries(args.select!)) {
+        if (on) picked[k] = (u as any)[k];
+      }
+      return picked;
+    });
+  },
+  async count() {
+    return users.size;
   },
 };
 

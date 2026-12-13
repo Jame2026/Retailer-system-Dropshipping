@@ -2,7 +2,7 @@
 // Each updateMany is applied synchronously, like a single conditional UPDATE in Postgres.
 
 process.env.DATABASE_URL ||= 'postgresql://test:test@127.0.0.1:5432/test';
-process.env.JWT_SECRET ||= 'test-secret-for-order-flow';
+process.env.JWT_SECRET ||= 'test-secret-for-order-flow-32chars';
 process.env.CJ_API_KEY ||= 'test-cj-key';
 process.env.NODE_ENV = 'test';
 

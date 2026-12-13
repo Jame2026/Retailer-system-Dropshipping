@@ -5,22 +5,12 @@ import {
   onPaymentSettingsChanged,
 } from '../../services/paymentSettings.service.js';
 
-/**
- * The one place a Stripe client is built (DS-15, rewired for DS-37).
- *
- * The key comes from the admin panel's saved settings, falling back to
- * STRIPE_SECRET_KEY in .env. The built client is cached against the key that
- * built it, so rotating the key in the admin panel takes effect on the very
- * next call instead of after a restart.
- */
-
 export const STRIPE_API_VERSION = '2026-11-18.endive';
 
 let client: Stripe | null = null;
 let clientKey: string | null = null;
 let testStub: Stripe | null = null;
 
-// Any settings change drops the cached client; the next caller rebuilds it.
 onPaymentSettingsChanged(() => {
   client = null;
   clientKey = null;
@@ -37,12 +27,10 @@ export async function isStripeWebhookConfigured(): Promise<boolean> {
   return settings.webhookSecret.length > 0;
 }
 
-/** The signing secret the webhook route must verify against. */
 export async function stripeWebhookSecret(): Promise<string> {
   return (await getPaymentSettings()).webhookSecret;
 }
 
-/** True when the store may take money: switched on, with a usable secret key. */
 export async function paymentsAreLive(): Promise<boolean> {
   if (testStub) return true;
   const settings = await getPaymentSettings();
@@ -59,7 +47,6 @@ function build(secretKey: string): Stripe {
 }
 
 export async function getStripe(): Promise<Stripe> {
-  // An injected test stub counts as configured; nothing else can set this.
   if (testStub) return testStub;
 
   const { secretKey } = await getPaymentSettings();

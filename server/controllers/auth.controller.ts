@@ -1,116 +1,54 @@
 import { Request, Response, NextFunction } from 'express';
 import bcrypt from 'bcryptjs';
-import jwt from 'jsonwebtoken';
 import { prisma } from '../database/client.js';
-import { env } from '../config/env.js';
 import { logger } from '../utils/logger.js';
 import { AuthenticatedRequest } from '../middleware/authAdmin.js';
-import { registerStaffSchema } from '../validators/auth.validator.js';
+import { listUsersQuerySchema, registerStaffSchema } from '../validators/auth.validator.js';
 
 export class AuthController {
-  static async login(req: Request, res: Response, next: NextFunction) {
+  async listUsers(req: AuthenticatedRequest, res: Response, next: NextFunction) {
     try {
-      const { email, password } = req.body;
+      const { page, limit } = listUsersQuerySchema.parse(req.query);
+      const skip = (page - 1) * limit;
 
-      if (!email || !password) {
-        return res.status(400).json({
-          success: false,
-          error: 'Email and password are required',
-        });
-      }
-
-      const normalizedEmail = email.trim().toLowerCase();
-
-      const user = await (prisma as any).adminUser.findUnique({
-        where: { email: normalizedEmail },
-      });
-
-      if (!user) {
-        return res.status(401).json({
-          success: false,
-          error: 'Invalid credentials. User not found in database.',
-        });
-      }
-
-      if (!user.isActive) {
-        return res.status(403).json({
-          success: false,
-          error: 'This account has been deactivated.',
-        });
-      }
-
-      const isPasswordValid = bcrypt.compareSync(password, user.passwordHash);
-      if (!isPasswordValid) {
-        return res.status(401).json({
-          success: false,
-          error: 'Invalid password. Please check your credentials.',
-        });
-      }
-
-      await (prisma as any).adminUser.update({
-        where: { id: user.id },
-        data: { lastLoginAt: new Date() },
-      });
-
-      const token = jwt.sign(
-        {
-          adminId: user.id,
-          email: user.email,
-          role: user.role,
-          tokenVersion: user.tokenVersion ?? 0,
-          purpose: 'access',
-        },
-        env.JWT_SECRET,
-        { expiresIn: '7d' }
-      );
-
-      logger.info({ email: user.email, role: user.role }, 'Admin successfully authenticated against database');
-
-      return res.status(200).json({
-        success: true,
-        token,
-        user: {
-          id: user.id,
-          email: user.email,
-          name: user.name,
-          role: user.role,
-        },
-      });
-    } catch (error) {
-      logger.error({ error }, 'Error during admin login');
-      return next(error);
-    }
-  }
-
-  static async listUsers(req: AuthenticatedRequest, res: Response, next: NextFunction) {
-    try {
-      const users = await (prisma as any).adminUser.findMany({
-        select: {
-          id: true,
-          email: true,
-          name: true,
-          role: true,
-          isActive: true,
-          lastLoginAt: true,
-          createdAt: true,
-        },
-        orderBy: { createdAt: 'desc' },
-      });
+      const [users, total] = await Promise.all([
+        prisma.adminUser.findMany({
+          select: {
+            id: true,
+            email: true,
+            name: true,
+            role: true,
+            isActive: true,
+            lastLoginAt: true,
+            createdAt: true,
+          },
+          orderBy: { createdAt: 'desc' },
+          skip,
+          take: limit,
+        }),
+        prisma.adminUser.count(),
+      ]);
 
       return res.status(200).json({
         success: true,
         users,
+        pagination: {
+          page,
+          limit,
+          total,
+          totalPages: Math.max(1, Math.ceil(total / limit)),
+        },
       });
     } catch (error) {
       return next(error);
     }
   }
 
-  static async register(req: Request, res: Response, next: NextFunction) {
+  async register(req: Request, res: Response, next: NextFunction) {
     try {
       const { email, password, name, role } = registerStaffSchema.parse(req.body);
 
-      const existing = await (prisma as any).adminUser.findUnique({ where: { email } });
+      const existing = await prisma.adminUser.findUnique({ where: { email } });
       if (existing) {
         return res.status(409).json({
           success: false,
@@ -119,7 +57,7 @@ export class AuthController {
       }
 
       const passwordHash = await bcrypt.hash(password, 10);
-      const newUser = await (prisma as any).adminUser.create({
+      const newUser = await prisma.adminUser.create({
         data: { email, passwordHash, name, role, isActive: true },
       });
 
@@ -139,3 +77,5 @@ export class AuthController {
     }
   }
 }
+
+export const authController = new AuthController();

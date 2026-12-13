@@ -22,10 +22,6 @@ export function resolveCjWebhookSecret(): string {
   return env.CJ_WEBHOOK_OPEN_ID || (fromClient ? String(fromClient) : '');
 }
 
-/**
- * Reject CJ webhook events that are not signed with our openId. Without a known
- * secret every event is refused (fail closed); set CJ_WEBHOOK_OPEN_ID.
- */
 export function verifyCjWebhook(req: Request, res: Response, next: NextFunction) {
   if (isRegistrationCheck(req.body)) return next();
 

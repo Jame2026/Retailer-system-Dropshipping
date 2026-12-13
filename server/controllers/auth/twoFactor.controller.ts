@@ -23,6 +23,11 @@ import {
   signPurposeToken,
   verifyPurposeToken,
 } from '../../services/auth/token.service.js';
+import {
+  checkOtpSessionAccess,
+  consumeOtpSession,
+  recordOtpFailure,
+} from '../../services/auth/otpAttemptGuard.js';
 
 const ALREADY_ENABLED = 'Two-factor authentication is already enabled';
 const INVALID_SETUP = 'Invalid or expired setup session';
@@ -35,6 +40,11 @@ export class TwoFactorController {
       const payload = verifyPurposeToken(setupToken, '2fa-setup');
       if (!payload) {
         return res.status(401).json({ success: false, error: INVALID_SETUP });
+      }
+
+      const blocked = checkOtpSessionAccess('2fa-setup', setupToken, payload.adminId);
+      if (blocked) {
+        return res.status(blocked.status).json({ success: false, error: blocked.error });
       }
 
       const user = await getActiveUser(payload.adminId);
@@ -75,6 +85,11 @@ export class TwoFactorController {
         return res.status(401).json({ success: false, error: INVALID_SETUP });
       }
 
+      const blocked = checkOtpSessionAccess('2fa-setup', setupToken, payload.adminId);
+      if (blocked) {
+        return res.status(blocked.status).json({ success: false, error: blocked.error });
+      }
+
       const user = await getActiveUser(payload.adminId);
       if (!user || (payload.tokenVersion ?? 0) !== (user.tokenVersion ?? 0)) {
         return res.status(401).json({ success: false, error: 'Account or setup session is no longer valid' });
@@ -85,11 +100,11 @@ export class TwoFactorController {
 
       if (!(await verifyOtpCode(user, otp))) {
         logger.warn({ email: user.email }, 'Failed 2FA enrolment code');
-        return res
-          .status(401)
-          .json({ success: false, error: 'Invalid OTP code. Check your authenticator app and try again.' });
+        const failure = await recordOtpFailure('2fa-setup', setupToken, user.id, payload.exp);
+        return res.status(failure.status).json({ success: false, error: failure.error });
       }
 
+      consumeOtpSession('2fa-setup', setupToken, user.id, payload.exp);
       await prisma.adminUser.update({
         where: { id: user.id },
         data: { totpEnabled: true, lastLoginAt: new Date() },

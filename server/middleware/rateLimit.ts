@@ -2,6 +2,7 @@ import { Request, Response, NextFunction, RequestHandler } from 'express';
 import { env } from '../config/env.js';
 import { rateLimit, ipKeyGenerator } from 'express-rate-limit';
 import { settingsService, AppSettings } from '../services/settings.service.js';
+import { logger } from '../utils/logger.js';
 
 interface LimitConfig {
   windowSec: number;
@@ -24,9 +25,8 @@ function buildLimiter(name: string, config: LimitConfig, opts: { skipSuccessful:
     legacyHeaders: false,
     skipSuccessfulRequests: opts.skipSuccessful,
     keyGenerator: (req: Request) => {
-
-      const ip = ipKeyGenerator(req.ip || req.socket.remoteAddress || 'unknown');
-      const suffix = opts.keySuffix ? opts.keySuffix(req) : '';
+      const ip = ipKeyGenerator(req.ip || req.socket?.remoteAddress || 'unknown');
+      const suffix = opts.keySuffix?.(req) ?? '';
       return `${ip}${suffix}`;
     },
     handler: (_req: Request, res: Response) => {
@@ -53,7 +53,7 @@ export function dynamicLimiter(
 
       let entry = limiterCache.get(name);
 
-      if (!entry || entry.windowSec !== config.windowSec || entry.max !== config.max) {
+      if (entry?.windowSec !== config.windowSec || entry?.max !== config.max) {
         entry = {
           windowSec: config.windowSec,
           max: config.max,
@@ -64,7 +64,7 @@ export function dynamicLimiter(
 
       return entry.limiter(req, res, next);
     } catch (error) {
-
+      logger.warn({ limiter: name, error }, 'Rate limiter check failed; allowing request');
       return next();
     }
   };
@@ -100,10 +100,8 @@ export const passwordLimiter = dynamicLimiter(
     skipSuccessful: true,
     keySuffix: (req) => {
       const bodyEmail = typeof req.body?.email === 'string' ? req.body.email : '';
-      const userEmail =
-        typeof (req as { user?: { email?: string } }).user?.email === 'string'
-          ? (req as { user?: { email?: string } }).user!.email!
-          : '';
+      const rawUserEmail = (req as { user?: { email?: unknown } }).user?.email;
+      const userEmail = typeof rawUserEmail === 'string' ? rawUserEmail : '';
       return `|${(bodyEmail || userEmail).toLowerCase()}`;
     },
   }
@@ -122,4 +120,9 @@ export const checkoutLimiter = staticLimiter('checkout', {
 export const priceCartLimiter = staticLimiter('price-cart', {
   windowSec: env.RATE_LIMIT_CHECKOUT_WINDOW_SEC,
   max: env.RATE_LIMIT_PRICE_CART_MAX,
+});
+
+export const registerLimiter = staticLimiter('register', {
+  windowSec: env.RATE_LIMIT_REGISTER_WINDOW_SEC,
+  max: env.RATE_LIMIT_REGISTER_MAX,
 });

@@ -4,7 +4,7 @@ import express from 'express';
 import supertest from 'supertest';
 
 process.env.DATABASE_URL ||= 'postgresql://test:test@127.0.0.1:5432/test';
-process.env.JWT_SECRET ||= 'test-secret-for-public-limits';
+process.env.JWT_SECRET ||= 'test-secret-for-public-limits-32ch';
 process.env.CJ_API_KEY ||= 'test-cj-key';
 process.env.NODE_ENV = 'test';
 process.env.RATE_LIMIT_CHECKOUT_MAX = '2';

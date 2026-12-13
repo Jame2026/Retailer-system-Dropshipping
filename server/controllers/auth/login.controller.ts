@@ -20,6 +20,11 @@ import {
   signPurposeToken,
   verifyPurposeToken,
 } from '../../services/auth/token.service.js';
+import {
+  checkOtpSessionAccess,
+  consumeOtpSession,
+  recordOtpFailure,
+} from '../../services/auth/otpAttemptGuard.js';
 
 const GENERIC_LOGIN_ERROR = 'Invalid email or password';
 
@@ -104,6 +109,11 @@ export class LoginController {
           .json({ success: false, error: 'Invalid or expired OTP session. Please log in again.' });
       }
 
+      const preBlock = checkOtpSessionAccess('otp', otpSession, payload.adminId);
+      if (preBlock) {
+        return res.status(preBlock.status).json({ success: false, error: preBlock.error });
+      }
+
       const user = await getActiveUser(payload.adminId);
       if (!user || (payload.tokenVersion ?? 0) !== (user.tokenVersion ?? 0)) {
         return res.status(401).json({ success: false, error: 'Account or sign-in session is no longer valid' });
@@ -111,11 +121,11 @@ export class LoginController {
 
       if (!(await verifyOtpCode(user, otp))) {
         logger.warn({ email: user.email }, 'Failed OTP verification');
-        return res
-          .status(401)
-          .json({ success: false, error: 'Invalid OTP code. Check your authenticator app and try again.' });
+        const failure = await recordOtpFailure('otp', otpSession, user.id, payload.exp);
+        return res.status(failure.status).json({ success: false, error: failure.error });
       }
 
+      consumeOtpSession('otp', otpSession, user.id, payload.exp);
       await markLoggedIn(user.id);
 
       const profile = toProfile(user);

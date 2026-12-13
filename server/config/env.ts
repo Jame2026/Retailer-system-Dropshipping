@@ -1,7 +1,10 @@
 import dotenv from 'dotenv';
 import { z } from 'zod';
+import { jwtSecretProblem, MIN_JWT_SECRET_LENGTH } from './secrets.js';
 
-dotenv.config({ override: true });
+dotenv.config({
+  override: !process.env.NODE_ENV || process.env.NODE_ENV === 'development',
+});
 
 const FALSY_VALUES = new Set(['false', '0', 'no', 'off']);
 
@@ -49,7 +52,9 @@ const redisSchema = z.object({
 });
 
 const authSchema = z.object({
-  JWT_SECRET: z.string().min(8, 'JWT_SECRET must be at least 8 characters'),
+  JWT_SECRET: z
+    .string()
+    .min(MIN_JWT_SECRET_LENGTH, `JWT_SECRET must be at least ${MIN_JWT_SECRET_LENGTH} characters`),
   JWT_EXPIRES_IN: stringWithDefault('7d'),
   GOOGLE_CLIENT_ID: stringWithDefault(),
   GOOGLE_CLIENT_SECRET: stringWithDefault(),
@@ -89,6 +94,8 @@ const rateLimitSchema = z.object({
   RATE_LIMIT_API_MAX: intWithDefault(600),
   RATE_LIMIT_LOGIN_WINDOW_SEC: intWithDefault(900),
   RATE_LIMIT_LOGIN_MAX: intWithDefault(8),
+  RATE_LIMIT_REGISTER_WINDOW_SEC: intWithDefault(900),
+  RATE_LIMIT_REGISTER_MAX: intWithDefault(5),
   RATE_LIMIT_OTP_WINDOW_SEC: intWithDefault(900),
   RATE_LIMIT_OTP_MAX: intWithDefault(6),
   RATE_LIMIT_CHECKOUT_WINDOW_SEC: intWithDefault(600),
@@ -96,16 +103,22 @@ const rateLimitSchema = z.object({
   RATE_LIMIT_PRICE_CART_MAX: intWithDefault(120),
 });
 
-const envSchema = z.object({
-  ...serverSchema.shape,
-  ...dbSchema.shape,
-  ...redisSchema.shape,
-  ...authSchema.shape,
-  ...supplierSchema.shape,
-  ...paymentSchema.shape,
-  ...businessSchema.shape,
-  ...rateLimitSchema.shape,
-});
+const envSchema = z
+  .object({
+    ...serverSchema.shape,
+    ...dbSchema.shape,
+    ...redisSchema.shape,
+    ...authSchema.shape,
+    ...supplierSchema.shape,
+    ...paymentSchema.shape,
+    ...businessSchema.shape,
+    ...rateLimitSchema.shape,
+  })
+  .superRefine((cfg, ctx) => {
+    if (cfg.NODE_ENV !== 'production') return;
+    const problem = jwtSecretProblem(cfg.JWT_SECRET);
+    if (problem) ctx.addIssue({ code: 'custom', path: ['JWT_SECRET'], message: problem });
+  });
 
 export type DbConfig = z.infer<typeof dbSchema>;
 

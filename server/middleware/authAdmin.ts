@@ -39,7 +39,7 @@ function decodeAccessToken(token: string): AdminAuthPayload | null {
 export async function authAdmin(req: AuthenticatedRequest, res: Response, next: NextFunction) {
   const authHeader = req.headers.authorization;
 
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+  if (!authHeader?.startsWith('Bearer ')) {
     return res.status(401).json({
       success: false,
       error: 'Authentication required. Bearer token missing.',
@@ -55,7 +55,7 @@ export async function authAdmin(req: AuthenticatedRequest, res: Response, next: 
       });
     }
     const current = await lookupActiveUser(decoded.adminId);
-    if (!current || (decoded.tokenVersion ?? 0) !== current.tokenVersion) {
+    if (current?.tokenVersion !== (decoded.tokenVersion ?? 0)) {
       return res.status(401).json({ success: false, error: 'This session is no longer valid. Please log in again.' });
     }
     req.user = { adminId: decoded.adminId, email: current.email, role: current.role, tokenVersion: current.tokenVersion };
@@ -72,12 +72,14 @@ export async function authAdmin(req: AuthenticatedRequest, res: Response, next: 
 
 export async function optionalAuth(req: AuthenticatedRequest, _res: Response, next: NextFunction) {
   const authHeader = req.headers.authorization;
-  if (authHeader && authHeader.startsWith('Bearer ')) {
+  if (authHeader?.startsWith('Bearer ')) {
     try {
       const decoded = decodeAccessToken(authHeader.split(' ')[1]);
-      const current = decoded ? await lookupActiveUser(decoded.adminId) : null;
-      if (decoded && current) {
-        if ((decoded.tokenVersion ?? 0) === current.tokenVersion) req.user = { adminId: decoded.adminId, email: current.email, role: current.role, tokenVersion: current.tokenVersion };
+      if (decoded) {
+        const current = await lookupActiveUser(decoded.adminId);
+        if (current?.tokenVersion === (decoded.tokenVersion ?? 0)) {
+          req.user = { adminId: decoded.adminId, email: current.email, role: current.role, tokenVersion: current.tokenVersion };
+        }
       }
     } catch {
       // Proceed as anonymous guest when optional token is invalid
@@ -87,7 +89,7 @@ export async function optionalAuth(req: AuthenticatedRequest, _res: Response, ne
 }
 
 export function requireStaff(req: AuthenticatedRequest, res: Response, next: NextFunction) {
-  if (!req.user || !isStaffRole(req.user.role)) {
+  if (!isStaffRole(req.user?.role)) {
     return res.status(403).json({
       success: false,
       error: 'Admin or staff role required for this action.',
@@ -104,7 +106,7 @@ export function requireStaff(req: AuthenticatedRequest, res: Response, next: Nex
 export async function requireSuperadmin(req: AuthenticatedRequest, res: Response, next: NextFunction) {
   try {
     const current = req.user ? await getActiveUser(req.user.adminId) : null;
-    if (!current || current.role !== 'superadmin') {
+    if (current?.role !== 'superadmin') {
       return res.status(403).json({ success: false, error: 'Superadmin role required for this action.' });
     }
     return next();

@@ -1,15 +1,9 @@
 import { Request, Response, NextFunction } from 'express';
 import bcrypt from 'bcryptjs';
-import { z } from 'zod';
 import { prisma } from '../../database/client.js';
 import { signAccessToken } from '../../services/auth/token.service.js';
 import { toProfile } from '../../services/auth/admin.service.js';
-
-const customerRegisterSchema = z.object({
-  email: z.string().trim().pipe(z.email('Valid email is required')),
-  password: z.string().min(6, 'Password must be at least 6 characters').max(128),
-  name: z.string().trim().min(1, 'Name is required').max(120),
-});
+import { customerRegisterSchema } from '../../validators/auth.validator.js';
 
 export class CustomerAuthController {
   async register(req: Request, res: Response, next: NextFunction) {

@@ -19,6 +19,7 @@ export interface PurposePayload {
   email: string;
   purpose: TokenPurpose;
   tokenVersion?: number;
+  exp?: number;
 }
 
 export function signAccessToken(profile: AdminProfile): string {

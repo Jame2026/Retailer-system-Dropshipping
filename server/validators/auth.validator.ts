@@ -95,3 +95,14 @@ export const registerStaffSchema = z.object({
   name: z.string().trim().min(1, 'Name is required').max(100),
   role: z.enum(STAFF_ROLES).default('operator'),
 });
+
+export const customerRegisterSchema = z.object({
+  email: z.string().trim().pipe(z.email('Valid email is required')),
+  password: z.string().min(6, 'Password must be at least 6 characters').max(128),
+  name: z.string().trim().min(1, 'Name is required').max(120),
+});
+
+export const listUsersQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(50),
+});
