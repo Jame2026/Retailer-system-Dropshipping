@@ -6,14 +6,10 @@ import { createOrderPaymentIntent } from '../services/payment.intent.js';
 import { verifyStripeEvent, handleStripeEvent } from '../services/payment.webhook.js';
 import { getPaymentSettings } from '../services/paymentSettings.service.js';
 
-const orderIdSchema = z.string().uuid('A valid order id is required.');
+const orderIdSchema = z.uuid('A valid order id is required.');
 
 export class PaymentController {
 
-  /**
-   * What the storefront needs in order to draw a payment form (DS-37).
-   * The publishable key is public by design; nothing else here is a secret.
-   */
   async publicConfig(_req: Request, res: Response, next: NextFunction) {
     try {
       const settings = await getPaymentSettings();

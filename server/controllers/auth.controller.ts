@@ -106,10 +106,6 @@ export class AuthController {
     }
   }
 
-  /**
-   * Create a staff account. Route is guarded by authAdmin + requireSuperadmin.
-   * Returns the new user only: the superadmin stays signed in as themselves.
-   */
   static async register(req: Request, res: Response, next: NextFunction) {
     try {
       const { email, password, name, role } = registerStaffSchema.parse(req.body);

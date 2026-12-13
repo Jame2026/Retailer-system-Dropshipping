@@ -25,10 +25,6 @@ const GENERIC_LOGIN_ERROR = 'Invalid email or password';
 
 type SignInUser = NonNullable<Awaited<ReturnType<typeof findAdminUser>>>;
 
-/**
- * The step after a user has proved who they are (password or Google).
- * Every sign-in method goes through here so staff can never skip 2FA.
- */
 async function completeSignIn(user: SignInUser) {
   const settings = await settingsService.getAll();
   const profile = toProfile(user);
@@ -74,7 +70,7 @@ export class LoginController {
       const { email, password, portal } = loginSchema.parse(req.body);
 
       const user = await findAdminUser(email);
-      if (!user || !user.isActive) {
+      if (!user?.isActive) {
         logger.warn({ email }, 'Login attempt for unknown or inactive account');
         return res.status(401).json({ success: false, error: GENERIC_LOGIN_ERROR });
       }
@@ -151,7 +147,7 @@ export class LoginController {
       }
 
       let user = await findAdminUser(googleProfile.email);
-      if (user && !user.isActive) {
+      if (user?.isActive === false) {
         return res.status(401).json({ success: false, error: GENERIC_LOGIN_ERROR });
       }
 

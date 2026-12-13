@@ -5,12 +5,12 @@ import { prisma } from '../database/client.js';
 import { calculateFreightSchema } from '../validators/shipping.validator.js';
 
 function parseDays(agingStr: string): { minDays: number; maxDays: number } {
-  const parts = agingStr.split('-').map((p) => parseInt(p.trim(), 10));
-  if (parts.length >= 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
+  const parts = agingStr.split('-').map((p) => Number.parseInt(p.trim(), 10));
+  if (parts.length >= 2 && !Number.isNaN(parts[0]) && !Number.isNaN(parts[1])) {
     return { minDays: parts[0], maxDays: parts[1] };
   }
-  const single = parseInt(agingStr, 10);
-  if (!isNaN(single)) {
+  const single = Number.parseInt(agingStr, 10);
+  if (!Number.isNaN(single)) {
     return { minDays: single, maxDays: single };
   }
   return { minDays: 7, maxDays: 15 };

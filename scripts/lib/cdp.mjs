@@ -1,12 +1,3 @@
-/**
- * Shared headless-Chrome plumbing for the verification scripts in this folder.
- *
- * Every script here drives a real Chrome over the DevTools Protocol, and each one
- * used to carry its own copy of the same ~60 lines: find the binary, spawn it with
- * the right flags, poll /json/list until devtools answers, wire a WebSocket with
- * request/response correlation, then enable the Page and Runtime domains. That
- * duplication is what this module replaces.
- */
 import { spawn } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
@@ -22,7 +13,6 @@ const CHROME_CANDIDATES = [
   '/usr/bin/chromium',
 ];
 
-/** The Chrome binary to drive, or undefined if none is installed where we look. */
 export function findChrome() {
   return process.env.CHROME_PATH || CHROME_CANDIDATES.find((p) => fs.existsSync(p));
 }
@@ -42,22 +32,6 @@ async function waitForTarget(port) {
   throw new Error('chrome devtools never came up');
 }
 
-/**
- * Launch headless Chrome on a random debugging port, attach to its first page and
- * enable the Page and Runtime domains.
- *
- * Exits the process with code 2 when Chrome cannot be found: every caller is a
- * command-line check that can do nothing useful without a browser.
- *
- * @param {object}   [options]
- * @param {string}   [options.label]     short name for the throwaway profile directory
- * @param {Function} [options.onEvent]   (method, params) for every CDP event, so a
- *                                       caller can watch console errors or exceptions
- * @param {{width: number, height: number}} [options.viewport]
- * @returns {Promise<{send: Function, evaluate: Function, close: Function,
- *                    socket: WebSocket, chrome: import('node:child_process').ChildProcess,
- *                    port: number}>}
- */
 export async function openBrowser({ label = 'cdp', onEvent, viewport } = {}) {
   const chromePath = findChrome();
   if (!chromePath) {
@@ -106,7 +80,6 @@ export async function openBrowser({ label = 'cdp', onEvent, viewport } = {}) {
   await send('Page.enable');
   await send('Runtime.enable');
 
-  /** Evaluate an expression in the page and return its value. */
   const evaluate = async (expression) => {
     const { result } = await send('Runtime.evaluate', {
       expression,

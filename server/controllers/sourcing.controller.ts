@@ -7,6 +7,12 @@ import { cjMemoryCache } from '../utils/memoryCache.js';
 import { createSourcingQuerySchema } from '../validators/catalog.validator.js';
 import { prisma } from '../database/client.js';
 
+const asString = (value: unknown): string | undefined =>
+  typeof value === 'string' && value.length > 0 ? value : undefined;
+
+const asParamId = (value: string | string[] | undefined): string =>
+  typeof value === 'string' ? value : (value?.[0] ?? '');
+
 export class SourcingController {
 
   async submitSourcingRequest(req: Request, res: Response, next: NextFunction) {
@@ -80,13 +86,13 @@ export class SourcingController {
     try {
       const { keyword, categoryId, page, pageSize, minPrice, maxPrice, countryCode } = req.query;
       const data = await cjProductService.listProducts({
-        keyWord: keyword ? String(keyword) : undefined,
-        categoryId: categoryId ? String(categoryId) : undefined,
+        keyWord: asString(keyword),
+        categoryId: asString(categoryId),
         pageNum: page ? Number(page) : 1,
         pageSize: pageSize ? Number(pageSize) : 20,
         minPrice: minPrice ? Number(minPrice) : undefined,
         maxPrice: maxPrice ? Number(maxPrice) : undefined,
-        countryCode: countryCode ? String(countryCode) : undefined,
+        countryCode: asString(countryCode),
       });
 
       return res.status(200).json({ success: true, data });
@@ -116,12 +122,13 @@ export class SourcingController {
   async searchSupplierCatalog(req: Request, res: Response, next: NextFunction) {
     try {
       const { keyword, page, pageSize } = req.query;
-      if (!keyword) {
+      const searchKeyword = asString(keyword);
+      if (!searchKeyword) {
         return res.status(400).json({ success: false, error: 'keyword query parameter is required' });
       }
 
       const results = await cjSourcing.searchProduct(
-        String(keyword),
+        searchKeyword,
         page ? Number(page) : 1,
         pageSize ? Number(pageSize) : 20
       );
@@ -137,7 +144,7 @@ export class SourcingController {
 
   async getSupplierProductDetails(req: Request, res: Response, next: NextFunction) {
     try {
-      const pid = String(req.params.pid);
+      const pid = asParamId(req.params.pid);
       const details = await cjProductService.getProductDetail(pid);
 
       if (!details) {

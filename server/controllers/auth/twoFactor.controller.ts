@@ -136,7 +136,7 @@ export class TwoFactorController {
       const { password } = reset2faSchema.parse(req.body);
 
       const user = await prisma.adminUser.findUnique({ where: { id: req.user!.adminId } });
-      if (!user || !user.isActive) return res.status(404).json({ success: false, error: 'Account not found' });
+      if (!user?.isActive) return res.status(404).json({ success: false, error: 'Account not found' });
 
       const passwordOk = await bcrypt.compare(password, user.passwordHash);
       if (!passwordOk) {
@@ -161,7 +161,7 @@ export class TwoFactorController {
   async initiateSetup(req: AuthenticatedRequest, res: Response, next: NextFunction) {
     try {
       const user = await prisma.adminUser.findUnique({ where: { id: req.user!.adminId } });
-      if (!user || !user.isActive) {
+      if (!user?.isActive) {
         return res.status(404).json({ success: false, error: 'Account not found' });
       }
       if (user.totpEnabled) {

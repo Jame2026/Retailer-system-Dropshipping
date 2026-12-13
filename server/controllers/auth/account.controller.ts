@@ -21,7 +21,7 @@ export class AccountController {
   async me(req: AuthenticatedRequest, res: Response, next: NextFunction) {
     try {
       const cached = await getCachedProfile(req.user!.adminId);
-      if (!cached || !cached.isActive) {
+      if (!cached?.isActive) {
         invalidateProfileCache(req.user!.adminId);
         return res.status(404).json({ success: false, error: 'Account not found' });
       }
@@ -47,7 +47,7 @@ export class AccountController {
       const { currentPassword, newPassword } = changePasswordSchema.parse(req.body);
 
       const user = await prisma.adminUser.findUnique({ where: { id: req.user!.adminId } });
-      if (!user || !user.isActive) {
+      if (!user?.isActive) {
         return res.status(404).json({ success: false, error: 'Account not found' });
       }
 
@@ -76,7 +76,7 @@ export class AccountController {
       const { avatarUrl } = updateAvatarSchema.parse(req.body);
 
       const user = await prisma.adminUser.findUnique({ where: { id: req.user!.adminId } });
-      if (!user || !user.isActive) {
+      if (!user?.isActive) {
         return res.status(404).json({ success: false, error: 'Account not found' });
       }
 
@@ -94,7 +94,7 @@ export class AccountController {
   async deleteAvatar(req: AuthenticatedRequest, res: Response, next: NextFunction) {
     try {
       const user = await prisma.adminUser.findUnique({ where: { id: req.user!.adminId } });
-      if (!user || !user.isActive) {
+      if (!user?.isActive) {
         return res.status(404).json({ success: false, error: 'Account not found' });
       }
 
@@ -118,7 +118,7 @@ export class AccountController {
       const { name } = updateProfileSchema.parse(req.body);
 
       const user = await prisma.adminUser.findUnique({ where: { id: req.user!.adminId } });
-      if (!user || !user.isActive) {
+      if (!user?.isActive) {
         return res.status(404).json({ success: false, error: 'Account not found' });
       }
 

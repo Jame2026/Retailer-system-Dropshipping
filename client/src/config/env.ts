@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 const clientEnvSchema = z.object({
-  VITE_API_BASE_URL: z.string().url().default('http://localhost:4001'),
+  VITE_API_BASE_URL: z.url().default('http://localhost:4001'),
   VITE_APP_NAME: z.string().default('Retailer Dropshipping Admin'),
   VITE_GOOGLE_CLIENT_ID: z.string().default(''),
   VITE_STRIPE_PUBLISHABLE_KEY: z.string().default(''),

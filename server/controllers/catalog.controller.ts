@@ -11,11 +11,17 @@ import {
 import { prisma } from '../database/client.js';
 import { env } from '../config/env.js';
 
+const asString = (value: unknown): string | undefined =>
+  typeof value === 'string' && value.length > 0 ? value : undefined;
+
+const asParamId = (value: string | string[] | undefined): string =>
+  typeof value === 'string' ? value : (value?.[0] ?? '');
+
 export class CatalogController {
 
   async getTrending(req: Request, res: Response, next: NextFunction) {
     try {
-      const geo = req.query.geo ? String(req.query.geo).toUpperCase() : 'US';
+      const geo = (asString(req.query.geo) ?? 'US').toUpperCase();
       const data = await trendingService.getTrending(geo);
       return res.status(200).json({ success: true, data });
     } catch (error) {
@@ -38,13 +44,13 @@ export class CatalogController {
       } = req.query;
 
       const data = await catalogService.getStorefrontProducts({
-        category: category ? String(category) : undefined,
-        tag: tag ? String(tag) : undefined,
-        search: search ? String(search) : undefined,
+        category: asString(category),
+        tag: asString(tag),
+        search: asString(search),
         minPrice: minPrice ? Number(minPrice) : undefined,
         maxPrice: maxPrice ? Number(maxPrice) : undefined,
-        brand: brand ? String(brand) : undefined,
-        sortBy: (sortBy as any) || 'featured',
+        brand: asString(brand),
+        sortBy: (asString(sortBy) as any) || 'featured',
         page: page ? Number(page) : 1,
         limit: limit ? Number(limit) : 12,
       });
@@ -57,14 +63,11 @@ export class CatalogController {
 
   async getStorefrontProductById(req: Request, res: Response, next: NextFunction) {
     try {
-      const id = String(req.params.id);
+      const id = asParamId(req.params.id);
       const product = await catalogService.getStorefrontProductById(id);
 
       if (!product) {
-        return res.status(404).json({
-          success: false,
-          error: 'Product not found',
-        });
+        return res.status(404).json({ success: false, error: 'Product not found' });
       }
 
       return res.status(200).json({ success: true, data: product });
@@ -88,8 +91,8 @@ export class CatalogController {
       const data = await mappingService.listMappings(
         page ? Number(page) : 1,
         limit ? Number(limit) : 50,
-        search ? String(search) : undefined,
-        filter ? String(filter) : undefined
+        asString(search),
+        asString(filter)
       );
       return res.status(200).json({ success: true, data });
     } catch (error) {
@@ -102,11 +105,7 @@ export class CatalogController {
       const validated = createSkuMappingSchema.parse(req.body);
       const mapping = await mappingService.upsertMapping(validated as any);
 
-      return res.status(200).json({
-        success: true,
-        message: 'SKU mapping saved successfully',
-        data: mapping,
-      });
+      return res.status(200).json({ success: true, message: 'SKU mapping saved successfully', data: mapping });
     } catch (error) {
       return next(error);
     }
@@ -114,13 +113,10 @@ export class CatalogController {
 
   async deleteMapping(req: Request, res: Response, next: NextFunction) {
     try {
-      const id = String(req.params.id);
+      const id = asParamId(req.params.id);
       await prisma.skuMapping.delete({ where: { id } });
 
-      return res.status(200).json({
-        success: true,
-        message: 'SKU mapping deleted successfully',
-      });
+      return res.status(200).json({ success: true, message: 'SKU mapping deleted successfully' });
     } catch (error) {
       return next(error);
     }
@@ -129,10 +125,10 @@ export class CatalogController {
   async getPricingRules(_req: Request, res: Response, next: NextFunction) {
     try {
       const rows = await prisma.appSetting.findMany();
-      const m: Record<string, any> = {};
+      const m: Record<string, unknown> = {};
       rows.forEach((s) => { try { m[s.key] = JSON.parse(s.value); } catch { m[s.key] = s.value; } });
-      const rawCjKey = String(m['cj.apiKey'] || env.CJ_API_KEY || '').trim();
-      const rawZendropKey = String(m['zendrop.apiKey'] || env.ZENDROP_API_KEY || '').trim();
+      const rawCjKey = (asString(m['cj.apiKey']) ?? env.CJ_API_KEY ?? '').trim();
+      const rawZendropKey = (asString(m['zendrop.apiKey']) ?? env.ZENDROP_API_KEY ?? '').trim();
       const mask = (v: string) => (v ? `••••${v.slice(-4)}` : '');
 
       return res.status(200).json({
@@ -147,10 +143,10 @@ export class CatalogController {
           autoDispatchEnabled: m['orders.autoDispatchEnabled'] !== undefined ? Boolean(m['orders.autoDispatchEnabled']) : true,
           maxAutoFulfillAmount: Number(m['orders.maxAutoFulfillAmount']) || 300.0,
           lowBalanceThreshold: Number(m['billing.lowBalanceThreshold']) || 100.0,
-          currencySymbol: String(m['system.currencySymbol'] || '$'),
+          currencySymbol: asString(m['system.currencySymbol']) ?? '$',
           cjApiKeyConfigured: Boolean(rawCjKey),
           cjApiKeyMasked: mask(rawCjKey),
-          cjEmail: String(m['cj.email'] || env.CJ_API_EMAIL || ''),
+          cjEmail: asString(m['cj.email']) ?? env.CJ_API_EMAIL ?? '',
           zendropKeyConfigured: Boolean(rawZendropKey),
           zendropKeyMasked: mask(rawZendropKey),
         },
@@ -173,9 +169,17 @@ export class CatalogController {
         ...(v.cjEmail !== undefined ? { 'cj.email': v.cjEmail.trim() } : {}),
         ...(v.zendropKey?.trim() ? { 'zendrop.apiKey': v.zendropKey.trim() } : {}),
       };
-      for (const [key, val] of Object.entries(entries)) {
-        if (val !== undefined) await prisma.appSetting.upsert({ where: { key }, update: { value: JSON.stringify(val) }, create: { key, value: JSON.stringify(val) } });
-      }
+      await Promise.all(
+        Object.entries(entries)
+          .filter(([, val]) => val !== undefined)
+          .map(([key, val]) =>
+            prisma.appSetting.upsert({
+              where: { key },
+              update: { value: JSON.stringify(val) },
+              create: { key, value: JSON.stringify(val) },
+            })
+          )
+      );
       pricingService.setGlobalRules(v.globalMultiplier, v.shippingBuffer, v.charmPricingEnabled, v.charmCents ?? 0.99);
       let updatedCount = 0;
       if (v.applyToExistingMappings) {
@@ -192,7 +196,7 @@ export class CatalogController {
     }
   }
 
-  async calculatePricePreview(req: Request, res: Response, next: NextFunction) {
+  calculatePricePreview(req: Request, res: Response, next: NextFunction) {
     try {
       const validated = pricingFormulaSchema.parse(req.body);
       const result = pricingService.calculateSellingPrice({
@@ -203,10 +207,7 @@ export class CatalogController {
         charmPricing: validated.charmPricing,
       });
 
-      return res.status(200).json({
-        success: true,
-        data: result,
-      });
+      return res.status(200).json({ success: true, data: result });
     } catch (error) {
       return next(error);
     }

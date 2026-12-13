@@ -6,7 +6,7 @@ import { signAccessToken } from '../../services/auth/token.service.js';
 import { toProfile } from '../../services/auth/admin.service.js';
 
 const customerRegisterSchema = z.object({
-  email: z.string().trim().email('Valid email is required'),
+  email: z.string().trim().pipe(z.email('Valid email is required')),
   password: z.string().min(6, 'Password must be at least 6 characters').max(128),
   name: z.string().trim().min(1, 'Name is required').max(120),
 });
