@@ -29,7 +29,7 @@ export const PaymentDetailPage: React.FC = () => {
   return (
     <PageContainer
       title={detail ? `Payment ${detail.order.orderNumber}` : 'Payment'}
-      subtitle="Amounts, refunds, disputes and history"
+      subtitle="Payment status, refunds, disputes, and history."
       action={
         <Link to="/admin/payments">
           <Button variant="outline" size="sm"><ArrowLeft className="w-3.5 h-3.5" /> All payments</Button>

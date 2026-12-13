@@ -128,7 +128,7 @@ export const CatalogPage: React.FC = () => {
   return (
     <PageContainer
       title="SKU Mappings & Supplier Routing"
-      subtitle="Manage store products, automated fulfillment with CJ Dropshipping, and profit margins"
+      subtitle="Manage product SKUs and supplier fulfillment routing."
       action={
         <div className="flex items-center gap-2">
           <NavLink to="/admin/products">

@@ -105,7 +105,7 @@ export const OverviewSplineChart: React.FC<OverviewSplineChartProps> = ({
               <span className="text-xs font-semibold text-primary">All-Time Paid ({ordersCount})</span>
             </div>
             <span className="text-xs text-slate-500">
-              Avg Fulfillment: <strong className="font-mono text-slate-800">{Number(avgFulfillmentHours).toFixed(1)}h</strong>
+              Avg Fulfillment: <strong className="font-mono text-slate-800">{avgFulfillmentHours > 0 ? `${Number(avgFulfillmentHours).toFixed(1)}h` : '—'}</strong>
             </span>
           </div>
           {activePoint && (

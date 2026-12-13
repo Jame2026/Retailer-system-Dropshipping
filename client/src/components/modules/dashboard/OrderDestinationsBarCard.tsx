@@ -30,7 +30,6 @@ export const OrderDestinationsBarCard: React.FC<OrderDestinationsBarCardProps> =
           </div>
           <div>
             <h3 className="text-sm font-bold text-slate-900">Top Destinations</h3>
-            <p className="text-[11px] text-slate-500">Order volume by shipping region</p>
           </div>
         </div>
         {selectedCountry && (

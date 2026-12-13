@@ -132,7 +132,7 @@ export const OrdersPage: React.FC = () => {
   return (
     <PageContainer
       title="Orders"
-      subtitle="Track and manage customer orders"
+      subtitle="Track and manage customer orders."
       action={
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="outline" size="sm" onClick={() => exportOrdersToCsv(orders.map(mapOrderToDashboardRow))}>

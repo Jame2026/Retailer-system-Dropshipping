@@ -19,11 +19,11 @@ export const PageContainer: React.FC<PageContainerProps> = ({
   const { isInsideAdminLayout } = useLayoutContext();
 
   const content = (
-    <main className="flex-1 p-4 sm:p-6 md:p-8 max-w-7xl w-full mx-auto space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+    <main className="flex-1 p-4 sm:p-5 lg:p-6 max-w-[1440px] w-full mx-auto space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
         <div>
-          <h1 className="text-2xl font-black text-slate-900 tracking-tight">{title}</h1>
-          {subtitle && <p className="text-sm text-slate-500 mt-1">{subtitle}</p>}
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">{title}</h1>
+          {subtitle && <p className="text-xs sm:text-sm text-slate-500 mt-1 max-w-2xl leading-relaxed">{subtitle}</p>}
         </div>
         {action && <div className="flex flex-wrap items-center gap-3">{action}</div>}
       </div>

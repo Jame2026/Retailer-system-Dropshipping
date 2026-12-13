@@ -27,7 +27,7 @@ export const PaymentsPage: React.FC = () => {
   return (
     <PageContainer
       title="Payments"
-      subtitle="Every Stripe payment taken by this store"
+      subtitle="Track customer payments, refunds, and disputes."
       action={
         <Link to="/admin/payments/settings">
           <Button variant="outline" size="sm">

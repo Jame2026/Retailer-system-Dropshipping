@@ -37,9 +37,6 @@ export const AlertsCard: React.FC<AlertsCardProps> = ({
         </div>
         <div>
           <span className="text-base font-bold text-slate-900">{countText}</span>
-          <p className="text-[11px] text-slate-500">
-            {isActiveFilter ? 'Showing orders needing attention' : 'Click to filter billing, hold & manual review orders'}
-          </p>
         </div>
       </div>
     </button>

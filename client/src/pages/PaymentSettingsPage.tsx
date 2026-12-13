@@ -74,7 +74,7 @@ export const PaymentSettingsPage: React.FC = () => {
   };
 
   return (
-    <PageContainer title="Payment settings" subtitle="Stripe keys, mode and webhook for this store">
+    <PageContainer title="Payment settings" subtitle="Manage Stripe mode, credentials, and webhook settings.">
       <div className="space-y-6">
         {error && <ErrorState variant="banner" title="Could not load settings" message={error} onRetry={load} />}
         <TestModeBanner settings={settings} />

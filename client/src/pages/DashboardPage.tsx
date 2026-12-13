@@ -18,7 +18,6 @@ import { OrderStatusDonutChart } from '../components/modules/dashboard/OrderStat
 import { OrderDestinationsBarCard } from '../components/modules/dashboard/OrderDestinationsBarCard.js';
 import { AlertsCard } from '../components/modules/dashboard/AlertsCard.js';
 import { RecentOrdersTable } from '../components/modules/dashboard/RecentOrdersTable.js';
-import { DashboardFooter } from '../components/modules/dashboard/DashboardFooter.js';
 
 export const DashboardPage: React.FC = () => {
   const navigate = useNavigate();
@@ -116,7 +115,7 @@ export const DashboardPage: React.FC = () => {
   return (
     <PageContainer
       title="Dashboard"
-      subtitle="Store overview and real-time order automation"
+      subtitle="Orders, revenue, and fulfillment at a glance"
       action={
         <>
           <button
@@ -147,10 +146,10 @@ export const DashboardPage: React.FC = () => {
       )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatsCard title="Total Orders" numericValue={allOrdersCount} icon={<ShoppingBag className="w-5 h-5" />} subtitle="All tracked orders" />
-        <StatsCard title="Gross Revenue" numericValue={totalRevenue} prefix="$" decimals={2} icon={<DollarSign className="w-5 h-5" />} subtitle="Paid store value" />
-        <StatsCard title="Hold Queue" numericValue={holdCount} icon={<Clock className="w-5 h-5" />} subtitle="Inside 6h cancel protection" />
-        <StatsCard title="Needs Review" numericValue={issuesCount} icon={<AlertTriangle className="w-5 h-5" />} subtitle="Failed billing or unmapped SKU" />
+        <StatsCard title="Total Orders" numericValue={allOrdersCount} icon={<ShoppingBag className="w-5 h-5" />} />
+        <StatsCard title="Gross Revenue" numericValue={totalRevenue} prefix="$" decimals={2} icon={<DollarSign className="w-5 h-5" />} />
+        <StatsCard title="Hold Queue" numericValue={holdCount} icon={<Clock className="w-5 h-5" />} />
+        <StatsCard title="Needs Review" numericValue={issuesCount} icon={<AlertTriangle className="w-5 h-5" />} />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
@@ -173,11 +172,11 @@ export const DashboardPage: React.FC = () => {
             isSimulating={isSimulating} actionLoadingId={actionLoadingId}
             activeFilterLabel={activeFilterLabel}
             onClearFilter={() => { setStatusFilter(''); setCountryFilter(''); }}
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
           />
         </div>
       </div>
-
-      <DashboardFooter searchQuery={searchQuery} onSearchChange={setSearchQuery} />
 
       {selectedRetryOrder && (
         <ManualRetryModal

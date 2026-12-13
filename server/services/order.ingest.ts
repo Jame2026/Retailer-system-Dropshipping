@@ -4,6 +4,7 @@ import { CONSTANTS } from '../config/constants.js';
 import { StoreOrderPayload } from '../types/order.types.js';
 import { normalizeAddress } from '../utils/addressNormalizer.js';
 import { logger } from '../utils/logger.js';
+import { normalizeStoreLineItem } from '../utils/orderIngest.js';
 
 export async function ingestStoreOrder(payload: StoreOrderPayload) {
   const externalOrderId = String(payload.admin_graphql_api_id || payload.id);
@@ -81,20 +82,11 @@ export async function ingestStoreOrder(payload: StoreOrderPayload) {
       items: {
         create: await Promise.all(
           payload.line_items.map(async (item) => {
+            const normalizedItem = normalizeStoreLineItem(item);
             const skuMapping = await prisma.skuMapping.findUnique({
-              where: { storeSku: item.sku },
+              where: { storeSku: normalizedItem.storeSku },
             });
-            return {
-              externalLineItemId: String(item.id),
-              externalProductId: item.product_id ? String(item.product_id) : null,
-              externalVariantId: String(item.variant_id),
-              title: item.title,
-              variantTitle: item.variant_title || null,
-              storeSku: item.sku,
-              quantity: item.quantity,
-              price: Number(item.price) || 0,
-              skuMappingId: skuMapping ? skuMapping.id : null,
-            };
+            return { ...normalizedItem, skuMappingId: skuMapping ? skuMapping.id : null };
           })
         ),
       },

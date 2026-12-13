@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpDown, RotateCcw, Plus } from 'lucide-react';
+import { ArrowUpDown, RotateCcw, Plus, Search } from 'lucide-react';
 import { DashboardRow } from './dashboard.types.js';
 
 export interface RecentOrdersTableProps {
@@ -11,6 +11,8 @@ export interface RecentOrdersTableProps {
   actionLoadingId?: string | null;
   activeFilterLabel?: string;
   onClearFilter?: () => void;
+  searchQuery?: string;
+  onSearchChange?: (value: string) => void;
 }
 
 const STATUS_BADGE: Record<DashboardRow['status'], string> = {
@@ -30,6 +32,8 @@ export const RecentOrdersTable: React.FC<RecentOrdersTableProps> = ({
   actionLoadingId,
   activeFilterLabel,
   onClearFilter,
+  searchQuery = '',
+  onSearchChange,
 }) => {
   const [sortAsc, setSortAsc] = useState(false);
 
@@ -43,7 +47,8 @@ export const RecentOrdersTable: React.FC<RecentOrdersTableProps> = ({
   return (
     <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm h-full flex flex-col justify-between">
       <div>
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div className="flex flex-col gap-3 mb-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-sm font-bold text-slate-900">Recent Orders</h3>
             <span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-mono font-semibold">
@@ -77,6 +82,13 @@ export const RecentOrdersTable: React.FC<RecentOrdersTableProps> = ({
               </button>
             )}
           </div>
+          </div>
+          {onSearchChange && (
+            <label className="relative block w-full sm:max-w-xs">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" aria-hidden="true" />
+              <input type="search" value={searchQuery} onChange={(event) => onSearchChange(event.target.value)} placeholder="Search orders or customers" aria-label="Search recent orders" className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-700 placeholder:text-slate-400 outline-none transition focus:bg-white focus:border-primary focus:ring-2 focus:ring-primary/10" />
+            </label>
+          )}
         </div>
 
         <div className="overflow-x-auto">
@@ -99,7 +111,7 @@ export const RecentOrdersTable: React.FC<RecentOrdersTableProps> = ({
               {sortedRows.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="py-8 text-center text-xs text-slate-500">
-                    No matching orders found. Try clearing your filter or search query.
+                    No orders match your current filters.
                   </td>
                 </tr>
               ) : (

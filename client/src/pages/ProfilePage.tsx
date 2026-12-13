@@ -54,7 +54,7 @@ export const ProfilePage: React.FC = () => {
   return (
     <PageContainer
       title="Admin Profile"
-      subtitle="Manage your identity, authentication credentials, and 2FA protection"
+      subtitle="Manage your account and security."
     >
       <div className="space-y-6">
         <ProfileHeaderCard

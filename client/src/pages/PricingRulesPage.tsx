@@ -98,7 +98,7 @@ export const PricingRulesPage: React.FC = () => {
   return (
     <PageContainer
       title="Pricing Rules & Profit Engine"
-      subtitle="Configure automated retail markups, shipping cushions, and charm pricing for store products"
+      subtitle="Manage markups, shipping cushions, and retail prices."
       action={
         hasChanges ? (
           <Button variant="outline" size="sm" onClick={handleReset}>

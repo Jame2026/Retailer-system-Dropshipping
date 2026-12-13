@@ -111,7 +111,7 @@ export const CjProductsPage: React.FC = () => {
   return (
     <PageContainer
       title="CJ Catalog"
-      subtitle="Browse live products directly from CJ Dropshipping and configure custom SKU pricing rules"
+      subtitle="Browse supplier products and set store pricing."
       action={
         <Button variant="outline" size="sm" onClick={() => fetchProducts(true)} disabled={isRefreshing || loading}>
           <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing || loading ? 'animate-spin' : ''}`} />

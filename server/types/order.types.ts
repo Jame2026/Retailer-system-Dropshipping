@@ -19,12 +19,14 @@ export interface StoreAddress {
 export interface StoreLineItem {
   id: number | string;
   product_id?: number | string | null;
-  variant_id: number | string;
-  title: string;
+  variant_id?: number | string | null;
+  title?: string | null;
+  name?: string | null;
+  product_title?: string | null;
   variant_title?: string | null;
-  sku: string;
-  quantity: number;
-  price: string | number;
+  sku?: string | null;
+  quantity?: number | null;
+  price?: string | number | null;
   grams?: number;
 }
 

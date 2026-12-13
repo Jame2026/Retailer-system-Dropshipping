@@ -54,7 +54,6 @@ export const OrderStatusDonutChart: React.FC<OrderStatusDonutChartProps> = ({
       <div className="flex items-center justify-between gap-2 mb-3">
         <div>
           <h3 className="text-sm font-bold text-slate-900">Order Pipeline Mix</h3>
-          <p className="text-[11px] text-slate-500">Click any status to filter Recent Orders</p>
         </div>
         {activeFilter && (
           <button

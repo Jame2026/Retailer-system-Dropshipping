@@ -78,7 +78,7 @@ export const SourcingPage: React.FC = () => {
   return (
     <PageContainer
       title="Custom Product Sourcing"
-      subtitle="Request supplier sourcing for any product from AliExpress, 1688, Amazon, or TikTok at wholesale prices"
+      subtitle="Request supplier quotes and track sourcing work."
     >
       <SourcingHowItWorks />
 

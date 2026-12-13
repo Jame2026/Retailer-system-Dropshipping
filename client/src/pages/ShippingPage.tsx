@@ -98,7 +98,7 @@ export const ShippingPage: React.FC = () => {
   }), [rates]);
 
   return (
-    <PageContainer title="Shipping & Freight Calculator" subtitle="Check live carrier delivery speeds, supplier freight costs, and retail profit margins">
+    <PageContainer title="Shipping & Freight Calculator" subtitle="Compare delivery options and estimate shipping costs.">
       <ShippingHowItWorks />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

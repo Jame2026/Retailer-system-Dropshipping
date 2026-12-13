@@ -139,7 +139,7 @@ export const SettingsPage: React.FC = () => {
   return (
     <PageContainer
       title="Settings"
-      subtitle="Pricing, API keys, security, and team permissions"
+      subtitle="Manage integrations, automation, and access."
       action={
         <Button variant="primary" size="sm" onClick={handleSave} isLoading={saving}>
           <Save className="w-3.5 h-3.5" /> Save Changes

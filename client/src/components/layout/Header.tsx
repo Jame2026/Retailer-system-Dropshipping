@@ -59,7 +59,7 @@ export const Header: React.FC<HeaderProps> = ({ mobileMenuOpen = false, onToggle
               ? 'bg-amber-50 border-amber-200 text-amber-800 hover:border-amber-300'
               : 'bg-primary-tint border-primary/25 text-primary hover:border-primary/50'
           }`}
-          title="Inspect supplier API credentials and connection status"
+          title={cjConnected === false ? 'CJ connection needs attention — open supplier credentials' : cjConnected ? 'CJ supplier connected' : 'Checking CJ connection'}
         >
           <span
             className={`w-2 h-2 rounded-full ${
@@ -67,7 +67,7 @@ export const Header: React.FC<HeaderProps> = ({ mobileMenuOpen = false, onToggle
             }`}
           />
           <span className="text-[11px] font-semibold">
-            {cjConnected === null ? 'Checking CJ...' : cjConnected ? 'CJ Connected' : 'CJ Attention Needed'}
+            CJ
           </span>
         </NavLink>
       </div>
