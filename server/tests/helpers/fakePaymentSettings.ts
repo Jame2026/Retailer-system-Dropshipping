@@ -1,5 +1,3 @@
-// In-memory stand-in for prisma.paymentSettings and prisma.adminAuditLog, plus the
-// env a payments test needs. Imported first so these are set before config/env.ts runs.
 
 process.env.DATABASE_URL ||= 'postgresql://test:test@127.0.0.1:5432/test';
 process.env.JWT_SECRET ||= 'test-secret-for-payments-32chars-min';
@@ -16,27 +14,27 @@ export const settingsRows = new Map<string, SettingsRow>();
 export const auditRows: SettingsRow[] = [];
 
 export const fakePaymentSettings = {
-  async findUnique({ where }: any) {
+  findUnique({ where }: any) {
     const row = settingsRows.get(where.provider);
-    return row ? { ...row } : null;
+    return Promise.resolve(row ? { ...row } : null);
   },
-  async upsert({ where, create, update }: any) {
+  upsert({ where, create, update }: any) {
     const existing = settingsRows.get(where.provider);
     const next = existing
       ? { ...existing, ...stripUndefined(update), updatedAt: new Date() }
       : { createdAt: new Date(), updatedAt: new Date(), ...withDefaults(create) };
     settingsRows.set(where.provider, next);
-    return { ...next };
+    return Promise.resolve({ ...next });
   },
 };
 
 export const fakeAuditLog = {
-  async create({ data }: any) {
+  create({ data }: any) {
     auditRows.push({ id: `a${auditRows.length + 1}`, createdAt: new Date(), ...data });
-    return { ...auditRows[auditRows.length - 1] };
+    return Promise.resolve({ ...auditRows.at(-1) });
   },
-  async findMany() {
-    return auditRows.map((r) => ({ ...r }));
+  findMany() {
+    return Promise.resolve(auditRows.map((r) => ({ ...r })));
   },
 };
 

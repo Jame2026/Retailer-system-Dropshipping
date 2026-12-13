@@ -31,7 +31,7 @@ export const storeOrderSchema = z.object({
   order_number: z.union([z.string(), z.number()]),
   created_at: z.string(),
   cancelled_at: z.string().nullable().optional(),
-  email: z.string().email(),
+  email: z.email(),
   phone: z.string().nullable().optional(),
   currency: z.string().default('USD'),
   total_price: z.union([z.string(), z.number()]),
@@ -55,7 +55,7 @@ export const checkoutItemSchema = z.object({
 export const checkoutSchema = z.object({
   shipping: z.object({
     name: z.string().min(1, 'Name is required').max(200),
-    email: z.string().email('A valid email address is required'),
+    email: z.email('A valid email address is required'),
     phone: z.string().max(40).optional().nullable(),
     address1: z.string().min(1, 'Address line 1 is required').max(300),
     address2: z.string().max(300).optional().nullable(),
@@ -72,9 +72,9 @@ export const priceCartSchema = z.object({
 });
 
 export const manualOrderOverrideSchema = z.object({
-  orderId: z.string().uuid(),
+  orderId: z.uuid(),
   action: z.enum(['RELEASE_NOW', 'CANCEL', 'RETRY_DISPATCH', 'SWITCH_SUPPLIER', 'SET_MANUAL_REVIEW']),
-  targetSupplier: z.enum(['CJ', 'ZENDROP', 'CUSTOM']).optional(),
+  targetSupplier: z.enum(['CJ', 'CUSTOM']).optional(),
   notes: z.string().optional(),
 });
 

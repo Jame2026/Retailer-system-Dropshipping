@@ -1,15 +1,86 @@
 import { prisma } from '../database/client.js';
 import { cjProductService } from '../integrations/cj/cj.product.js';
 import { cjMemoryCache } from '../utils/memoryCache.js';
+import { logger } from '../utils/logger.js';
 import {
   StorefrontProduct,
   StorefrontFilterOptions,
   buildStorefrontProductDetail,
   matchesCatalogTag,
+  resolveCategoryFilter,
+  mapCjProductToStorefront,
+  sortStorefrontProducts,
+  paginateCatalogResult,
 } from './catalog.helpers.js';
 import { trendingService } from './trending.service.js';
 
 export type { StorefrontProduct, StorefrontFilterOptions };
+
+async function applySkuMappings(products: StorefrontProduct[]): Promise<StorefrontProduct[]> {
+  try {
+    const dbMappings = await prisma.skuMapping.findMany({ where: { isActive: true } });
+    if (dbMappings.length === 0) return products;
+
+    const dbProductMap = new Map(dbMappings.map((m) => [m.storeSku, m]));
+    return products.map((prod) => {
+      const match = dbProductMap.get(prod.sku) || dbProductMap.get(`CJ-${prod.sku}`);
+      if (!match) return prod;
+      return {
+        ...prod,
+        title: match.productName || prod.title,
+        price: match.calculatedSellingPrice || prod.price,
+      };
+    });
+  } catch (error) {
+    logger.warn({ err: (error as Error).message }, 'Failed to load SKU mappings; keeping CJ prices');
+    return products;
+  }
+}
+
+function shouldFallbackToTrending(
+  products: StorefrontProduct[],
+  tagFilter: string,
+  options: StorefrontFilterOptions
+): boolean {
+  return (
+    products.length === 0 &&
+    tagFilter.toLowerCase() === 'trending' &&
+    !options.search &&
+    !options.category &&
+    options.minPrice === undefined &&
+    options.maxPrice === undefined
+  );
+}
+
+async function fetchTrendingFallback(): Promise<StorefrontProduct[]> {
+  try {
+    const trendData = await trendingService.getTrending('US');
+    const seen = new Set<string>();
+    return (trendData?.topics || [])
+      .flatMap((t) => t.products || [])
+      .filter((p) => {
+        if (!p?.id || seen.has(p.id)) return false;
+        seen.add(p.id);
+        return true;
+      });
+  } catch (error) {
+    logger.warn({ err: (error as Error).message }, 'Failed to fetch trending fallback products');
+    return [];
+  }
+}
+
+async function filterByTagWithFallback(
+  products: StorefrontProduct[],
+  tagFilter: string | undefined,
+  options: StorefrontFilterOptions
+): Promise<StorefrontProduct[]> {
+  if (!tagFilter) return products;
+  const filtered = products.filter((p) => matchesCatalogTag(p, tagFilter));
+  if (shouldFallbackToTrending(filtered, tagFilter, options)) {
+    return fetchTrendingFallback();
+  }
+  return filtered;
+}
 
 export class CatalogService {
   async getStorefrontProducts(options: StorefrontFilterOptions = {}) {
@@ -21,151 +92,37 @@ export class CatalogService {
     try {
       const cjResult = await cjProductService.listProducts({
         keyWord: options.search || undefined,
-        categoryId: options.category && options.category.toLowerCase() !== 'all categories' ? options.category : undefined,
+        categoryId: resolveCategoryFilter(options.category),
         pageNum: hasTagFilter ? 1 : page,
         pageSize: hasTagFilter ? Math.max(limit * 4, 80) : limit,
         minPrice: options.minPrice,
         maxPrice: options.maxPrice,
       });
 
-      let products: StorefrontProduct[] = (cjResult.items || []).map((item: any) => ({
-        id: item.id,
-        sku: item.sku,
-        title: item.title,
-        price: item.price,
-        originalPrice: item.originalPrice,
-        image: item.image,
-        tag: (item.tag as any) || (item.wholesaleCost && item.wholesaleCost > 40 ? 'HOT' : 'NEW'),
-        isTrending: Boolean(item.isTrending),
-        isPopular: Boolean(item.isPopular),
-        category: item.category || 'General',
-        brand: item.brand || 'CJ Factory Wholesale',
-        rating: item.rating,
-        wholesaleCost: item.wholesaleCost,
-        inStock: true,
-      }));
+      const baseProducts = (cjResult.items || []).map(mapCjProductToStorefront);
+      const mappedProducts = await applySkuMappings(baseProducts);
+      const filteredProducts = await filterByTagWithFallback(mappedProducts, tagFilter, options);
+      const sortedProducts = sortStorefrontProducts(filteredProducts, options.sortBy);
 
-      // Overlay customized SKU mappings from local database
-      try {
-        const dbMappings = await prisma.skuMapping.findMany({
-          where: { isActive: true },
-        });
-
-        if (dbMappings.length > 0) {
-          const dbProductMap = new Map(dbMappings.map((m) => [m.storeSku, m]));
-          products = products.map((prod) => {
-            const match = dbProductMap.get(prod.sku) || dbProductMap.get(`CJ-${prod.sku}`);
-            if (match) {
-              return {
-                ...prod,
-                title: match.productName || prod.title,
-                price: match.calculatedSellingPrice || prod.price,
-              };
-            }
-            return prod;
-          });
-        }
-      } catch (dbErr) {
-        // Keep real CJ products
-      }
-
-      if (tagFilter) {
-        products = products.filter((p) => matchesCatalogTag(p, tagFilter));
-        if (
-          products.length === 0 &&
-          tagFilter.toLowerCase() === 'trending' &&
-          !options.search &&
-          !options.category &&
-          options.minPrice === undefined &&
-          options.maxPrice === undefined
-        ) {
-          try {
-            const trendData = await trendingService.getTrending('US');
-            const seen = new Set<string>();
-            products = (trendData?.topics || [])
-              .flatMap((t) => t.products || [])
-              .filter((p) => {
-                if (!p?.id || seen.has(p.id)) return false;
-                seen.add(p.id);
-                return true;
-              });
-          } catch {
-            // Keep empty when trending feed is unavailable
-          }
-        }
-      }
-
-      if (options.sortBy) {
-        switch (options.sortBy) {
-          case 'price-asc':
-            products.sort((a, b) => a.price - b.price);
-            break;
-          case 'price-desc':
-            products.sort((a, b) => b.price - a.price);
-            break;
-          case 'newest':
-            products.sort((a, b) => (b.tag === 'NEW' ? 1 : 0) - (a.tag === 'NEW' ? 1 : 0));
-            break;
-          case 'featured':
-          default:
-            // Was a sort on rating, but every rating was the same hard-coded 4.8, so it
-            // ordered nothing. Use the supplier's own trending/popular flags instead.
-            products.sort(
-              (a, b) =>
-                (Number(b.isTrending) + Number(b.isPopular)) -
-                (Number(a.isTrending) + Number(a.isPopular))
-            );
-            break;
-        }
-      }
-
-      if (hasTagFilter) {
-        const total = products.length;
-        const start = (page - 1) * limit;
-        return {
-          items: products.slice(start, start + limit),
-          total,
-          page,
-          limit,
-          totalPages: Math.max(1, Math.ceil(total / limit)),
-        };
-      }
-
-      const total = products.length === 0 ? 0 : (cjResult.total || products.length);
-
-      return {
-        items: products,
-        total,
-        page,
-        limit,
-        totalPages: total > 0 ? Math.ceil(total / limit) : 1,
-      };
-    } catch (error: any) {
-      return {
-        items: [],
-        total: 0,
-        page,
-        limit,
-        totalPages: 1,
-      };
+      return paginateCatalogResult(sortedProducts, page, limit, hasTagFilter, cjResult.total);
+    } catch (error) {
+      logger.warn({ err: (error as Error).message }, 'Failed to list storefront products');
+      return { items: [], total: 0, page, limit, totalPages: 1 };
     }
   }
 
   async getStorefrontProductById(idOrSku: string): Promise<StorefrontProduct | null> {
     try {
       const detail = await cjProductService.getProductDetail(idOrSku);
-      if (detail) {
-        return buildStorefrontProductDetail(detail);
-      }
-    } catch {
-      // Continue
+      return detail ? buildStorefrontProductDetail(detail) : null;
+    } catch (error) {
+      logger.warn({ idOrSku, err: (error as Error).message }, 'Failed to fetch storefront product detail');
+      return null;
     }
-
-    return null;
   }
 
   async getStorefrontMeta() {
-    return cjMemoryCache.fetchOrDedupe('sf_storefront_meta', 1800_000, async () => {
+    return cjMemoryCache.fetchOrDedupe('sf_storefront_meta', 1_800_000, async () => {
       try {
         const [cats, countRes] = await Promise.all([
           cjProductService.getCategories(),
@@ -186,12 +143,9 @@ export class CatalogService {
           { name: 'CJ Factory Wholesale', count: totalProducts },
         ];
 
-        return {
-          categories,
-          brands,
-          totalProducts,
-        };
-      } catch {
+        return { categories, brands, totalProducts };
+      } catch (error) {
+        logger.warn({ err: (error as Error).message }, 'Failed to load storefront metadata');
         return {
           categories: [{ name: 'All Categories', count: 0 }],
           brands: [{ name: 'All Brands', count: 0 }],

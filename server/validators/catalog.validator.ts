@@ -51,7 +51,7 @@ export const savePricingRulesSchema = z.object({
 });
 
 export const createSourcingQuerySchema = z.object({
-  productUrl: z.string().url('Must be a valid URL'),
+  productUrl: z.url('Must be a valid URL'),
   productName: z.string().optional(),
   productImage: z.string().optional(),
   targetPrice: z.number().positive().optional(),

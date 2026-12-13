@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 export const loginSchema = z.object({
-  email: z.string().trim().min(1, 'Email is required').email('Valid email is required').max(254),
+  email: z.string().trim().min(1, 'Email is required').pipe(z.email('Valid email is required').max(254)),
   password: z.string().min(1, 'Password is required').max(200),
   portal: z.enum(['admin', 'storefront']).optional(),
 });
@@ -84,7 +84,7 @@ export const updateSettingsSchema = z
 export const STAFF_ROLES = ['superadmin', 'operator', 'support'] as const;
 
 export const registerStaffSchema = z.object({
-  email: z.string().trim().toLowerCase().email('Valid email is required').max(254),
+  email: z.string().trim().toLowerCase().pipe(z.email('Valid email is required').max(254)),
   password: z
     .string()
     .min(8, 'Password must be at least 8 characters')

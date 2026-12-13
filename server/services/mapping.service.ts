@@ -1,6 +1,5 @@
 import { prisma } from '../database/client.js';
 import { SupplierType } from '@prisma/client';
-import { logger } from '../utils/logger.js';
 import { CreateSkuMappingDTO } from '../types/order.types.js';
 import { pricingService } from './pricing.service.js';
 import { cjProductService } from '../integrations/cj/cj.product.js';
@@ -17,12 +16,6 @@ export interface ResolvedSupplierSKU {
 
 export class MappingService {
 
-  /**
-   * Find the supplier SKU for a store SKU. Only an active mapping counts: an
-   * unmapped SKU returns null so the order goes to manual review instead of
-   * being sent to a guessed product. With `supplier`, only a mapping slot for
-   * that supplier counts (primary first, then backup).
-   */
   async resolveSku(storeSku: string, supplier?: SupplierType): Promise<ResolvedSupplierSKU | null> {
     const mapping = await prisma.skuMapping.findUnique({
       where: { storeSku, isActive: true },

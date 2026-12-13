@@ -32,7 +32,7 @@ export async function findAdminUser(email: string) {
 
 export async function getActiveUser(id: string) {
   const user = await prisma.adminUser.findUnique({ where: { id } });
-  return user && user.isActive ? user : null;
+  return user?.isActive ? user : null;
 }
 
 export async function verifyOtpCode(
@@ -63,7 +63,7 @@ export function invalidateProfileCache(userId: string): void {
 
 export async function getCachedProfile(userId: string): Promise<CachedAdminProfile | null> {
   const hit = profileCache.get(userId);
-  if (hit && hit.expires > Date.now()) {
+  if (hit?.expires !== undefined && hit.expires > Date.now()) {
     return hit.data as unknown as CachedAdminProfile;
   }
 

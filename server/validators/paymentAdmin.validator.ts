@@ -8,7 +8,7 @@ const optionalSecret = z
   .max(255)
   .optional()
   // An empty field in the form means "keep the stored secret", never "clear it".
-  .transform((v) => (v ? v : undefined));
+  .transform((v) => v || undefined);
 
 export const updatePaymentSettingsSchema = z.object({
   mode: z.enum(['test', 'live']).optional(),
@@ -19,10 +19,7 @@ export const updatePaymentSettingsSchema = z.object({
     .length(3, 'Use a 3-letter currency code.')
     .regex(/^[A-Za-z]{3}$/, 'Use a 3-letter currency code.')
     .optional(),
-  // Sent as statement_descriptor_suffix: Stripe errors on a plain
-  // statement_descriptor for card charges. 22 is the limit for the whole
-  // descriptor, so a long account prefix can still push this over — Stripe's
-  // own error is surfaced when it does.
+
   statementDescriptor: z
     .string()
     .trim()
@@ -56,4 +53,4 @@ export const refundSchema = z
     message: 'Send an amountCents, or full: true to refund the whole remaining amount.',
   });
 
-export const orderIdParamSchema = z.string().uuid('A valid order id is required.');
+export const orderIdParamSchema = z.uuid('A valid order id is required.');

@@ -3,14 +3,6 @@ import { prisma } from '../database/client.js';
 import { logger } from '../utils/logger.js';
 import { mask } from '../utils/secretBox.js';
 
-/**
- * Admin audit trail for payment settings and refunds (DS-37).
- *
- * Writing an entry must never be the reason an action fails — a refund that
- * reached Stripe is not undone by a logging error — so `recordAudit` swallows
- * its own failures and shouts in the log instead.
- */
-
 export const AUDIT_ACTIONS = {
   settingsUpdated: 'payments.settings.updated',
   modeSwitched: 'payments.mode.switched',
@@ -30,8 +22,7 @@ export interface AuditEntry {
   after?: unknown;
 }
 
-/** Anything that still looks like a live secret is masked on the way in. */
-const SECRET_SHAPE = /^(?:sk|rk|whsec)_[A-Za-z0-9_]{8,}$/;
+const SECRET_SHAPE = /^(?:sk|rk|whsec)_\w{8,}$/;
 
 export function scrubSecrets(value: unknown): unknown {
   if (typeof value === 'string') return SECRET_SHAPE.test(value) ? mask(value) : value;

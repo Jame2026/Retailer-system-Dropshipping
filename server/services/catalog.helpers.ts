@@ -94,3 +94,78 @@ export function matchesCatalogTag(
   }
   return itemTag.includes(q);
 }
+
+export function resolveCategoryFilter(category?: string): string | undefined {
+  if (!category || category.toLowerCase() === 'all categories') return undefined;
+  return category;
+}
+
+export function mapCjProductToStorefront(item: any): StorefrontProduct {
+  const defaultTag = Number(item.wholesaleCost) > 40 ? 'HOT' : 'NEW';
+  return {
+    id: item.id,
+    sku: item.sku,
+    title: item.title,
+    price: item.price,
+    originalPrice: item.originalPrice,
+    image: item.image,
+    tag: (item.tag as StorefrontProduct['tag']) || defaultTag,
+    isTrending: Boolean(item.isTrending),
+    isPopular: Boolean(item.isPopular),
+    category: item.category || 'General',
+    brand: item.brand || 'CJ Factory Wholesale',
+    rating: item.rating,
+    wholesaleCost: item.wholesaleCost,
+    inStock: true,
+  };
+}
+
+export function sortStorefrontProducts(
+  products: StorefrontProduct[],
+  sortBy?: StorefrontFilterOptions['sortBy']
+): StorefrontProduct[] {
+  if (!sortBy) return products;
+  const sorted = [...products];
+  switch (sortBy) {
+    case 'price-asc':
+      return sorted.sort((a, b) => a.price - b.price);
+    case 'price-desc':
+      return sorted.sort((a, b) => b.price - a.price);
+    case 'newest':
+      return sorted.sort((a, b) => Number(b.tag === 'NEW') - Number(a.tag === 'NEW'));
+    case 'featured':
+    default:
+      return sorted.sort(
+        (a, b) =>
+          Number(b.isTrending) + Number(b.isPopular) - (Number(a.isTrending) + Number(a.isPopular))
+      );
+  }
+}
+
+export function paginateCatalogResult(
+  products: StorefrontProduct[],
+  page: number,
+  limit: number,
+  hasTagFilter: boolean,
+  cjTotal?: number
+) {
+  if (hasTagFilter) {
+    const total = products.length;
+    const start = (page - 1) * limit;
+    return {
+      items: products.slice(start, start + limit),
+      total,
+      page,
+      limit,
+      totalPages: Math.max(1, Math.ceil(total / limit)),
+    };
+  }
+  const total = products.length === 0 ? 0 : cjTotal || products.length;
+  return {
+    items: products,
+    total,
+    page,
+    limit,
+    totalPages: total > 0 ? Math.ceil(total / limit) : 1,
+  };
+}

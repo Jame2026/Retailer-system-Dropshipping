@@ -43,19 +43,23 @@ function applyData(row: Row, data: Record<string, any>) {
 }
 
 export const fakeOrder = {
-  async findUnique({ where, include }: any) {
+  findUnique({ where, include }: any) {
     const row = orders.get(where.id);
-    if (!row) return null;
-    return { ...row, ...(include?.items ? { items: items.get(row.id) ?? [] } : {}), ...(include?.fulfillments ? { fulfillments: fulfillments.filter((f) => f.orderId === row.id) } : {}) };
+    if (!row) return Promise.resolve(null);
+    return Promise.resolve({
+      ...row,
+      ...(include?.items ? { items: items.get(row.id) ?? [] } : {}),
+      ...(include?.fulfillments ? { fulfillments: fulfillments.filter((f) => f.orderId === row.id) } : {}),
+    });
   },
-  async findFirst({ where, include }: any) {
+  findFirst({ where, include }: any) {
     for (const row of orders.values()) if (matches(row, where)) return fakeOrder.findUnique({ where: { id: row.id }, include });
-    return null;
+    return Promise.resolve(null);
   },
-  async findMany({ where }: any = {}) {
-    return [...orders.values()].filter((r) => matches(r, where)).map((r) => ({ ...r }));
+  findMany({ where }: any = {}) {
+    return Promise.resolve([...orders.values()].filter((r) => matches(r, where)).map((r) => ({ ...r })));
   },
-  async updateMany({ where, data }: any) {
+  updateMany({ where, data }: any) {
     let count = 0;
     for (const row of orders.values()) {
       if (matches(row, where)) {
@@ -63,69 +67,78 @@ export const fakeOrder = {
         count++;
       }
     }
-    return { count };
+    return Promise.resolve({ count });
   },
-  async update({ where, data }: any) {
+  update({ where, data }: any) {
     const row = orders.get(where.id);
-    if (!row) throw new Error('not found');
+    if (!row) return Promise.reject(new Error('not found'));
     applyData(row, data);
-    return { ...row };
+    return Promise.resolve({ ...row });
   },
 };
 
 export const fakeSkuMapping = {
-  async findMany({ where }: any = {}) {
+  findMany({ where }: any = {}) {
     const wanted = where?.storeSku?.in as string[] | undefined;
-    return [...mappings.values()].filter((m) => {
-      if (wanted && !wanted.includes(m.storeSku)) return false;
-      if (where?.isActive !== undefined && m.isActive !== where.isActive) return false;
-      return true;
-    }).map((m) => ({ ...m }));
+    return Promise.resolve(
+      [...mappings.values()]
+        .filter((m) => (!wanted || wanted.includes(m.storeSku)) && (where?.isActive === undefined || m.isActive === where.isActive))
+        .map((m) => ({ ...m }))
+    );
   },
-  async findUnique({ where }: any) {
+  findUnique({ where }: any) {
     const m = mappings.get(where.storeSku);
-    if (!m) return null;
-    if (where.isActive !== undefined && m.isActive !== where.isActive) return null;
-    return { ...m };
+    if (!m || (where.isActive !== undefined && m.isActive !== where.isActive)) return Promise.resolve(null);
+    return Promise.resolve({ ...m });
   },
 };
 
 export const fakeFulfillment = {
-  async upsert({ where, create, update }: any) {
+  upsert({ where, create, update }: any) {
     const existing = fulfillments.find((f) => f.id === where.id);
     if (existing) Object.assign(existing, update);
     else fulfillments.push({ id: `f${fulfillments.length + 1}`, ...create });
+    return Promise.resolve();
   },
-  async create({ data }: any) {
+  create({ data }: any) {
     fulfillments.push({ id: `f${fulfillments.length + 1}`, ...data });
+    return Promise.resolve();
   },
-  async update({ where, data }: any) {
+  update({ where, data }: any) {
     Object.assign(fulfillments.find((f) => f.id === where.id) ?? {}, data);
+    return Promise.resolve();
   },
 };
 
 // Without this, code that reads a runtime setting opens a real connection and the
 // test only passes because the lookup is wrapped in a try/catch.
 export const fakeAppSetting = {
-  async findUnique({ where }: any) {
+  findUnique({ where }: any) {
     const value = appSettings.get(where.key);
-    return value === undefined ? null : { key: where.key, value };
+    return Promise.resolve(value === undefined ? null : { key: where.key, value });
   },
-  async findMany({ where }: any = {}) {
+  findMany({ where }: any = {}) {
     const prefix = where?.key?.startsWith as string | undefined;
-    return [...appSettings.entries()]
-      .filter(([key]) => !prefix || key.startsWith(prefix))
-      .map(([key, value]) => ({ key, value }));
+    const rows = [...appSettings.entries()].filter(([k]) => !prefix || k.startsWith(prefix)).map(([key, value]) => ({ key, value }));
+    return Promise.resolve(rows);
+  },
+  upsert({ where, create, update }: any) {
+    const value = String(update?.value ?? create?.value ?? '');
+    appSettings.set(where.key, value);
+    return Promise.resolve({ key: where.key, value });
   },
 };
 
 export const fakeWebhookEvent = {
-  async create({ data }: any) {
+  create({ data }: any) {
     if (webhookEvents.some((event) => event.provider === data.provider && event.eventId === data.eventId)) {
-      const error: any = new Error('Unique constraint'); error.code = 'P2002'; throw error;
+      const error: any = new Error('Unique constraint');
+      error.code = 'P2002';
+      return Promise.reject(error);
     }
     const row = { id: `we${webhookEvents.length + 1}`, ...data };
-    webhookEvents.push(row); return row;
+    webhookEvents.push(row);
+    return Promise.resolve(row);
   },
 };
 export async function installFakes() {

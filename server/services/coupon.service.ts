@@ -9,48 +9,37 @@ export interface UpdateCouponInput {
 }
 
 export class CouponService {
-
   async getAll(page = 1, limit = 20) {
     const skip = (page - 1) * limit;
-    const model = (prisma as any).coupon;
-
-    if (!model) {
-      throw new Error('Model Coupon is not defined in Prisma schema yet.');
-    }
-
     const [items, total] = await Promise.all([
-      model.findMany({
+      prisma.coupon.findMany({
         skip,
         take: limit,
         orderBy: { createdAt: 'desc' },
       }),
-      model.count(),
+      prisma.coupon.count(),
     ]);
 
     return { items, total, page, limit, totalPages: Math.ceil(total / limit) };
   }
 
-  async getById(id: string) {
-    const model = (prisma as any).coupon;
-    return model.findUnique({ where: { id } });
+  getById(id: string) {
+    return prisma.coupon.findUnique({ where: { id } });
   }
 
-  async create(data: CreateCouponInput) {
-    const model = (prisma as any).coupon;
-    return model.create({ data });
+  create(data: CreateCouponInput) {
+    return prisma.coupon.create({ data });
   }
 
-  async update(id: string, data: UpdateCouponInput) {
-    const model = (prisma as any).coupon;
-    return model.update({
+  update(id: string, data: UpdateCouponInput) {
+    return prisma.coupon.update({
       where: { id },
       data,
     });
   }
 
-  async delete(id: string) {
-    const model = (prisma as any).coupon;
-    return model.delete({ where: { id } });
+  delete(id: string) {
+    return prisma.coupon.delete({ where: { id } });
   }
 }
 
