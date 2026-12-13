@@ -28,7 +28,7 @@ export const CategorySidebar: React.FC<CategorySidebarProps> = ({
   const categories = categoriesList?.length ? categoriesList : [{ name: 'All Categories', count: 0, id: '' }];
 
   return (
-    <aside className="w-full lg:w-60 shrink-0 space-y-5 bg-white p-4 rounded-xl border border-slate-200 text-slate-800">
+    <aside className="w-full lg:w-60 shrink-0 space-y-5 bg-white p-4 rounded-box border border-base-300 shadow-card text-slate-800 lg:sticky lg:top-32">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
           <SlidersHorizontal className="w-4 h-4 text-primary-dark" />
@@ -52,8 +52,8 @@ export const CategorySidebar: React.FC<CategorySidebarProps> = ({
           return (
             <button key={cat.name} type="button"
               onClick={() => onSelectCategory(cat.name === 'All Categories' ? '' : (cat.id || cat.name))}
-              className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs transition-colors text-left ${
-                active ? 'bg-primary-tint text-primary-dark font-semibold' : 'text-slate-600 hover:bg-slate-50 hover:text-primary-dark'
+              className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-[13px] transition-colors text-left ${
+                active ? 'bg-primary text-white font-semibold shadow-sm' : 'text-slate-700 hover:bg-primary-tint hover:text-primary-dark'
               }`}>
               <span className="truncate">{cat.name}</span>
               {cat.count > 0 && <span className="text-slate-600 text-xs ml-1 shrink-0">{cat.count}</span>}
@@ -80,8 +80,8 @@ export const CategorySidebar: React.FC<CategorySidebarProps> = ({
             return (
               <button key={preset.label} type="button"
                 onClick={() => (onSelectMaxPricePreset || onChangeMaxPrice)(preset.value)}
-                className={`py-1 rounded-md text-xs font-semibold transition-colors ${
-                  active ? 'bg-primary text-white' : 'bg-slate-50 border border-slate-200 text-slate-600 hover:border-primary hover:text-primary-dark'
+                className={`py-1.5 rounded-full text-xs font-semibold transition-colors ${
+                  active ? 'bg-primary text-white' : 'bg-base-200 border border-transparent text-slate-700 hover:border-primary hover:text-primary-dark'
                 }`}>
                 {preset.label}
               </button>

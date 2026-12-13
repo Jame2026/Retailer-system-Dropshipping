@@ -112,12 +112,12 @@ export const StoreProductDetailPage: React.FC = () => {
           <span>/</span>
           <span className="font-semibold text-slate-900 truncate max-w-[200px] sm:max-w-md">{product.title}</span>
         </nav>
-        <button type="button" onClick={handleShare} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-primary hover:text-primary-dark font-medium text-slate-700 transition-colors shrink-0">
+        <button type="button" onClick={handleShare} className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-slate-200 hover:border-primary hover:text-primary-dark font-medium text-slate-700 transition-colors shrink-0">
           <Share2 className="w-3.5 h-3.5" /> Share
         </button>
       </div>
 
-      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden grid grid-cols-1 lg:grid-cols-2 shadow-sm">
+      <div className="bg-white rounded-panel border border-base-300 overflow-hidden grid grid-cols-1 lg:grid-cols-2 shadow-card">
         <StoreProductGallery title={product.title} activeImage={activeImage || product.image} images={gallery} onSelect={setActiveImage} />
 
         <div className="p-6 sm:p-8 flex flex-col justify-between gap-6">
@@ -129,17 +129,17 @@ export const StoreProductDetailPage: React.FC = () => {
               <span className="font-mono text-slate-600">SKU: {activeSku}</span>
             </div>
 
-            <h1 className="text-2xl font-bold text-slate-900 leading-snug">{product.title}</h1>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-snug">{product.title}</h1>
 
             <div className="flex flex-wrap items-center gap-3">
               <div className="flex items-baseline gap-2.5 font-mono">
-                <span className="text-3xl font-bold text-slate-900">{formatCurrency(activePrice)}</span>
+                <span className="text-4xl font-extrabold text-primary-dark">{formatCurrency(activePrice)}</span>
                 {product.originalPrice && product.originalPrice > activePrice && (
                   <span className="text-sm text-slate-600 line-through">{formatCurrency(product.originalPrice)}</span>
                 )}
               </div>
               {discountPct > 0 && (
-                <span className="px-2 py-0.5 rounded-md bg-primary-tint text-primary-dark border border-primary/25 text-xs font-bold">
+                <span className="px-2.5 py-1 rounded-full bg-secondary text-secondary-content text-xs font-extrabold">
                   Save {discountPct}%
                 </span>
               )}
@@ -168,7 +168,7 @@ export const StoreProductDetailPage: React.FC = () => {
               added={added}
               onAddToCart={handleAdd}
             />
-            <button type="button" onClick={() => toggleSaveProduct(product)} className="w-full py-2.5 rounded-xl bg-slate-50 hover:bg-primary-tint border border-slate-200 hover:border-primary/30 text-slate-700 hover:text-primary-dark text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors">
+            <button type="button" onClick={() => toggleSaveProduct(product)} className="w-full py-3 rounded-full bg-white hover:bg-primary-tint border border-slate-200 hover:border-primary/30 text-slate-700 hover:text-primary-dark text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors">
               <Heart className={`w-3.5 h-3.5 ${isSaved ? 'fill-primary text-primary-dark' : ''}`} />
               <span>{isSaved ? 'Saved in Wishlist' : 'Save to Wishlist'}</span>
             </button>

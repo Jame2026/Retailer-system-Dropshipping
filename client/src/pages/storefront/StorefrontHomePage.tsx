@@ -4,7 +4,7 @@ import { ArrowRight } from 'lucide-react';
 import { StoreHeader } from '../../components/storefront/StoreHeader.js';
 import { StoreFooter } from '../../components/storefront/StoreFooter.js';
 import { HeroBanner } from '../../components/storefront/HeroBanner.js';
-import { HomeTrustBar } from '../../components/storefront/HomeTrustBar.js';
+import { DealsRail } from '../../components/storefront/DealsRail.js';
 import { HomeCategoryBar, HomeCategoryOption } from '../../components/storefront/HomeCategoryBar.js';
 import { ProductCard, ProductItem } from '../../components/storefront/ProductCard.js';
 import { TrendingSection } from '../../components/storefront/TrendingSection.js';
@@ -76,7 +76,7 @@ export const StorefrontHomePage: React.FC = () => {
   const shopAllLink = shopParams.toString() ? `/shop?${shopParams.toString()}` : '/shop';
 
   const content = (
-    <main className="flex-1 bg-white">
+    <main className="flex-1 bg-base-200">
       <HeroBanner
         featuredProducts={heroProducts.length > 0 ? heroProducts : products.slice(0, 3)}
         categories={homeCategories}
@@ -86,12 +86,12 @@ export const StorefrontHomePage: React.FC = () => {
         onExploreDeals={scrollToProducts}
       />
 
-      <HomeTrustBar />
+      <DealsRail products={products} />
 
       <div ref={productsSectionRef} className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-6">
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <h2 className="text-xl sm:text-2xl font-bold text-slate-900">{activeCategoryLabel}</h2>
+            <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 flex items-center gap-2.5"><span className="w-1.5 h-6 rounded-full bg-primary" aria-hidden="true" />{activeCategoryLabel}</h2>
             {!loading && totalAvailable > 0 && (
               <span className="px-2.5 py-0.5 rounded-full bg-primary-tint text-primary-dark text-xs font-semibold">
                 {totalAvailable} {totalAvailable === 1 ? 'item' : 'items'}
@@ -101,7 +101,7 @@ export const StorefrontHomePage: React.FC = () => {
 
           <NavLink
             to={shopAllLink}
-            className="px-4 py-1.5 rounded-lg border border-primary text-primary-dark hover:bg-primary hover:text-white text-xs font-semibold transition-colors inline-flex items-center gap-1.5 shrink-0"
+            className="btn btn-outline btn-primary btn-sm rounded-full gap-1.5 shrink-0"
           >
             View All <ArrowRight className="w-3.5 h-3.5" />
           </NavLink>
@@ -148,7 +148,7 @@ export const StorefrontHomePage: React.FC = () => {
           <div className="flex justify-center pt-2">
             <NavLink
               to={shopAllLink}
-              className="px-6 py-2.5 rounded-lg bg-primary hover:bg-primary-dark text-white text-sm font-semibold shadow-sm transition-colors inline-flex items-center gap-2"
+              className="btn btn-primary rounded-full px-8 gap-2 shadow-md"
             >
               Browse All {totalAvailable} Products <ArrowRight className="w-4 h-4" />
             </NavLink>
@@ -156,7 +156,7 @@ export const StorefrontHomePage: React.FC = () => {
         )}
       </div>
 
-      <div className="border-t border-slate-200 bg-[#F8FAFC]">
+      <div className="border-t border-base-300 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
           <TrendingSection />
         </div>
@@ -169,7 +169,7 @@ export const StorefrontHomePage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-white flex flex-col font-['Plus_Jakarta_Sans',sans-serif] text-slate-900">
+    <div data-theme="dropship" className="min-h-screen bg-base-200 flex flex-col font-['Plus_Jakarta_Sans',sans-serif] text-slate-900">
       <StoreHeader />
       {content}
       <StoreFooter />

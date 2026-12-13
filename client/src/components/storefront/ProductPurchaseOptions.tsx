@@ -92,11 +92,11 @@ export const ProductPurchaseOptions: React.FC<ProductPurchaseOptionsProps> = ({
         <QuantityStockBar quantity={quantity} onChangeQuantity={onChangeQuantity} stockCount={stockCount} unitPrice={unitPrice} loading={loadingVariants} />
         <div className="grid grid-cols-2 gap-2">
           <button type="button" disabled={purchaseDisabled} onClick={() => onAddToCart(false)}
-            className="py-2.5 rounded-lg border border-primary text-primary-dark hover:bg-primary-tint font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+            className="py-3 rounded-full border-2 border-primary text-primary-dark hover:bg-primary-tint font-bold text-sm flex items-center justify-center gap-1.5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
             {loadingVariants ? 'Loading options...' : isOutOfStock ? 'Out of Stock' : added ? <><Check className="w-4 h-4" /> Added</> : <><ShoppingBag className="w-4 h-4" /> Add to Cart</>}
           </button>
           <button type="button" disabled={purchaseDisabled} onClick={() => onAddToCart(true)}
-            className="py-2.5 rounded-lg bg-primary hover:bg-primary-dark text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+            className="py-3 rounded-full bg-primary hover:bg-primary-dark text-white font-bold text-sm shadow-md hover:shadow-lg flex items-center justify-center gap-1.5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
             <Zap className="w-4 h-4" /> {loadingVariants ? "Loading..." : "Order Now"}
           </button>
         </div>

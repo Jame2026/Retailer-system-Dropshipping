@@ -39,7 +39,7 @@ export const StorefrontCatalogPage: React.FC = () => {
           onClick={() => setMobileFiltersOpen((v) => !v)}
           aria-expanded={mobileFiltersOpen}
           aria-controls="catalog-mobile-filters"
-          className="lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-primary text-xs font-semibold text-slate-700"
+          className="lg:hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-slate-200 hover:border-primary text-xs font-semibold text-slate-700"
         >
           <SlidersHorizontal className="w-3.5 h-3.5 text-primary-dark" />
           {mobileFiltersOpen ? 'Hide Filters' : 'Filters'}
@@ -133,7 +133,7 @@ export const StorefrontCatalogPage: React.FC = () => {
               pageSize={pageSize}
               pageSizeOptions={[12, 24, 48]}
               onPageSizeChange={setPageSize}
-              className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm"
+              className="bg-white p-4 rounded-box border border-base-300 shadow-card"
             />
           )}
         </div>
@@ -146,7 +146,7 @@ export const StorefrontCatalogPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] flex flex-col font-['Plus_Jakarta_Sans',sans-serif] text-slate-900">
+    <div data-theme="dropship" className="min-h-screen bg-base-200 flex flex-col font-['Plus_Jakarta_Sans',sans-serif] text-slate-900">
       <StoreHeader />
       {content}
       <StoreFooter />

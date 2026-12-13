@@ -17,7 +17,7 @@ export const useStorefrontLayout = () => useContext(StorefrontLayoutContext);
 
 export const StorefrontLayout: React.FC = () => (
   <StorefrontLayoutContext.Provider value={{ isInsideStorefrontLayout: true }}>
-    <div className="min-h-screen bg-[#F8FAFC] flex flex-col font-['Plus_Jakarta_Sans',sans-serif] text-slate-900">
+    <div data-theme="dropship" className="min-h-screen bg-base-200 flex flex-col font-['Plus_Jakarta_Sans',sans-serif] text-slate-900">
       <StoreHeader />
       <Outlet />
       <StoreFooter />

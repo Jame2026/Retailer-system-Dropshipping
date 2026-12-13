@@ -1,3 +1,4 @@
+import daisyui from 'daisyui';
 /** @type {import('tailwindcss').Config} */
 export default {
   content: [
@@ -58,5 +59,22 @@ export default {
       },
     },
   },
-  plugins: [],
+  plugins: [daisyui],
+  // base:false keeps daisyUI from restyling the admin app; only components used via btn/badge/etc. classes change.
+  daisyui: {
+    base: false,
+    logs: false,
+    themes: [{
+      dropship: {
+        primary: '#0E7C70', 'primary-content': '#ffffff',
+        secondary: '#F5A54A', 'secondary-content': '#1f1300',
+        accent: '#2EE6E0', 'accent-content': '#06302e',
+        neutral: '#0F3D3E', 'neutral-content': '#ffffff',
+        'base-100': '#ffffff', 'base-200': '#F1F5F7', 'base-300': '#E3E9EC', 'base-content': '#0F172A',
+        info: '#3b82f6', success: '#22c55e', warning: '#F5A54A', error: '#ef4444',
+        '--rounded-box': '14px', '--rounded-btn': '10px', '--rounded-badge': '999px',
+        '--btn-text-case': 'none', '--animation-btn': '0.2s',
+      },
+    }],
+  },
 }

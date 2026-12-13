@@ -1,9 +1,10 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { ArrowRight, ShieldCheck, Truck } from 'lucide-react';
+import { ChevronRight, Package, ShieldCheck, Truck } from 'lucide-react';
 import { HOME_CATEGORIES, HomeCategoryOption } from './HomeCategoryBar.js';
-import { HeroSpotlightGrid } from './HeroSpotlightGrid.js';
+import { HeroCarousel } from './HeroCarousel.js';
 import { ProductItem } from './ProductCard.js';
+import { FREE_SHIPPING_THRESHOLD } from '../../utils/storeOrders.js';
 
 export interface HeroBannerProps {
   featuredProducts?: ProductItem[];
@@ -14,6 +15,12 @@ export interface HeroBannerProps {
   categories?: HomeCategoryOption[];
 }
 
+const TILES = [
+  { icon: Truck, title: 'Free shipping', text: `On orders over $${FREE_SHIPPING_THRESHOLD}`, to: '/policies/shipping', tone: 'bg-primary-tint text-primary-dark' },
+  { icon: ShieldCheck, title: '6-hour cancel', text: 'Change your mind, no fee', to: '/policies/refunds', tone: 'bg-amber-50 text-amber-700' },
+  { icon: Package, title: 'Track orders', text: 'Updates once shipped', to: '/user?tab=orders', tone: 'bg-sky-50 text-sky-700' },
+];
+
 export const HeroBanner: React.FC<HeroBannerProps> = ({
   featuredProducts = [],
   loadingFeatured = false,
@@ -21,69 +28,42 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   onSelectCategory,
   onExploreDeals,
   categories = HOME_CATEGORIES,
-}) => (
-  <section className="bg-gradient-to-br from-[#f2faf8] via-white to-[#f8fafc] border-b border-slate-200">
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-11">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        <div className="lg:col-span-5 space-y-5">
-          <h1 className="text-3xl sm:text-4xl lg:text-[40px] font-extrabold text-slate-900 tracking-tight leading-[1.12]">
-            Elevated Everyday Goods, <span className="text-primary-dark">Delivered Direct.</span>
-          </h1>
-
-          <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-md">
-            Discover home, tech, and wardrobe essentials with clear pricing, order tracking, and a 6-hour cancellation window.
-          </p>
-
-          <div className="flex flex-wrap items-center gap-3 pt-1">
+}) => {
+  const listed = categories.filter((c) => c.id).slice(0, 8);
+  return (
+    <section className="bg-base-200">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-[230px_minmax(0,1fr)_230px] gap-4">        <aside aria-label="Shop by category" className="hidden lg:flex flex-col bg-white rounded-box shadow-card p-2">
+          <p className="px-3 pt-2 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">Shop by category</p>
+          {listed.length === 0 && <p className="px-3 py-3 text-xs text-slate-500">Categories load here.</p>}
+          {listed.map((cat) => (
             <button
+              key={cat.id}
               type="button"
-              onClick={() => onExploreDeals?.()}
-              className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold shadow-sm transition-colors inline-flex items-center gap-2"
+              onClick={() => { onSelectCategory?.(cat.id); onExploreDeals?.(); }}
+              className={`flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-[13px] text-left transition-colors ${
+                selectedCategory === cat.id ? 'bg-primary text-white font-semibold' : 'text-slate-700 hover:bg-primary-tint hover:text-primary-dark'
+              }`}
             >
-              Explore Featured <ArrowRight className="w-4 h-4" />
+              <span className="truncate">{cat.label}</span>
+              <ChevronRight className="w-3.5 h-3.5 shrink-0 opacity-60" aria-hidden="true" />
             </button>
-            <NavLink
-              to="/shop"
-              className="px-5 py-2.5 rounded-xl bg-white border border-slate-200 hover:border-primary text-slate-700 hover:text-primary-dark text-sm font-semibold transition-colors"
-            >
-              Full Catalog
+          ))}
+        </aside>
+
+        <HeroCarousel products={featuredProducts} loading={loadingFeatured} />
+
+        <div className="grid grid-cols-3 lg:grid-cols-1 gap-3">
+          {TILES.map(({ icon: Icon, title, text, to, tone }) => (
+            <NavLink key={title} to={to} className="group flex flex-col lg:flex-row items-start lg:items-center gap-2.5 bg-white rounded-box shadow-card hover:shadow-card-hover hover:-translate-y-0.5 transition-all p-3.5">
+              <span className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${tone}`}><Icon className="w-5 h-5" aria-hidden="true" /></span>
+              <span className="leading-tight">
+                <span className="block text-[13px] font-bold text-slate-900">{title}</span>
+                <span className="block text-[11px] text-slate-500 mt-0.5">{text}</span>
+              </span>
             </NavLink>
-          </div>
-
-          <div className="pt-1 flex flex-wrap gap-1.5">
-            {categories.slice(0, 5).map((cat) => {
-              const active = selectedCategory === cat.id;
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => { onSelectCategory?.(cat.id); onExploreDeals?.(); }}
-                  className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
-                    active
-                      ? 'bg-primary text-white shadow-sm'
-                      : 'bg-white border border-slate-200 text-slate-600 hover:border-primary hover:text-primary-dark'
-                  }`}
-                >
-                  {cat.label}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-5 pt-1 text-xs text-slate-500">
-            <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck className="w-4 h-4 text-primary-dark" /> 6h Free Cancel
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Truck className="w-4 h-4 text-primary-dark" /> Order Tracking
-            </span>
-          </div>
-        </div>
-
-        <div className="lg:col-span-7">
-          <HeroSpotlightGrid featuredProducts={featuredProducts} loading={loadingFeatured} />
+          ))}
         </div>
       </div>
-    </div>
-  </section>
-);
+    </section>
+  );
+};

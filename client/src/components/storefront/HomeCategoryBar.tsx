@@ -21,8 +21,8 @@ export const HomeCategoryBar: React.FC<HomeCategoryBarProps> = ({
         const active = selectedCategory === cat.id;
         return (
           <button key={cat.id} type="button" onClick={() => onSelectCategory(cat.id)}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${
-              active ? 'bg-primary text-white' : 'bg-white border border-slate-200 text-slate-600 hover:border-primary hover:text-primary-dark'
+            className={`px-4 py-2 rounded-full text-[13px] font-semibold whitespace-nowrap shadow-sm transition-all ${
+              active ? 'bg-primary text-white shadow-md' : 'bg-white border border-base-300 text-slate-700 hover:border-primary hover:text-primary-dark hover:-translate-y-0.5'
             }`}>
             {cat.label}
           </button>
@@ -34,8 +34,8 @@ export const HomeCategoryBar: React.FC<HomeCategoryBarProps> = ({
         const active = maxPrice === opt.value;
         return (
           <button key={opt.label} type="button" onClick={() => onSelectMaxPrice(opt.value)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-              active ? 'bg-primary text-white' : 'bg-white border border-slate-200 text-slate-600 hover:border-primary hover:text-primary-dark'
+            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
+              active ? 'bg-primary text-white shadow-md' : 'bg-white border border-base-300 text-slate-700 hover:border-primary hover:text-primary-dark hover:-translate-y-0.5'
             }`}>
             {opt.label}
           </button>

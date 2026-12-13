@@ -29,7 +29,7 @@ export const CartFooter: React.FC<CartFooterProps> = ({
       </div>
       <div className="flex gap-2">
         {step !== 'cart' && onBack && <button type="button" onClick={onBack} disabled={isCheckingOut} className="px-3 py-2.5 bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 font-medium text-xs rounded-lg transition-colors flex items-center gap-1 disabled:opacity-50"><ArrowLeft className="w-3.5 h-3.5" /> Back</button>}
-        <button type="button" onClick={onAction} disabled={isCheckingOut || actionDisabled} className="flex-1 py-2.5 px-4 bg-primary hover:bg-primary-dark text-white font-semibold text-sm rounded-lg transition-colors flex items-center justify-center gap-2 active:scale-[0.98] disabled:opacity-60">
+        <button type="button" onClick={onAction} disabled={isCheckingOut || actionDisabled} className="flex-1 py-3 px-4 bg-primary hover:bg-primary-dark text-white font-bold text-sm rounded-full shadow-md transition-colors flex items-center justify-center gap-2 active:scale-[0.98] disabled:opacity-60">
           {isCheckingOut ? <><Loader2 className="w-4 h-4 animate-spin" /> Creating order...</> : step === 'cart' ? <><span>Checkout</span><ArrowRight className="w-4 h-4" /></> : import.meta.env.DEV ? <><span>Continue to demo payment</span><ArrowRight className="w-4 h-4" /></> : <span>Payments unavailable</span>}
         </button>
       </div>

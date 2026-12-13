@@ -90,7 +90,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, viewMode = 'g
                 {product.title}
               </Link>
               <div className="flex items-baseline gap-2 pt-0.5">
-                <span className="text-base font-bold text-slate-900">{formatCurrency(product.price)}</span>
+                <span className="text-lg font-extrabold text-primary-dark">{formatCurrency(product.price)}</span>
                 {product.originalPrice && product.originalPrice > product.price && (
                   <span className="text-xs text-slate-600 line-through">{formatCurrency(product.originalPrice)}</span>
                 )}
@@ -119,10 +119,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, viewMode = 'g
 
   return (
     <>
-      <div className="group bg-white rounded-xl border border-slate-200 hover:border-primary/60 hover:shadow-md transition-all duration-200 flex flex-col justify-between overflow-hidden">
-        <div className="relative aspect-square bg-slate-50/70 p-4 overflow-hidden">
+      <div className="group bg-white rounded-box border border-base-300 hover:border-primary/40 shadow-card hover:shadow-card-hover hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between overflow-hidden">
+        <div className="relative aspect-square bg-base-200/60 p-4 overflow-hidden">
           {discountPct > 0 ? (
-            <span className="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 rounded-md bg-primary text-white text-xs font-bold shadow-sm">-{discountPct}%</span>
+            <span className="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 rounded-full bg-secondary text-secondary-content text-xs font-extrabold shadow-sm">-{discountPct}%</span>
           ) : product.tag ? (
             <span className="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 rounded-md bg-white/95 border border-slate-200 text-slate-700 text-xs font-semibold">{product.tag}</span>
           ) : null}
@@ -181,7 +181,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, viewMode = 'g
 
           <div className="space-y-2.5">
             <div className="flex items-baseline gap-2">
-              <span className="text-base font-bold text-slate-900">{formatCurrency(product.price)}</span>
+              <span className="text-lg font-extrabold text-primary-dark">{formatCurrency(product.price)}</span>
               {product.originalPrice && product.originalPrice > product.price && (
                 <span className="text-xs text-slate-600 line-through">{formatCurrency(product.originalPrice)}</span>
               )}
@@ -190,12 +190,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, viewMode = 'g
               type="button"
               onClick={handleAdd}
               disabled={added || allVariantsOutOfStock}
-              className={`w-full py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors disabled:opacity-60 disabled:cursor-not-allowed ${
+              className={`w-full py-2.5 rounded-full text-[13px] font-semibold flex items-center justify-center gap-1.5 transition-colors disabled:opacity-60 disabled:cursor-not-allowed ${
                 added
                   ? 'bg-primary text-white border border-primary'
                   : allVariantsOutOfStock
                   ? 'bg-slate-100 text-slate-500 border border-slate-200'
-                  : 'bg-primary-tint text-primary-dark border border-primary/25 hover:bg-primary hover:text-white hover:border-primary'
+                  : 'bg-primary text-white border border-primary hover:bg-primary-dark shadow-sm hover:shadow-md active:scale-[0.98]'
               }`}
             >
               {allVariantsOutOfStock ? 'Out of Stock' : added ? <><Check className="w-3.5 h-3.5" /> Added to Cart</> : <><ShoppingBag className="w-3.5 h-3.5" /> Add to Cart</>}
