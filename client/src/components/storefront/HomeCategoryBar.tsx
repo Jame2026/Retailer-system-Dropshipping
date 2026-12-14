@@ -12,35 +12,40 @@ export interface HomeCategoryBarProps {
   categories?: HomeCategoryOption[];
 }
 
+const PRICE_OPTIONS = [
+  { label: 'Any price', value: '' },
+  { label: 'Under $25', value: '25' },
+  { label: 'Under $50', value: '50' },
+];
+
 export const HomeCategoryBar: React.FC<HomeCategoryBarProps> = ({
   selectedCategory, onSelectCategory, maxPrice, onSelectMaxPrice, categories = HOME_CATEGORIES,
 }) => (
-  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-    <div className="flex items-center gap-2 overflow-x-auto pb-1">
+  <div className="flex items-center gap-3">
+    <div className="min-w-0 flex-1 flex items-center gap-2 overflow-x-auto scrollbar-hide py-1">
       {categories.map((cat) => {
         const active = selectedCategory === cat.id;
         return (
           <button key={cat.id} type="button" onClick={() => onSelectCategory(cat.id)}
-            className={`px-4 py-2 rounded-full text-[13px] font-semibold whitespace-nowrap shadow-sm transition-all ${
-              active ? 'bg-primary text-white shadow-md' : 'bg-white border border-base-300 text-slate-700 hover:border-primary hover:text-primary-dark hover:-translate-y-0.5'
+            aria-pressed={active}
+            className={`px-4 py-1.5 rounded-full text-[13px] font-semibold whitespace-nowrap transition-colors ${
+              active ? 'bg-neutral text-white' : 'bg-white border border-base-300 text-slate-700 hover:border-primary hover:text-primary-dark'
             }`}>
             {cat.label}
           </button>
         );
       })}
     </div>
-    <div className="flex items-center gap-1.5 shrink-0">
-      {[{ label: 'Any Price', value: undefined }, { label: 'Under $25', value: 25 }, { label: 'Under $50', value: 50 }].map((opt) => {
-        const active = maxPrice === opt.value;
-        return (
-          <button key={opt.label} type="button" onClick={() => onSelectMaxPrice(opt.value)}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
-              active ? 'bg-primary text-white shadow-md' : 'bg-white border border-base-300 text-slate-700 hover:border-primary hover:text-primary-dark hover:-translate-y-0.5'
-            }`}>
-            {opt.label}
-          </button>
-        );
-      })}
-    </div>
+    <label className="shrink-0 flex items-center gap-2 text-xs font-medium text-muted">
+      <span className="hidden sm:inline">Price</span>
+      <select
+        aria-label="Maximum price"
+        value={maxPrice === undefined ? '' : String(maxPrice)}
+        onChange={(e) => onSelectMaxPrice(e.target.value ? Number(e.target.value) : undefined)}
+        className="select select-sm h-9 min-h-9 rounded-full bg-white border border-base-300 text-slate-800 text-[13px] font-semibold focus:outline-none focus:border-primary"
+      >
+        {PRICE_OPTIONS.map((o) => <option key={o.label} value={o.value}>{o.label}</option>)}
+      </select>
+    </label>
   </div>
 );

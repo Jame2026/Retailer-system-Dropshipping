@@ -88,11 +88,11 @@ export const StorefrontHomePage: React.FC = () => {
 
       <DealsRail products={products} />
 
-      <div ref={productsSectionRef} className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-6">
+      <div ref={productsSectionRef} className="max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-10 space-y-5">
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 flex items-center gap-2.5"><span className="w-1.5 h-6 rounded-full bg-primary" aria-hidden="true" />{activeCategoryLabel}</h2>
-            {!loading && totalAvailable > 0 && (
+            {!loading && totalAvailable > 0 && totalAvailable < 1000 && (
               <span className="px-2.5 py-0.5 rounded-full bg-primary-tint text-primary-dark text-xs font-semibold">
                 {totalAvailable} {totalAvailable === 1 ? 'item' : 'items'}
               </span>
@@ -128,7 +128,7 @@ export const StorefrontHomePage: React.FC = () => {
         {error ? (
           <ErrorState variant="card" title="Catalog unavailable" message={error} onRetry={() => loadProducts(true)} isRetrying={loading} />
         ) : loading ? (
-          <ProductGridSkeleton count={8} className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5" />
+          <ProductGridSkeleton count={10} className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4" />
         ) : products.length === 0 ? (
           <EmptyState
             title="No matching products"
@@ -137,7 +137,7 @@ export const StorefrontHomePage: React.FC = () => {
             onAction={() => { setSelectedCategory(''); setMaxPrice(undefined); }}
           />
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
             {products.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}

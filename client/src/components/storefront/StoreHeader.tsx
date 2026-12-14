@@ -5,7 +5,6 @@ import { useCart } from '../../context/CartContext.js';
 import { useSavedProducts } from '../../context/SavedProductsContext.js';
 import { useAuth } from '../../context/AuthContext.js';
 import { useStorefrontMeta } from '../../hooks/useStorefrontMeta.js';
-import { FREE_SHIPPING_THRESHOLD } from '../../utils/storeOrders.js';
 import { StoreMobileNav } from './StoreMobileNav.js';
 import { StoreUserMenu } from './StoreUserMenu.js';
 import { PromoBar } from './PromoBar.js';
@@ -131,7 +130,7 @@ export const StoreHeader: React.FC = () => {
                     key={link.path}
                     to={link.path}
                     aria-current={active ? 'page' : undefined}
-                    className={`relative px-3 py-2.5 text-[13px] font-medium transition-colors after:absolute after:left-3 after:right-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary after:transition-transform after:origin-left ${
+                    className={`relative px-3 py-2.5 rounded-md text-[13px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 font-medium transition-colors after:absolute after:left-3 after:right-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary after:transition-transform after:origin-left ${
                       active ? 'text-primary-dark font-semibold after:scale-x-100' : 'text-slate-600 hover:text-primary-dark after:scale-x-0 hover:after:scale-x-100'
                     }`}
                   >
@@ -140,9 +139,6 @@ export const StoreHeader: React.FC = () => {
                 );
               })}
             </div>
-            <p className="hidden lg:block text-xs text-slate-600">
-              Free shipping on orders over <span className="font-bold text-primary-dark">${FREE_SHIPPING_THRESHOLD}</span>
-            </p>
           </div>
         </nav>
 
