@@ -59,11 +59,11 @@ export const StoreSearchBox: React.FC<StoreSearchBoxProps> = ({ searchTerm, onCh
     <form
       onSubmit={(e) => { setOpen(false); onSubmit(e); }}
       role="search"
-      className="hidden md:flex flex-1 max-w-2xl relative"
+      className="flex flex-1 min-w-0 max-w-2xl relative"
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(false); }}
     >
-      <div className="flex w-full items-center rounded-full bg-base-200 border border-transparent focus-within:bg-white focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/15 transition-all pl-4 pr-1 h-11">
-        <Search className="w-4 h-4 text-muted shrink-0" aria-hidden="true" />
+      <div className="flex w-full items-center rounded-pill bg-surface border border-transparent focus-within:bg-card focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/15 transition-all pl-3 sm:pl-4 pr-1 h-12">
+        <Search className="hidden sm:block w-4 h-4 text-muted shrink-0" aria-hidden="true" />
         <input
           type="text"
           role="combobox"
@@ -78,14 +78,26 @@ export const StoreSearchBox: React.FC<StoreSearchBoxProps> = ({ searchTerm, onCh
           onFocus={() => setOpen(true)}
           onKeyDown={onKeyDown}
           autoComplete="off"
-          className="flex-1 bg-transparent py-2 px-3 text-sm text-slate-900 placeholder-slate-500 focus:outline-none"
+          className="flex-1 min-w-0 bg-transparent py-2 px-2 sm:px-3 text-ds-body text-ink placeholder:text-muted focus:outline-none"
         />
         {searchTerm && (
-          <button type="button" onClick={onClear} aria-label="Clear search" className="p-1.5 text-muted hover:text-slate-800">
-            <X className="w-4 h-4" />
+          <button
+            type="button"
+            onClick={onClear}
+            aria-label="Clear search"
+            className="inline-flex items-center justify-center w-10 h-11 shrink-0 rounded-pill text-muted hover:text-ink transition-colors"
+          >
+            <X className="w-4 h-4" aria-hidden="true" />
           </button>
         )}
-        <button type="submit" aria-label="Search" className="btn btn-primary btn-sm h-9 min-h-9 rounded-full px-5">Search</button>
+        <button
+          type="submit"
+          aria-label="Search"
+          className="inline-flex items-center justify-center gap-1.5 h-11 min-h-11 shrink-0 rounded-pill bg-primary text-white px-3.5 sm:px-5 text-ds-body font-semibold hover:bg-primary-dark transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2"
+        >
+          <Search className="w-4 h-4 sm:hidden" aria-hidden="true" />
+          <span className="hidden sm:inline">Search</span>
+        </button>
       </div>
       {showList && (
         <ul id="search-suggestions" role="listbox" aria-label="Search suggestions" className="absolute left-0 right-0 top-full mt-2 z-50 bg-white rounded-box border border-base-300 shadow-card-hover overflow-hidden py-1">

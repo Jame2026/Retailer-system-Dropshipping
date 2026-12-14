@@ -30,7 +30,7 @@ export const StoreUserMenu: React.FC = () => {
   if (!isAuthenticated || !user) {
     const from = location.pathname + location.search;
     return (
-      <div className="hidden sm:flex items-center gap-2 pl-1">
+      <div className="hidden md:flex items-center gap-2 pl-1">
         <div className="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-muted">
           <User className="w-4 h-4" />
         </div>
@@ -51,7 +51,7 @@ export const StoreUserMenu: React.FC = () => {
   }
 
   return (
-    <div ref={menuRef} className="relative hidden sm:block pl-1">
+    <div ref={menuRef} className="relative hidden md:block pl-1">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}

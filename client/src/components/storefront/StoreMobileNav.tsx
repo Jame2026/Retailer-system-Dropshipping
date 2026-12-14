@@ -44,7 +44,7 @@ export const StoreMobileNav: React.FC<StoreMobileNavProps> = ({
   if (!isOpen) return null;
 
   return (
-    <nav id="store-mobile-nav" aria-label="Mobile navigation" className="md:hidden bg-white border-b border-slate-200 p-4 space-y-3 shadow-lg animate-fade-in max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain">
+    <nav id="store-mobile-nav" aria-label="Mobile navigation" className="lg:hidden bg-card border-b border-line p-4 space-y-3 shadow-card-hover max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain">
       <form
         onSubmit={(e) => {
           onSearchSubmit(e);

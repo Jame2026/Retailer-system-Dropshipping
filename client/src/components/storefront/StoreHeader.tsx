@@ -1,46 +1,36 @@
 import React, { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { ChevronDown, Grid2x2, Heart, Menu, Search, ShoppingCart, X } from 'lucide-react';
+import { Heart, Menu, ShoppingCart, X } from 'lucide-react';
 import { useCart } from '../../context/CartContext.js';
 import { useSavedProducts } from '../../context/SavedProductsContext.js';
 import { useAuth } from '../../context/AuthContext.js';
-import { useStorefrontMeta } from '../../hooks/useStorefrontMeta.js';
 import { StoreMobileNav } from './StoreMobileNav.js';
 import { StoreUserMenu } from './StoreUserMenu.js';
 import { PromoBar } from './PromoBar.js';
 import { StoreSearchBox } from './StoreSearchBox.js';
 import { Logo } from '../common/Logo.js';
+import { STORE_NAV_LINKS, isStoreNavLinkActive } from './storeNav.js';
 
-const NAV_LINKS = [
-  { label: 'Home', path: '/' },
-  { label: 'Shop All', path: '/shop' },
-  { label: 'New Arrivals', path: '/shop?sortBy=newest' },
-  { label: 'Trending', path: '/shop?tag=Trending' },
-  { label: 'Popular', path: '/shop?tag=Popular' },
-  { label: 'My Orders', path: '/user?tab=orders' },
-];
-
+// ── Styles ──
 const iconBtn =
-  'relative inline-flex items-center justify-center w-10 h-10 rounded-full text-slate-700 hover:bg-primary-tint hover:text-primary-dark transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary';
+  'relative inline-flex items-center justify-center w-11 h-11 rounded-pill text-body-strong hover:bg-primary-tint hover:text-primary-dark transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35';
 const badge =
-  'absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 bg-secondary text-secondary-content text-[10px] font-bold rounded-full flex items-center justify-center ring-2 ring-white';
+  'absolute top-1 right-1 min-w-[18px] h-[18px] px-1 bg-sale text-white text-[10px] font-bold rounded-full flex items-center justify-center ring-2 ring-white';
 
+/** One row from 0 to 1440: logo, nav, search, then saved / cart / account. */
 export const StoreHeader: React.FC = () => {
   const { totalItems, setIsCartOpen } = useCart();
   const { totalSaved } = useSavedProducts();
   const { user, isAuthenticated, logout } = useAuth();
-  const { data: storeMeta } = useStorefrontMeta();
   const [searchTerm, setSearchTerm] = useState('');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
-  const categories = (storeMeta?.categories || []).filter((c) => !!c.id);
+  const inlineLinks = STORE_NAV_LINKS.filter((link) => link.inline);
+  const isActive = (path: string) => isStoreNavLinkActive(path, location);
 
   useEffect(() => {
     setSearchTerm(new URLSearchParams(location.search).get('search') || '');
-  }, [location.search]);
-
-  useEffect(() => {
     setMobileMenuOpen(false);
   }, [location.pathname, location.search]);
 
@@ -59,52 +49,53 @@ export const StoreHeader: React.FC = () => {
       navigate(qs ? `/shop?${qs}` : '/shop');
     }
   };
-  const isLinkActive = (path: string) => {
-    const params = new URLSearchParams(location.search);
-    if (path === '/') return location.pathname === '/';
-    if (path.startsWith('/user')) return location.pathname === '/user' && params.get('tab') === 'orders';
-    if (path === '/shop?sortBy=newest') return location.pathname === '/shop' && params.get('sortBy') === 'newest';
-    if (path === '/shop?tag=Trending') return location.pathname === '/shop' && params.get('tag') === 'Trending';
-    if (path === '/shop?tag=Popular') return location.pathname === '/shop' && params.get('tag') === 'Popular';
-    if (path === '/shop') {
-      const special = params.get('sortBy') === 'newest' || params.get('tag') === 'Trending' || params.get('tag') === 'Popular';
-      return (location.pathname === '/shop' && !special) || location.pathname.startsWith('/shop/');
-    }
-    return location.pathname === path;
-  };
-
-  const closeDropdown = () => (document.activeElement as HTMLElement | null)?.blur();
 
   return (
     <>
       <PromoBar />
-      <header className="w-full bg-white/95 backdrop-blur border-b border-base-300 sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-[68px] flex items-center gap-3 lg:gap-5">
+      <header className="w-full bg-card/95 backdrop-blur border-b border-line sticky top-0 z-40">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center gap-1.5 sm:gap-3">
           <NavLink to="/" className="shrink-0" aria-label="Home">
-            <Logo size="md" variant="horizontal" mode="storefront" />
+            <Logo
+              size="md"
+              variant="horizontal"
+              mode="storefront"
+              className="[&>div:last-child]:hidden lg:[&>div:last-child]:flex"
+            />
           </NavLink>
 
-          <div className="dropdown hidden lg:block">
-            <div tabIndex={0} role="button" className="btn btn-primary btn-sm h-10 min-h-10 rounded-full px-4 gap-2 shadow-sm">
-              <Grid2x2 className="w-4 h-4" aria-hidden="true" /> Categories <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
-            </div>
-            <ul tabIndex={0} onClick={closeDropdown} className="dropdown-content menu bg-white rounded-box z-50 mt-2 w-64 p-2 shadow-card-hover border border-base-300 max-h-[70vh] flex-nowrap overflow-y-auto">
-              <li><Link to="/shop" className="font-semibold">All products</Link></li>
-              {categories.map((c) => (
-                <li key={c.id}><Link to={`/shop?category=${encodeURIComponent(c.id as string)}`}>{c.name}</Link></li>
-              ))}
-              {categories.length === 0 && <li className="disabled"><span>Loading categories…</span></li>}
-            </ul>
-          </div>
-          <StoreSearchBox searchTerm={searchTerm} onChange={setSearchTerm} onSubmit={handleSearch} onClear={clearSearch} />
+          <nav aria-label="Primary" className="hidden lg:flex items-center gap-0.5 shrink-0">
+            {inlineLinks.map((link) => {
+              const active = isActive(link.path);
+              return (
+                <NavLink
+                  key={link.path}
+                  to={link.path}
+                  aria-current={active ? 'page' : undefined}
+                  className={`px-2.5 py-2 rounded-input text-ds-body font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 ${
+                    active ? 'text-primary-dark font-semibold' : 'text-body hover:text-primary-dark'
+                  }`}
+                >
+                  {link.label}
+                </NavLink>
+              );
+            })}
+          </nav>
 
-          <div className="flex items-center gap-1 shrink-0 ml-auto md:ml-0">
-            <Link to="/user?tab=saved" aria-label="Saved items" className={iconBtn}>
-              <Heart className="w-5 h-5" />
+          <StoreSearchBox
+            searchTerm={searchTerm}
+            onChange={setSearchTerm}
+            onSubmit={handleSearch}
+            onClear={clearSearch}
+          />
+
+          <div className="flex items-center shrink-0">
+            <Link to="/user?tab=saved" aria-label="Saved items" className={`${iconBtn} hidden md:inline-flex`}>
+              <Heart className="w-5 h-5" aria-hidden="true" />
               {totalSaved > 0 && <span className={badge}>{totalSaved}</span>}
             </Link>
             <button type="button" onClick={() => setIsCartOpen(true)} aria-label="Cart" className={iconBtn}>
-              <ShoppingCart className="w-5 h-5" />
+              <ShoppingCart className="w-5 h-5" aria-hidden="true" />
               {totalItems > 0 && <span className={badge}>{totalItems}</span>}
             </button>
             <StoreUserMenu />
@@ -114,43 +105,22 @@ export const StoreHeader: React.FC = () => {
               aria-label="Toggle navigation menu"
               aria-expanded={mobileMenuOpen}
               aria-controls="store-mobile-nav"
-              className={`${iconBtn} md:hidden`}
+              className={`${iconBtn} lg:hidden`}
             >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              {mobileMenuOpen ? <X className="w-5 h-5" aria-hidden="true" /> : <Menu className="w-5 h-5" aria-hidden="true" />}
             </button>
           </div>
         </div>
-        <nav aria-label="Primary" className="hidden md:block border-t border-base-300/70 bg-white">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between gap-6">
-            <div className="flex items-center gap-1">
-              {NAV_LINKS.map((link) => {
-                const active = isLinkActive(link.path);
-                return (
-                  <NavLink
-                    key={link.path}
-                    to={link.path}
-                    aria-current={active ? 'page' : undefined}
-                    className={`relative px-3 py-2.5 rounded-md text-[13px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 font-medium transition-colors after:absolute after:left-3 after:right-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary after:transition-transform after:origin-left ${
-                      active ? 'text-primary-dark font-semibold after:scale-x-100' : 'text-slate-600 hover:text-primary-dark after:scale-x-0 hover:after:scale-x-100'
-                    }`}
-                  >
-                    {link.label}
-                  </NavLink>
-                );
-              })}
-            </div>
-          </div>
-        </nav>
 
         {mobileMenuOpen && (
           <StoreMobileNav
             isOpen={mobileMenuOpen}
             onClose={() => setMobileMenuOpen(false)}
-            navLinks={NAV_LINKS}
+            navLinks={STORE_NAV_LINKS}
             searchTerm={searchTerm}
             onSearchChange={setSearchTerm}
             onSearchSubmit={handleSearch}
-            isLinkActive={isLinkActive}
+            isLinkActive={isActive}
             isAuthenticated={isAuthenticated}
             userName={user?.name}
             onLogout={() => { logout(); navigate('/'); }}
