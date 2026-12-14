@@ -1,13 +1,11 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { NavLink } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { StoreHeader } from '../../components/storefront/StoreHeader.js';
 import { StoreFooter } from '../../components/storefront/StoreFooter.js';
-import { HeroBanner } from '../../components/storefront/HeroBanner.js';
-import { DealsRail } from '../../components/storefront/DealsRail.js';
-import { HomeCategoryBar, HomeCategoryOption } from '../../components/storefront/HomeCategoryBar.js';
+import { HomeIntroBanner } from '../../components/storefront/HomeIntroBanner.js';
+import { HomeCategoryTiles } from '../../components/storefront/HomeCategoryTiles.js';
+import { HomeCategoryOption } from '../../components/storefront/HomeCategoryBar.js';
 import { ProductCard, ProductItem } from '../../components/storefront/ProductCard.js';
-import { TrendingSection } from '../../components/storefront/TrendingSection.js';
+import { SectionHeader } from '../../components/storefront/SectionHeader.js';
 import { FloatingActions } from '../../components/storefront/FloatingActions.js';
 import { ProductGridSkeleton } from '../../components/common/ProductGridSkeleton.js';
 import { EmptyState } from '../../components/common/EmptyState.js';
@@ -17,150 +15,95 @@ import { catalogService } from '../../services/catalogService.js';
 import { useStorefrontLayout } from '../../components/layout/StorefrontLayout.js';
 import { useStorefrontMeta } from '../../hooks/useStorefrontMeta.js';
 
+const HOME_LIMIT = 10;
+const HOME_GRID = 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4';
+
 export const StorefrontHomePage: React.FC = () => {
   const { isInsideStorefrontLayout } = useStorefrontLayout();
   const { data: storeMeta, error: metaError, retry: retryMeta, isFetching: metaRefreshing } = useStorefrontMeta();
   const homeCategories: HomeCategoryOption[] = [
     { label: 'All', id: '' },
-    ...(storeMeta?.categories || []).filter((category) => !!category.id).map((category) => ({ label: category.name, id: category.id as string })),
+    ...(storeMeta?.categories || [])
+      .filter((category) => !!category.id)
+      .map((category) => ({ label: category.name, id: category.id as string })),
   ];
-  const [heroProducts, setHeroProducts] = useState<ProductItem[]>([]);
   const [products, setProducts] = useState<ProductItem[]>([]);
   const [totalAvailable, setTotalAvailable] = useState<number>(0);
   const [selectedCategory, setSelectedCategory] = useState<string>('');
-  const [maxPrice, setMaxPrice] = useState<number | undefined>(undefined);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string>('');
-  const productsSectionRef = useRef<HTMLDivElement>(null);
 
   const loadProducts = useCallback(async (forceRefresh = false) => {
     setLoading(true);
     setError('');
     try {
       const data = await catalogService.getStorefrontProducts(
-        { category: selectedCategory || undefined, maxPrice, limit: 8 },
+        { category: selectedCategory || undefined, limit: HOME_LIMIT },
         forceRefresh
       );
       const items = data.items || [];
       setProducts(items);
       setTotalAvailable(data.total || items.length);
-      setHeroProducts((prev) => {
-        if (prev.length > 0 || selectedCategory || maxPrice !== undefined || items.length === 0) return prev;
-        const discounted = items.filter((p) => p.originalPrice && p.originalPrice > p.price);
-        return discounted.length >= 3 ? discounted.slice(0, 3) : items.slice(0, 3);
-      });
     } catch (err) {
       console.error('Failed to load storefront products', err);
-      setError('Unable to load featured products right now.');
+      setError('Unable to load products right now.');
     } finally {
       setLoading(false);
     }
-  }, [selectedCategory, maxPrice]);
+  }, [selectedCategory]);
 
   useEffect(() => {
     loadProducts();
   }, [loadProducts]);
 
-  const scrollToProducts = () => {
-    productsSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
-
   const activeCategoryLabel =
     selectedCategory
-      ? homeCategories.find((c) => c.id === selectedCategory)?.label || 'Featured Products'
-      : 'Featured Products';
-
-  const shopParams = new URLSearchParams();
-  if (selectedCategory) shopParams.set('category', selectedCategory);
-  if (maxPrice !== undefined) shopParams.set('maxPrice', String(maxPrice));
-  const shopAllLink = shopParams.toString() ? `/shop?${shopParams.toString()}` : '/shop';
+      ? homeCategories.find((c) => c.id === selectedCategory)?.label || 'All products'
+      : 'All products';
+  const shopAllLink = selectedCategory ? `/shop?category=${encodeURIComponent(selectedCategory)}` : '/shop';
 
   const content = (
-    <main className="flex-1 bg-base-200">
-      <HeroBanner
-        featuredProducts={heroProducts.length > 0 ? heroProducts : products.slice(0, 3)}
+    <main className="flex-1 bg-surface">
+      <HomeIntroBanner />
+
+      <HomeCategoryTiles
         categories={homeCategories}
-        loadingFeatured={loading}
         selectedCategory={selectedCategory}
         onSelectCategory={setSelectedCategory}
-        onExploreDeals={scrollToProducts}
       />
 
-      <DealsRail products={products} />
-
-      <div ref={productsSectionRef} className="max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-10 space-y-5">
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 flex items-center gap-2.5"><span className="w-1.5 h-6 rounded-full bg-primary" aria-hidden="true" />{activeCategoryLabel}</h2>
-            {!loading && totalAvailable > 0 && totalAvailable < 1000 && (
-              <span className="px-2.5 py-0.5 rounded-full bg-primary-tint text-primary-dark text-xs font-semibold">
-                {totalAvailable} {totalAvailable === 1 ? 'item' : 'items'}
-              </span>
-            )}
-          </div>
-
-          <NavLink
-            to={shopAllLink}
-            className="btn btn-outline btn-primary btn-sm rounded-full gap-1.5 shrink-0"
-          >
-            View All <ArrowRight className="w-3.5 h-3.5" />
-          </NavLink>
-        </div>
+      <section aria-label="Products" className="max-w-7xl mx-auto px-3 sm:px-6 pb-10 space-y-3">
+        <SectionHeader title={activeCategoryLabel} seeAllTo={shopAllLink} seeAllLabel="See all" />
 
         {metaError && (
           <ErrorState
             variant="banner"
-            title="Category data unavailable"
+            title="Categories unavailable"
             message="Some category shortcuts may be missing. You can still browse all products."
             onRetry={retryMeta}
             isRetrying={metaRefreshing}
           />
         )}
 
-        <HomeCategoryBar
-          categories={homeCategories}
-          selectedCategory={selectedCategory}
-          onSelectCategory={setSelectedCategory}
-          maxPrice={maxPrice}
-          onSelectMaxPrice={setMaxPrice}
-        />
-
         {error ? (
           <ErrorState variant="card" title="Catalog unavailable" message={error} onRetry={() => loadProducts(true)} isRetrying={loading} />
         ) : loading ? (
-          <ProductGridSkeleton count={10} className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4" />
+          <ProductGridSkeleton count={HOME_LIMIT} className={HOME_GRID} />
         ) : products.length === 0 ? (
           <EmptyState
-            title="No matching products"
-            description="Try another category or price range to see more items."
-            actionText="Reset Filters"
-            onAction={() => { setSelectedCategory(''); setMaxPrice(undefined); }}
+            title="No products here yet"
+            description="Try another category to see more items."
+            actionText="Show all"
+            onAction={() => setSelectedCategory('')}
           />
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+          <div className={HOME_GRID}>
             {products.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
           </div>
         )}
-
-        {!loading && !error && products.length > 0 && totalAvailable > products.length && (
-          <div className="flex justify-center pt-2">
-            <NavLink
-              to={shopAllLink}
-              className="btn btn-primary rounded-full px-8 gap-2 shadow-md"
-            >
-              Browse All {totalAvailable} Products <ArrowRight className="w-4 h-4" />
-            </NavLink>
-          </div>
-        )}
-      </div>
-
-      <div className="border-t border-base-300 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
-          <TrendingSection />
-        </div>
-      </div>
+      </section>
     </main>
   );
 
@@ -169,7 +112,7 @@ export const StorefrontHomePage: React.FC = () => {
   }
 
   return (
-    <div data-theme="dropship" className="min-h-screen bg-base-200 flex flex-col text-slate-900">
+    <div data-theme="dropship" className="min-h-screen bg-surface flex flex-col text-body-strong">
       <StoreHeader />
       {content}
       <StoreFooter />

@@ -1,9 +1,13 @@
 import React from 'react';
-import { Backpack, Baby, Camera, Car, Dumbbell, Gamepad2, Gift, Headphones, Home, Laptop, Package, PawPrint, Shirt, Smartphone, Sparkles, Watch, Wrench } from 'lucide-react';
+import {
+  Backpack, Baby, Camera, Car, Dumbbell, Gamepad2, Gift, Headphones, Home, Laptop,
+  LayoutGrid, Package, PawPrint, Shirt, Smartphone, Sparkles, Watch, Wrench,
+} from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { HomeCategoryOption } from './HomeCategoryBar.js';
 
 const ICONS: Array<[RegExp, LucideIcon]> = [
+  [/^all$|everything/, LayoutGrid],
   [/cloth|apparel|women|men|fashion|wear|shirt/, Shirt],
   [/phone|mobile|electronic/, Smartphone],
   [/computer|laptop|office/, Laptop],
@@ -22,15 +26,6 @@ const ICONS: Array<[RegExp, LucideIcon]> = [
   [/gift|party/, Gift],
 ];
 
-const TONES = [
-  'bg-primary-tint text-primary-dark',
-  'bg-amber-50 text-amber-700',
-  'bg-sky-50 text-sky-700',
-  'bg-rose-50 text-rose-700',
-  'bg-violet-50 text-violet-700',
-  'bg-emerald-50 text-emerald-700',
-];
-
 const iconFor = (label: string): LucideIcon => ICONS.find(([re]) => re.test(label.toLowerCase()))?.[1] ?? Package;
 
 interface HomeCategoryTilesProps {
@@ -38,30 +33,46 @@ interface HomeCategoryTilesProps {
   selectedCategory: string;
   onSelectCategory: (id: string) => void;
 }
-/** Icon tiles for fast category browsing. Scrolls sideways on phones, a grid on desktop. */
-export const HomeCategoryTiles: React.FC<HomeCategoryTilesProps> = ({ categories, selectedCategory, onSelectCategory }) => {
-  const tiles = categories.filter((c) => c.id).slice(0, 10);
+
+/** One scrolling row of round category icons: the fastest way into the catalog. */
+export const HomeCategoryTiles: React.FC<HomeCategoryTilesProps> = ({
+  categories,
+  selectedCategory,
+  onSelectCategory,
+}) => {
+  const tiles = categories.slice(0, 11);
   if (tiles.length === 0) return null;
+
   return (
-    <section aria-label="Shop by category" className="max-w-7xl mx-auto px-4 sm:px-6 pb-6">
-      <div className="flex gap-3 overflow-x-auto scrollbar-hide snap-x lg:grid lg:grid-cols-10 lg:overflow-visible">
-        {tiles.map((cat, i) => {
+    <section aria-label="Shop by category" className="max-w-7xl mx-auto px-3 sm:px-6 pb-4">
+      <div className="flex gap-1 sm:gap-3 overflow-x-auto scrollbar-hide snap-x py-1">
+        {tiles.map((cat) => {
           const Icon = iconFor(cat.label);
           const active = selectedCategory === cat.id;
           return (
             <button
-              key={cat.id}
+              key={cat.id || 'all'}
               type="button"
               aria-pressed={active}
               onClick={() => onSelectCategory(cat.id)}
-              className={`group snap-start shrink-0 w-[92px] lg:w-auto flex flex-col items-center gap-2 rounded-box p-3 border transition-all hover:-translate-y-1 hover:shadow-card-hover ${
-                active ? 'bg-primary text-white border-primary shadow-md' : 'bg-white border-base-300'
-              }`}
+              className="group snap-start shrink-0 w-[76px] sm:w-[88px] flex flex-col items-center gap-2 pt-1 pb-2 rounded-input focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35"
             >
-              <span className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-transform group-hover:scale-110 group-hover:-rotate-3 ${active ? 'bg-white/20 text-white' : TONES[i % TONES.length]}`}>
+              <span
+                className={`w-14 h-14 sm:w-16 sm:h-16 rounded-pill flex items-center justify-center border-2 transition-colors duration-150 ease-out ${
+                  active
+                    ? 'bg-primary border-primary text-white'
+                    : 'bg-card border-line text-primary-dark group-hover:border-primary'
+                }`}
+              >
                 <Icon className="w-6 h-6" aria-hidden="true" />
               </span>
-              <span className="text-[13px] font-semibold leading-tight text-center line-clamp-2">{cat.label}</span>
+              <span
+                className={`text-ds-caption font-semibold leading-tight text-center line-clamp-2 ${
+                  active ? 'text-primary-dark' : 'text-body'
+                }`}
+              >
+                {cat.label}
+              </span>
             </button>
           );
         })}
