@@ -79,7 +79,7 @@ export const ProductPurchaseOptions: React.FC<ProductPurchaseOptionsProps> = ({
             {variants.map((v) => (
               <button key={v.vid} type="button" disabled={typeof v.inventory === 'number' && v.inventory <= 0} onClick={() => onSelectVariant(v)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
-                  selectedVariant?.vid === v.vid ? 'border-primary bg-primary-tint text-primary-dark' : v.inventory !== undefined && v.inventory <= 0 ? 'border-slate-200 bg-slate-50 text-slate-500 line-through cursor-not-allowed' : 'border-slate-200 bg-white text-slate-700 hover:border-primary'
+                  selectedVariant?.vid === v.vid ? 'border-primary bg-primary-tint text-primary-dark' : v.inventory !== undefined && v.inventory <= 0 ? 'border-slate-200 bg-slate-50 text-muted line-through cursor-not-allowed' : 'border-slate-200 bg-white text-slate-700 hover:border-primary'
                 }`}>
                 {v.name}
               </button>

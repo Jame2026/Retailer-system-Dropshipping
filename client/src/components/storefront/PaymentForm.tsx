@@ -67,7 +67,7 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
   return (
     <form id={formId} onSubmit={handleSubmit} className="space-y-3">
       {!isReady && (
-        <div className="flex items-center gap-2 text-xs text-slate-500 py-6 justify-center">
+        <div className="flex items-center gap-2 text-xs text-muted py-6 justify-center">
           <Loader2 className="w-4 h-4 animate-spin" /> Loading secure payment fields…
         </div>
       )}
@@ -75,7 +75,7 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
       <PaymentElement options={{ layout: 'tabs' }} onReady={() => setIsReady(true)} />
 
       {isReady && (
-        <p className="flex items-start gap-1.5 text-[11px] leading-snug text-slate-500">
+        <p className="flex items-start gap-1.5 text-[11px] leading-snug text-muted">
           <ShieldCheck className="w-3.5 h-3.5 mt-px shrink-0 text-primary-dark" aria-hidden="true" />
           <span>Your card details go straight to Stripe. This store never sees or stores them.</span>
         </p>

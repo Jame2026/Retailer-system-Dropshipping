@@ -27,7 +27,7 @@ export const DealsRail: React.FC<DealsRailProps> = ({ products }) => {
             </span>
             <div>
               <h2 id="deals-heading" className="text-lg font-extrabold text-slate-900 leading-tight">Top Deals</h2>
-              <p className="text-xs text-slate-500">Reduced prices on selected items</p>
+              <p className="text-xs text-muted">Reduced prices on selected items</p>
             </div>
           </div>          <div className="flex items-center gap-1.5">
             <Link to="/shop" className="text-xs font-semibold text-primary-dark hover:underline mr-2">See all</Link>

@@ -20,7 +20,7 @@ export const NotFoundPage: React.FC = () => {
         </span>
         <div className="space-y-1.5">
           <h1 className="text-2xl font-bold text-slate-900">Page not found</h1>
-          <p className="text-xs sm:text-sm text-slate-500">
+          <p className="text-xs sm:text-sm text-muted">
             The page you are looking for does not exist or has moved.
           </p>
         </div>

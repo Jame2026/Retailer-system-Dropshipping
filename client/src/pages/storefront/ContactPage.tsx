@@ -12,7 +12,7 @@ export const ContactPage: React.FC = () => (
     <PolicySection heading="How to reach us">
       <dl className="grid sm:grid-cols-2 gap-3">
         <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-1">
-          <dt className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-500">
+          <dt className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted">
             <Mail className="w-3.5 h-3.5 text-primary-dark" /> Email
           </dt>
           <dd>
@@ -26,7 +26,7 @@ export const ContactPage: React.FC = () => (
         </div>
 
         <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-1">
-          <dt className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-500">
+          <dt className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted">
             <Clock className="w-3.5 h-3.5 text-primary-dark" /> Support hours
           </dt>
           <dd className="text-sm text-slate-700">
@@ -35,7 +35,7 @@ export const ContactPage: React.FC = () => (
         </div>
 
         <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-1">
-          <dt className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-500">
+          <dt className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted">
             <Phone className="w-3.5 h-3.5 text-primary-dark" /> Phone
           </dt>
           <dd className="text-sm text-slate-700">
@@ -44,7 +44,7 @@ export const ContactPage: React.FC = () => (
         </div>
 
         <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-1">
-          <dt className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-500">
+          <dt className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted">
             <MapPin className="w-3.5 h-3.5 text-primary-dark" /> Registered address
           </dt>
           <dd className="text-sm text-slate-700">
@@ -52,7 +52,7 @@ export const ContactPage: React.FC = () => (
           </dd>
         </div>
       </dl>
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-muted">
         Please do not send returns to the registered address â€” ask us for the correct returns address
         first, or your parcel cannot be matched to your order.
       </p>
@@ -67,7 +67,7 @@ export const ContactPage: React.FC = () => (
           <p className="flex items-center gap-1.5 text-sm font-semibold text-slate-900 group-hover:text-primary-dark">
             <PackageSearch className="w-4 h-4 text-primary-dark" /> Track or cancel an order
           </p>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="text-xs text-muted mt-1">
             See live status and tracking, and request a free cancellation within {P.changeWindowHours} hours after payment, before dispatch.
             ordering.
           </p>
@@ -80,7 +80,7 @@ export const ContactPage: React.FC = () => (
           <p className="flex items-center gap-1.5 text-sm font-semibold text-slate-900 group-hover:text-primary-dark">
             <RotateCcw className="w-4 h-4 text-primary-dark" /> Start a return
           </p>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="text-xs text-muted mt-1">
             {P.returnWindowDays} days from delivery. Read what qualifies before you ship anything
             back.
           </p>

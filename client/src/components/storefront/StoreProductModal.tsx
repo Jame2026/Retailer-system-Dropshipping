@@ -119,7 +119,7 @@ export const StoreProductModal: React.FC<StoreProductModalProps> = ({ product, i
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 z-10 p-2 rounded-full bg-white/95 text-slate-500 hover:text-slate-900 border border-slate-200 shadow-sm transition-colors"
+          className="absolute top-4 right-4 z-10 p-2 rounded-full bg-white/95 text-muted hover:text-slate-900 border border-slate-200 shadow-sm transition-colors"
           aria-label="Close modal"
           title="Close"
         >
@@ -196,7 +196,7 @@ export const StoreProductModal: React.FC<StoreProductModalProps> = ({ product, i
               <Heart className={`w-3.5 h-3.5 ${isSaved ? 'fill-primary text-primary-dark' : ''}`} />
               <span>{isSaved ? 'Saved in Wishlist' : 'Save to Wishlist'}</span>
             </button>
-            <div className="flex items-center justify-between text-xs text-slate-500 pt-1">
+            <div className="flex items-center justify-between text-xs text-muted pt-1">
               <span className="flex items-center gap-1"><Truck className="w-3.5 h-3.5 text-primary-dark" /> Free shipping ${FREE_SHIPPING_THRESHOLD}+</span>
               <Link
                 to={`/shop/${detail.id}`}

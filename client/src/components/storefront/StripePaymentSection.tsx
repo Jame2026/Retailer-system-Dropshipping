@@ -46,7 +46,7 @@ export const StripePaymentSection: React.FC<StripePaymentSectionProps> = ({
 
   if (loadingConfig) {
     return (
-      <div className="flex items-center gap-2 text-xs text-slate-500 py-8 justify-center">
+      <div className="flex items-center gap-2 text-xs text-muted py-8 justify-center">
         <Loader2 className="w-4 h-4 animate-spin" /> Loading payment options…
       </div>
     );
@@ -70,7 +70,7 @@ export const StripePaymentSection: React.FC<StripePaymentSectionProps> = ({
 
   if (isPreparing || !options) {
     return (
-      <div className="flex items-center gap-2 text-xs text-slate-500 py-8 justify-center">
+      <div className="flex items-center gap-2 text-xs text-muted py-8 justify-center">
         <Loader2 className="w-4 h-4 animate-spin" /> Preparing your payment…
       </div>
     );

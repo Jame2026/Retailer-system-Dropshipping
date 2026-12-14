@@ -95,7 +95,7 @@ export const CustomerAuthPage: React.FC = () => {
           <h1 className="text-lg font-bold text-slate-900">
             {mode === 'login' ? 'Sign In' : 'Create Account'}
           </h1>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-muted">
             {mode === 'login' ? 'Sign in to track orders & save favourites' : 'Create your free account in seconds'}
           </p>
         </div>
@@ -115,7 +115,7 @@ export const CustomerAuthPage: React.FC = () => {
                 type="button"
                 onClick={() => switchMode(m)}
                 className={`flex-1 py-2 rounded-lg transition-all ${
-                  mode === m ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'
+                  mode === m ? 'bg-white text-slate-900 shadow-sm' : 'text-muted hover:text-slate-700'
                 }`}
               >
                 {m === 'login' ? 'Sign In' : 'Create Account'}

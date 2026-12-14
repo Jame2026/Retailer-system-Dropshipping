@@ -33,8 +33,8 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
   return (
     <section className="bg-base-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-[230px_minmax(0,1fr)_230px] gap-4">        <aside aria-label="Shop by category" className="hidden lg:flex flex-col bg-white rounded-box shadow-card p-2">
-          <p className="px-3 pt-2 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">Shop by category</p>
-          {listed.length === 0 && <p className="px-3 py-3 text-xs text-slate-500">Categories load here.</p>}
+          <p className="px-3 pt-2 pb-1 text-[11px] font-bold uppercase tracking-wider text-muted">Shop by category</p>
+          {listed.length === 0 && <p className="px-3 py-3 text-xs text-muted">Categories load here.</p>}
           {listed.map((cat) => (
             <button
               key={cat.id}
@@ -58,7 +58,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
               <span className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${tone}`}><Icon className="w-5 h-5" aria-hidden="true" /></span>
               <span className="leading-tight">
                 <span className="block text-[13px] font-bold text-slate-900">{title}</span>
-                <span className="block text-[11px] text-slate-500 mt-0.5">{text}</span>
+                <span className="block text-[11px] text-muted mt-0.5">{text}</span>
               </span>
             </NavLink>
           ))}

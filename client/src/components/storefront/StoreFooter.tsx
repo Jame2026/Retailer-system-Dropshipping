@@ -16,7 +16,7 @@ export const StoreFooter: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h3 className="text-xl font-extrabold text-white">Direct shipping with tracking updates</h3>
-            <p className="text-sm text-white/80 mt-0.5">
+            <p className="text-sm text-white mt-0.5">
               Free delivery on orders ${FREE_SHIPPING_THRESHOLD}+ with 6-hour order protection.
             </p>
           </div>

@@ -62,7 +62,7 @@ export const CartItemRow: React.FC<CartItemRowProps> = ({ item, onUpdateQuantity
             type="button"
             onClick={() => onUpdateQuantity(item.id, item.quantity - 1, item.variantId)}
             aria-label={`Decrease quantity of ${item.title}`}
-            className="text-slate-500 hover:text-primary-dark transition-colors"
+            className="text-muted hover:text-primary-dark transition-colors"
           >
             <Minus className="w-3 h-3" />
           </button>
@@ -71,7 +71,7 @@ export const CartItemRow: React.FC<CartItemRowProps> = ({ item, onUpdateQuantity
             type="button"
             onClick={() => onUpdateQuantity(item.id, item.quantity + 1, item.variantId)}
             aria-label={`Increase quantity of ${item.title}`}
-            className="text-slate-500 hover:text-primary-dark transition-colors"
+            className="text-muted hover:text-primary-dark transition-colors"
           >
             <Plus className="w-3 h-3" />
           </button>

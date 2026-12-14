@@ -9,6 +9,7 @@ import { FREE_SHIPPING_THRESHOLD } from '../../utils/storeOrders.js';
 import { StoreMobileNav } from './StoreMobileNav.js';
 import { StoreUserMenu } from './StoreUserMenu.js';
 import { PromoBar } from './PromoBar.js';
+import { StoreSearchBox } from './StoreSearchBox.js';
 import { Logo } from '../common/Logo.js';
 
 const NAV_LINKS = [
@@ -96,27 +97,7 @@ export const StoreHeader: React.FC = () => {
               {categories.length === 0 && <li className="disabled"><span>Loading categories…</span></li>}
             </ul>
           </div>
-          <form onSubmit={handleSearch} role="search" className="hidden md:flex flex-1 max-w-2xl">
-            <div className="flex w-full items-center rounded-full bg-base-200 border border-transparent focus-within:bg-white focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/15 transition-all pl-4 pr-1 h-11">
-              <Search className="w-4 h-4 text-slate-500 shrink-0" aria-hidden="true" />
-              <input
-                type="text"
-                placeholder="Search for products, brands and more…"
-                aria-label="Search products"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="flex-1 bg-transparent py-2 px-3 text-sm text-slate-900 placeholder-slate-500 focus:outline-none"
-              />
-              {searchTerm && (
-                <button type="button" onClick={clearSearch} aria-label="Clear search" className="p-1.5 text-slate-500 hover:text-slate-800">
-                  <X className="w-4 h-4" />
-                </button>
-              )}
-              <button type="submit" aria-label="Search" className="btn btn-primary btn-sm h-9 min-h-9 rounded-full px-5">
-                Search
-              </button>
-            </div>
-          </form>
+          <StoreSearchBox searchTerm={searchTerm} onChange={setSearchTerm} onSubmit={handleSearch} onClear={clearSearch} />
 
           <div className="flex items-center gap-1 shrink-0 ml-auto md:ml-0">
             <Link to="/user?tab=saved" aria-label="Saved items" className={iconBtn}>

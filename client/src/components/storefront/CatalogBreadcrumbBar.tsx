@@ -31,7 +31,7 @@ export const CatalogBreadcrumbBar: React.FC<CatalogBreadcrumbBarProps> = ({
 
   return (
     <div className="flex items-center justify-between">
-      <nav aria-label="Breadcrumb" className="text-xs font-semibold text-slate-500 flex items-center gap-1.5">
+      <nav aria-label="Breadcrumb" className="text-xs font-semibold text-muted flex items-center gap-1.5">
         <Link to="/" className="hover:text-primary-dark transition-colors">Home</Link>
         <ChevronRight className="w-3.5 h-3.5 text-slate-600" />
         <Link to="/shop" className="hover:text-primary-dark transition-colors">Shop</Link>

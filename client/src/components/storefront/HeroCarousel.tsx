@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { formatCurrency } from '../../utils/formatCurrency.js';
 import type { ProductItem } from './ProductCard.js';
 
@@ -18,13 +18,14 @@ interface HeroCarouselProps {
 export const HeroCarousel: React.FC<HeroCarouselProps> = ({ products, loading = false }) => {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [userPaused, setUserPaused] = useState(false);
   const go = useCallback((n: number) => setIndex((n + SLIDES.length) % SLIDES.length), []);
 
   useEffect(() => {
-    if (paused || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-    const id = window.setInterval(() => setIndex((i) => (i + 1) % SLIDES.length), 6000);
+    if (paused || userPaused || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const id = window.setInterval(() => setIndex((i) => (i + 1) % SLIDES.length), 7000);
     return () => window.clearInterval(id);
-  }, [paused]);
+  }, [paused, userPaused]);
   const ctrl = 'absolute top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-white/90 text-slate-800 shadow-md hover:bg-white hover:scale-105 transition flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent';
 
   return (
@@ -53,9 +54,9 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({ products, loading = 
             <div className="absolute -left-10 -bottom-20 w-64 h-64 rounded-full bg-secondary/15 blur-2xl" aria-hidden="true" />
             <div className="relative h-full grid sm:grid-cols-[1.15fr_0.85fr] items-center gap-5 px-6 sm:px-12 py-8">
               <div className="space-y-3 text-white">
-                <span className="badge badge-sm border-0 bg-white/15 text-white font-semibold px-3 py-3">{s.eyebrow}</span>
+                <span className="badge badge-sm border-0 bg-black/25 text-white font-semibold px-3 py-3">{s.eyebrow}</span>
                 <h2 className="text-2xl sm:text-4xl font-extrabold leading-tight tracking-tight">{s.title}</h2>
-                <p className="text-sm sm:text-base text-white/80 max-w-md">{s.text}</p>
+                <p className="text-sm sm:text-base text-white max-w-md">{s.text}</p>
                 <Link to={s.to} tabIndex={active ? 0 : -1} className="btn btn-secondary rounded-full px-6 mt-2 gap-2 shadow-lg hover:scale-[1.03] transition-transform">
                   {s.cta} <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </Link>
@@ -89,6 +90,7 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({ products, loading = 
         <ChevronRight className="w-5 h-5" />
       </button>
 
+      <button type="button" onClick={() => setUserPaused((v) => !v)} aria-label={userPaused ? 'Play slideshow' : 'Pause slideshow'} className="absolute bottom-2 right-3 z-10 w-8 h-8 rounded-full bg-black/30 hover:bg-black/50 text-white flex items-center justify-center transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">{userPaused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}</button>
       <div className="absolute bottom-3 left-0 right-0 z-10 flex justify-center gap-2">
         {SLIDES.map((s, i) => (
           <button

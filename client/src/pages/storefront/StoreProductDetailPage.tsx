@@ -10,6 +10,7 @@ import { useProductDetail } from '../../hooks/useProductDetail.js';
 import { ProductCard } from '../../components/storefront/ProductCard.js';
 import { ProductPurchaseOptions } from '../../components/storefront/ProductPurchaseOptions.js';
 import { StoreProductGallery } from '../../components/storefront/StoreProductGallery.js';
+import { StickyBuyBar } from '../../components/storefront/StickyBuyBar.js';
 import { StoreProductInfoPanels } from '../../components/storefront/StoreProductInfoPanels.js';
 import { ErrorState } from '../../components/common/ErrorState.js';
 
@@ -54,7 +55,7 @@ export const StoreProductDetailPage: React.FC = () => {
     return (
       <main className="flex-1 max-w-3xl w-full mx-auto px-4 py-16 text-center space-y-4">
         <h1 className="text-2xl font-bold text-slate-900">Product not found</h1>
-        <p className="text-sm text-slate-500">This item may have moved or is temporarily unavailable.</p>
+        <p className="text-sm text-muted">This item may have moved or is temporarily unavailable.</p>
         <NavLink to="/shop" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-semibold">
           <ArrowLeft className="w-4 h-4" /> Back to Shop
         </NavLink>
@@ -96,7 +97,7 @@ export const StoreProductDetailPage: React.FC = () => {
 
   return (
     <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 space-y-10 animate-page-in">
-      <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
+      <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-muted">
         <nav aria-label="Breadcrumb" className="flex items-center gap-2 min-w-0">
           <NavLink to="/" className="hover:text-primary-dark shrink-0">Home</NavLink>
           <span>/</span>
@@ -120,7 +121,7 @@ export const StoreProductDetailPage: React.FC = () => {
       <div className="bg-white rounded-panel border border-base-300 overflow-hidden grid grid-cols-1 lg:grid-cols-2 shadow-card">
         <StoreProductGallery title={product.title} activeImage={activeImage || product.image} images={gallery} onSelect={setActiveImage} />
 
-        <div className="p-6 sm:p-8 flex flex-col justify-between gap-6">
+        <div id="product-buy-box" className="p-6 sm:p-8 flex flex-col justify-between gap-6">
           <div className="space-y-3.5">
             <div className="flex items-center justify-between text-xs">
               <NavLink to={`/shop?category=${encodeURIComponent(product.category)}`} className="font-semibold uppercase tracking-widest text-primary-dark hover:underline">
@@ -139,7 +140,7 @@ export const StoreProductDetailPage: React.FC = () => {
                 )}
               </div>
               {discountPct > 0 && (
-                <span className="px-2.5 py-1 rounded-full bg-secondary text-secondary-content text-xs font-extrabold">
+                <span className="px-2.5 py-1 rounded-full bg-sale text-white text-xs font-extrabold">
                   Save {discountPct}%
                 </span>
               )}
@@ -172,7 +173,7 @@ export const StoreProductDetailPage: React.FC = () => {
               <Heart className={`w-3.5 h-3.5 ${isSaved ? 'fill-primary text-primary-dark' : ''}`} />
               <span>{isSaved ? 'Saved in Wishlist' : 'Save to Wishlist'}</span>
             </button>
-            <div className="flex items-center justify-between text-xs text-slate-500 pt-1">
+            <div className="flex items-center justify-between text-xs text-muted pt-1">
               <span className="flex items-center gap-1"><Truck className="w-3.5 h-3.5 text-primary-dark" /> Free shipping ${FREE_SHIPPING_THRESHOLD}+</span>
               <span className="flex items-center gap-1"><ShieldCheck className="w-3.5 h-3.5 text-primary-dark" /> 6-hour order protection</span>
             </div>
@@ -188,6 +189,7 @@ export const StoreProductDetailPage: React.FC = () => {
           </div>
         </section>
       )}
+          <StickyBuyBar title={product.title} image={selectedVariant?.image || activeImage || product.image} price={activePrice} added={added} onAdd={() => handleAdd(false)} onBuy={() => handleAdd(true)} />
     </main>
   );
 };

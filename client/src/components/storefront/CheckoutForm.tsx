@@ -47,7 +47,7 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({ shipping, cart, pric
   return (
     <form id="store-checkout-form" onSubmit={handleFormSubmit} noValidate className="space-y-4">
       <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-1.5">
-        <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+        <p className="text-xs font-bold uppercase tracking-wider text-muted">
           Order Review ({itemCount} {itemCount === 1 ? 'item' : 'items'})
         </p>
         <div className="max-h-24 overflow-y-auto space-y-1 pr-1">

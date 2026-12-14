@@ -137,7 +137,7 @@ export const BuyAgainGrid: React.FC = () => {
                   {item.title}
                 </Link>
                 {item.variantName && (
-                  <p className="text-xs text-slate-500 mt-1 truncate">
+                  <p className="text-xs text-muted mt-1 truncate">
                     {item.variantName}
                   </p>
                 )}

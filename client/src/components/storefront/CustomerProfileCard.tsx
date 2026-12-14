@@ -99,7 +99,7 @@ export const CustomerProfileCard: React.FC = () => {
           </div>
           <div>
             <h3 className="text-sm font-bold text-slate-900">Account Details</h3>
-            <p className="text-xs text-slate-500">{user.email}</p>
+            <p className="text-xs text-muted">{user.email}</p>
           </div>
         </div>
 
@@ -125,13 +125,13 @@ export const CustomerProfileCard: React.FC = () => {
             </div>
             <div>
               <h3 className="text-sm font-bold text-slate-900">Change Password</h3>
-              <p className="text-xs text-slate-500">Min 8 chars, letters &amp; numbers</p>
+              <p className="text-xs text-muted">Min 8 chars, letters &amp; numbers</p>
             </div>
           </div>
           <button
             type="button"
             onClick={() => setShowPasswords((v) => !v)}
-            className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-primary-dark"
+            className="inline-flex items-center gap-1 text-xs font-medium text-muted hover:text-primary-dark"
           >
             {showPasswords ? <><EyeOff className="w-3.5 h-3.5" /> Hide</> : <><Eye className="w-3.5 h-3.5" /> Show</>}
           </button>

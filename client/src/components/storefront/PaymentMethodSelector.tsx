@@ -114,7 +114,7 @@ export const PaymentMethodSelector: React.FC<PaymentMethodSelectorProps> = ({
                     ))}
                   </span>
                 </span>
-                <span className="block text-xs text-slate-500 mt-0.5">{option.note}</span>
+                <span className="block text-xs text-muted mt-0.5">{option.note}</span>
               </span>
             </label>
           );
@@ -127,7 +127,7 @@ export const PaymentMethodSelector: React.FC<PaymentMethodSelectorProps> = ({
         </p>
       )}
 
-      <p className="flex items-start gap-1.5 text-xs text-slate-500">
+      <p className="flex items-start gap-1.5 text-xs text-muted">
         <Lock className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
         <span>
           No card details are entered on this site. You are taken to the payment provider&apos;s

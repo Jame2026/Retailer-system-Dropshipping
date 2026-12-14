@@ -106,7 +106,7 @@ export const TrendingSection: React.FC = () => {
           ))}
         </div>
       ) : error ? (
-        <div className="flex items-center gap-2 text-sm text-slate-500 py-2">
+        <div className="flex items-center gap-2 text-sm text-muted py-2">
           <span>Could not load trends.</span>
           <button type="button" onClick={() => load(geo)} className="text-primary-dark hover:underline text-xs font-medium">Retry</button>
         </div>
@@ -159,7 +159,7 @@ export const TrendingSection: React.FC = () => {
       {loading && <ProductGridSkeleton count={4} className="grid grid-cols-2 sm:grid-cols-4 gap-4" />}
 
       {data?.fetchedAt && (
-        <p className="text-xs text-slate-500 text-right">
+        <p className="text-xs text-muted text-right">
           Updated {new Date(data.fetchedAt).toLocaleTimeString()}
         </p>
       )}

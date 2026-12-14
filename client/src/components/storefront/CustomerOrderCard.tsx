@@ -122,7 +122,7 @@ export const CustomerOrderCard: React.FC<CustomerOrderCardProps> = ({
       </div>
 
       <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span className="text-slate-500 flex items-center gap-1.5">
+        <span className="text-muted flex items-center gap-1.5">
           <Clock className="w-3.5 h-3.5 text-primary-dark" />
           Ship to: {order.shippingName}{order.shippingCity ? ` (${order.shippingCity})` : ''}
         </span>

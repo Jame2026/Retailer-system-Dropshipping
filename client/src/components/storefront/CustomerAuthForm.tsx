@@ -114,7 +114,7 @@ export const CustomerAuthForm: React.FC<CustomerAuthFormProps> = ({
             {[1, 2, 3].map((n) => (
               <div key={n} className={`h-1 flex-1 rounded-full transition-colors ${password.length >= n * 4 ? 'bg-primary' : 'bg-slate-200'}`} />
             ))}
-            <span className="text-xs text-slate-500 ml-1">
+            <span className="text-xs text-muted ml-1">
               {password.length < 8 ? 'Fair' : password.length < 12 ? 'Good' : 'Strong'}
             </span>
           </div>

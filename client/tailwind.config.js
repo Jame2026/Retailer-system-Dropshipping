@@ -26,6 +26,8 @@ export default {
         deep: 'rgb(var(--color-deep) / <alpha-value>)',
         warm: 'rgb(var(--color-warm) / <alpha-value>)',
         success: 'rgb(var(--color-success) / <alpha-value>)',
+        muted: 'rgb(var(--color-muted) / <alpha-value>)',
+        sale: 'rgb(var(--color-sale) / <alpha-value>)',
 
         brand: {
           50: '#f0fdfa',
@@ -56,6 +58,7 @@ export default {
       },
       fontFamily: {
         sans: ['Figtree', 'Plus Jakarta Sans', 'system-ui', '-apple-system', 'sans-serif'],
+        display: ['Plus Jakarta Sans', 'Figtree', 'system-ui', 'sans-serif'],
       },
     },
   },
@@ -71,7 +74,7 @@ export default {
         accent: '#2EE6E0', 'accent-content': '#06302e',
         neutral: '#0F3D3E', 'neutral-content': '#ffffff',
         'base-100': '#ffffff', 'base-200': '#F1F5F7', 'base-300': '#E3E9EC', 'base-content': '#0F172A',
-        info: '#3b82f6', success: '#22c55e', warning: '#F5A54A', error: '#ef4444',
+        info: '#3b82f6', success: '#22c55e', warning: '#F5A54A', error: '#D93A36',
         '--rounded-box': '14px', '--rounded-btn': '10px', '--rounded-badge': '999px',
         '--btn-text-case': 'none', '--animation-btn': '0.2s',
       },

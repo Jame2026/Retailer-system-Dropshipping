@@ -91,7 +91,7 @@ export const PaymentMethodIcons: React.FC<PaymentMethodIconsProps> = ({
     <div className={`space-y-4 ${className}`}>
       {groups.map(({ category, items }) => (
         <section key={category} className="space-y-2">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-muted">
             {paymentCategoryLabels[category]}
           </h3>
           <ul

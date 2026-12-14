@@ -96,7 +96,7 @@ export const CartConfirmedView: React.FC<CartConfirmedViewProps> = ({
             >
               Sign In to Track Order →
             </Link>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-muted">
               Sign in with your checkout email anytime to manage your order.
             </p>
           </div>

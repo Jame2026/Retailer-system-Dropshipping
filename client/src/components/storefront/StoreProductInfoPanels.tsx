@@ -33,7 +33,7 @@ export const StoreProductInfoPanels: React.FC<StoreProductInfoPanelsProps> = ({ 
             className={`px-3 py-2 text-xs font-semibold border-b-2 transition-colors ${
               tab === item.id
                 ? 'border-primary text-primary-dark'
-                : 'border-transparent text-slate-500 hover:text-slate-800'
+                : 'border-transparent text-muted hover:text-slate-800'
             }`}
           >
             {item.label}
@@ -59,7 +59,7 @@ export const StoreProductInfoPanels: React.FC<StoreProductInfoPanelsProps> = ({ 
               )}
             </>
           ) : (
-            <p className="text-xs text-slate-500">Quality-verified direct marketplace product ready for fulfillment.</p>
+            <p className="text-xs text-muted">Quality-verified direct marketplace product ready for fulfillment.</p>
           )}
         </div>
       )}

@@ -169,7 +169,7 @@ export const StorefrontHomePage: React.FC = () => {
   }
 
   return (
-    <div data-theme="dropship" className="min-h-screen bg-base-200 flex flex-col font-['Plus_Jakarta_Sans',sans-serif] text-slate-900">
+    <div data-theme="dropship" className="min-h-screen bg-base-200 flex flex-col text-slate-900">
       <StoreHeader />
       {content}
       <StoreFooter />

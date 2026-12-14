@@ -20,7 +20,7 @@ export const HomeTrustBar: React.FC = () => (
             </div>
             <div className="leading-tight">
               <p className="text-xs font-semibold text-slate-900">{title}</p>
-              <p className="text-xs text-slate-500">{desc}</p>
+              <p className="text-xs text-muted">{desc}</p>
             </div>
           </div>
         ))}

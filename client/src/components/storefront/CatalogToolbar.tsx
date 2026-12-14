@@ -38,7 +38,7 @@ export const CatalogToolbar: React.FC<CatalogToolbarProps> = ({
           className={`p-2 rounded-lg border transition-colors ${
             viewMode === 'grid'
               ? 'bg-primary text-white border-primary'
-              : 'border-slate-300 text-slate-500 hover:bg-slate-100'
+              : 'border-slate-300 text-muted hover:bg-slate-100'
           }`}
           title="Grid View"
           aria-label="Grid View"
@@ -52,14 +52,14 @@ export const CatalogToolbar: React.FC<CatalogToolbarProps> = ({
           className={`p-2 rounded-lg border transition-colors ${
             viewMode === 'list'
               ? 'bg-primary text-white border-primary'
-              : 'border-slate-300 text-slate-500 hover:bg-slate-100'
+              : 'border-slate-300 text-muted hover:bg-slate-100'
           }`}
           title="List View"
           aria-label="List View"
         >
           <List className="w-4 h-4" />
         </button>
-        <span className="text-slate-500 ml-2">
+        <span className="text-muted ml-2">
           {effectiveCount > 0 ? (
             <>
               Showing <strong className="text-slate-900">{startItem}</strong> -{' '}
@@ -74,7 +74,7 @@ export const CatalogToolbar: React.FC<CatalogToolbarProps> = ({
 
       <div className="flex items-center gap-4">
         <div className="flex items-center gap-2">
-          <label htmlFor="catalog-page-size" className="text-slate-500">Show:</label>
+          <label htmlFor="catalog-page-size" className="text-muted">Show:</label>
           <select
             id="catalog-page-size"
             value={pageSize}
@@ -88,7 +88,7 @@ export const CatalogToolbar: React.FC<CatalogToolbarProps> = ({
         </div>
 
         <div className="flex items-center gap-2">
-          <label htmlFor="catalog-sort-by" className="text-slate-500">Sort By:</label>
+          <label htmlFor="catalog-sort-by" className="text-muted">Sort By:</label>
           <select
             id="catalog-sort-by"
             value={sortBy}

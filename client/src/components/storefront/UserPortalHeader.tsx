@@ -26,7 +26,7 @@ export const UserPortalHeader: React.FC<UserPortalHeaderProps> = ({
         <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
           {userName ? `Hi, ${userName}` : 'My Orders & Saved'}
         </h1>
-        <div className="flex items-center gap-3 mt-1 text-xs text-slate-500">
+        <div className="flex items-center gap-3 mt-1 text-xs text-muted">
           <span>{totalSaved} saved</span>
           <span>·</span>
           <button
