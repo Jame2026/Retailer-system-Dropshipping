@@ -67,12 +67,12 @@ export function buildStorefrontProductDetail(detail: CJProductDetail): Storefron
     sku: detail.productSku || detail.pid,
     title: detail.productNameEn || detail.productName,
     price: pricing.sellingPrice,
-    originalPrice: Math.round(pricing.sellingPrice * 1.5 * 100) / 100,
+    // No originalPrice: CJ returns no prior selling price, so a struck-through
+    // "was" price would be invented rather than observed.
     image: detail.productImage,
     images,
     category: detail.categoryName || 'General',
     brand: 'CJ Factory Wholesale',
-    rating: 4.8,
     description: detail.description,
     inStock: true,
     wholesaleCost: detail.sellPrice,
