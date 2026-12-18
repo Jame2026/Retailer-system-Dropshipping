@@ -111,11 +111,11 @@ export const HeaderUserMenu: React.FC = () => {
         onClick={() => setMenuOpen((open) => !open)}
         onMouseEnter={refreshProfile}
         onFocus={refreshProfile}
-        className="flex items-center gap-2 pl-1.5 pr-1 py-1 rounded-full hover:bg-slate-100 transition-colors focus:outline-none"
+        className="flex items-center gap-2 pl-1.5 pr-1 py-1 rounded-full hover:bg-white/10 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         title="View profile"
         aria-expanded={menuOpen}
       >
-        <div className="w-7 h-7 rounded-full overflow-hidden bg-[#D1EADC] text-[#064E3B] flex items-center justify-center font-bold text-xs shadow-2xs">
+        <div className="w-7 h-7 rounded-full overflow-hidden bg-primary text-on-primary flex items-center justify-center font-bold text-xs shadow-2xs">
           {profile?.avatarUrl ? (
             <img
               src={profile.avatarUrl}
@@ -127,9 +127,9 @@ export const HeaderUserMenu: React.FC = () => {
             displayName[0]?.toUpperCase() || 'A'
           )}
         </div>
-        <span className="text-xs font-bold text-[#111827] hidden sm:inline">{displayName}</span>
+        <span className="text-xs font-bold text-white hidden sm:inline">{displayName}</span>
         <ChevronDown
-          className={`w-3.5 h-3.5 text-[#6B7280] transition-transform ${menuOpen ? 'rotate-180' : ''}`}
+          className={`w-3.5 h-3.5 text-white/60 transition-transform ${menuOpen ? 'rotate-180' : ''}`}
         />
       </button>
 

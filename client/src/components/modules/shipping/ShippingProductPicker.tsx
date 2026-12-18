@@ -111,14 +111,14 @@ export const ShippingProductPicker: React.FC<ShippingProductPickerProps> = ({
             className="w-11 h-11 object-contain p-0.5 rounded-lg border border-slate-200 shrink-0 bg-white"
           />
         ) : (
-          <div className="w-11 h-11 rounded-lg bg-primary-tint text-primary flex items-center justify-center shrink-0">
+          <div className="w-11 h-11 rounded-lg bg-primary-tint text-primary-dark flex items-center justify-center shrink-0">
             <Package className="w-5 h-5" />
           </div>
         )}
         <div className="min-w-0 flex-1">
           <span className="text-xs font-bold text-slate-900 block truncate" title={selectedProduct.name}>{selectedProduct.name}</span>
           <span className="text-[11px] text-slate-500 block">
-            Base Cost: <strong className="text-primary font-mono font-bold">${selectedProduct.cost.toFixed(2)} USD</strong>
+            Base Cost: <strong className="text-primary-dark font-mono font-bold">${selectedProduct.cost.toFixed(2)} USD</strong>
           </span>
         </div>
       </div>

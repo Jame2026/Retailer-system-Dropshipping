@@ -19,7 +19,7 @@ export const SourcingHistoryList: React.FC<SourcingHistoryListProps> = ({ reques
     }
     if (s === 'SOURCING') {
       return (
-        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary-tint text-primary border border-primary/25 flex items-center gap-1">
+        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary-tint text-primary-dark border border-primary/25 flex items-center gap-1">
           <Factory className="w-3 h-3" /> Factory Negotiation
         </span>
       );
@@ -80,7 +80,7 @@ export const SourcingHistoryList: React.FC<SourcingHistoryListProps> = ({ reques
         return (
           <div
             key={req.id}
-            className="p-4 rounded-2xl border border-slate-200 bg-white hover:border-teal-300 hover:shadow-xs transition-all space-y-3"
+            className="p-4 rounded-2xl border border-slate-200 bg-white hover:border-primary/50 hover:shadow-xs transition-all space-y-3"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0 flex-1">
@@ -92,7 +92,7 @@ export const SourcingHistoryList: React.FC<SourcingHistoryListProps> = ({ reques
                   {(req.status === 'SOURCED' || req.status === 'SUCCESS') && (
                     <NavLink
                       to={`/admin/catalog?newSku=${req.suggestedSku || req.id}&name=${encodeURIComponent(title)}&cost=${req.targetPrice || 5}&image=${encodeURIComponent(req.productImage || '')}`}
-                      className="inline-flex items-center gap-1 text-[10px] font-bold text-teal-700 hover:text-teal-900 bg-teal-50 px-2 py-0.5 rounded-full border border-teal-200 transition-colors"
+                      className="inline-flex items-center gap-1 text-[10px] font-bold text-primary-dark hover:text-primary-dark bg-primary-tint px-2 py-0.5 rounded-full border border-primary/25 transition-colors"
                     >
                       Add to Store <ArrowRight className="w-2.5 h-2.5" />
                     </NavLink>
@@ -112,7 +112,7 @@ export const SourcingHistoryList: React.FC<SourcingHistoryListProps> = ({ reques
                     href={req.productUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-teal-600 hover:underline truncate max-w-xs font-mono text-[11px] flex items-center gap-1"
+                    className="text-primary-dark hover:underline truncate max-w-xs font-mono text-[11px] flex items-center gap-1"
                   >
                     <span>{req.productUrl}</span>
                     <ExternalLink className="w-3 h-3 shrink-0" />

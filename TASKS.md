@@ -490,3 +490,9 @@ Status key: `[ ]` to do · `[~]` in progress · `[x]` done · `[!]` blocked
     rings are gone; the emblem is the monogram on a rounded square tile (viewBox 100 × 100), measured on the
     1254 px file (stem 56, spacing 200, serif 145 × 13, bar 13, cap 357 px). Seasons recolour the tile
     and add the corner mark. favicon.svg regenerated.
+
+- [x] **DS-58 Admin portal uses the store's look** · Small · 0.5d
+  - Why: the admin portal was still teal and cool grey while the store is gold, warm black and cream.
+  - Done when: every admin page, the admin sign-in and the dashboard charts use the store palette; text on gold stays dark; checks pass.
+  - Done (2026-12-18): `theme-store` is set on <html> in `client/index.html` for the whole app; the per-route toggle (`src/theme/storefrontTheme.ts`) and its test were removed, replaced by `client/tests/appTheme.test.ts`. 301 hard-coded teal classes in admin components became theme tokens; gold text on white became `text-primary-dark` for contrast; six white-on-gold buttons and tabs now use `text-on-primary`; dashboard charts and the Processing status use gold, dark amber and warm black (green, amber and red kept for delivered, hold and problems). Checked at 1440 and 390 px.
+  - Update (2026-12-18): admin top bar and sidebar now use the footer brown (bg-deep) with gold, active page as a gold pill.

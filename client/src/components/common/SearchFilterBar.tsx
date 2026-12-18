@@ -52,7 +52,7 @@ export const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
         <Button
           type="submit"
           variant="primary"
-          className="bg-teal-700 hover:bg-teal-800 text-white font-semibold px-5 h-11"
+          className="bg-primary hover:bg-primary-hover text-on-primary font-semibold px-5 h-11"
         >
           Search
         </Button>
@@ -75,7 +75,7 @@ export const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
             <select
               value={selectedCategory || ''}
               onChange={(e) => onCategoryChange(e.target.value)}
-              className="bg-white border border-slate-300 rounded-lg px-2.5 py-2 text-slate-800 focus:outline-none focus:border-teal-600 h-11 font-medium text-xs max-w-[190px]"
+              className="bg-white border border-slate-300 rounded-lg px-2.5 py-2 text-slate-800 focus:outline-none focus:border-primary h-11 font-medium text-xs max-w-[190px]"
               aria-label="Filter products by category"
             >
               <option value="">All Categories</option>
@@ -94,7 +94,7 @@ export const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
             <select
               value={pageSize}
               onChange={(e) => onPageSizeChange(Number(e.target.value))}
-              className="bg-white border border-slate-300 rounded-lg px-2.5 py-2 text-slate-800 focus:outline-none focus:border-teal-600 h-11 font-medium text-xs"
+              className="bg-white border border-slate-300 rounded-lg px-2.5 py-2 text-slate-800 focus:outline-none focus:border-primary h-11 font-medium text-xs"
             >
               {pageSizeOptions.map((opt) => (
                 <option key={opt} value={opt}>

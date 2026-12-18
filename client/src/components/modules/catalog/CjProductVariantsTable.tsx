@@ -22,7 +22,7 @@ export const CjProductVariantsTable: React.FC<CjProductVariantsTableProps> = ({
   return (
     <div className="space-y-2">
       <h5 className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-        <Layers className="w-3.5 h-3.5 text-teal-600" />
+        <Layers className="w-3.5 h-3.5 text-primary-dark" />
         Available Factory Variants ({variants.length})
       </h5>
       <div className="border border-slate-200 rounded-xl overflow-hidden max-h-52 overflow-y-auto">
@@ -62,7 +62,7 @@ export const CjProductVariantsTable: React.FC<CjProductVariantsTableProps> = ({
                         <button
                           type="button"
                           onClick={() => onCopySku(sku, v.vid)}
-                          className="p-1 rounded hover:bg-slate-200/70 text-slate-400 hover:text-teal-700 transition-colors"
+                          className="p-1 rounded hover:bg-slate-200/70 text-slate-400 hover:text-primary-dark transition-colors"
                           title={`Copy SKU: ${sku}`}
                           aria-label={`Copy SKU: ${sku}`}
                         >
@@ -75,7 +75,7 @@ export const CjProductVariantsTable: React.FC<CjProductVariantsTableProps> = ({
                       )}
                     </div>
                   </td>
-                  <td className="px-3 py-2 font-mono font-bold text-teal-700 text-right">
+                  <td className="px-3 py-2 font-mono font-bold text-primary-dark text-right">
                     {formatCurrency(v.variantPrice || basePrice)}
                   </td>
                   <td className="px-3 py-2 font-mono text-right text-slate-600">

@@ -18,11 +18,11 @@ export const ProfileAvatarUploader: React.FC<ProfileAvatarUploaderProps> = ({
 
   return (
     <div className="relative group w-24 h-24 sm:w-28 sm:h-28 shrink-0">
-      <div className="w-full h-full rounded-2xl overflow-hidden ring-4 ring-white shadow-md bg-gradient-to-br from-teal-50 via-emerald-50 to-teal-100/80 border border-teal-200/80 flex items-center justify-center">
+      <div className="w-full h-full rounded-2xl overflow-hidden ring-4 ring-white shadow-md bg-gradient-to-br from-primary-tint via-emerald-50 to-primary-tint/80 border border-primary/25/80 flex items-center justify-center">
         {avatarUrl ? (
           <img src={avatarUrl} alt={displayName} className="w-full h-full object-cover" />
         ) : (
-          <span className="text-3xl sm:text-4xl font-extrabold text-teal-700">
+          <span className="text-3xl sm:text-4xl font-extrabold text-primary-dark">
             {displayName[0]?.toUpperCase() || 'A'}
           </span>
         )}
@@ -33,7 +33,7 @@ export const ProfileAvatarUploader: React.FC<ProfileAvatarUploaderProps> = ({
         onClick={() => fileInputRef.current?.click()}
         disabled={uploading}
         title="Upload a new photo"
-        className="absolute inset-0 rounded-2xl bg-teal-950/40 opacity-0 group-hover:opacity-100 focus:opacity-100 flex flex-col items-center justify-center gap-1 transition-opacity disabled:cursor-wait"
+        className="absolute inset-0 rounded-2xl bg-deep/45 opacity-0 group-hover:opacity-100 focus:opacity-100 flex flex-col items-center justify-center gap-1 transition-opacity disabled:cursor-wait"
       >
         {uploading ? (
           <Loader2 className="w-6 h-6 text-white animate-spin" />

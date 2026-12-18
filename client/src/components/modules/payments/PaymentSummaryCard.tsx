@@ -59,7 +59,7 @@ export const PaymentSummaryCard: React.FC<PaymentSummaryCardProps> = ({ detail }
             href={`https://dashboard.stripe.com/payments/${stripe.paymentIntentId}`}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1 text-[11px] font-mono text-primary hover:underline"
+            className="inline-flex items-center gap-1 text-[11px] font-mono text-primary-dark hover:underline"
           >
             {stripe.paymentIntentId} <ExternalLink className="w-3 h-3" aria-hidden="true" />
           </a>

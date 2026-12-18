@@ -75,7 +75,7 @@ export const BlogEditorPage: React.FC = () => {
   const actions = (
     <>
       {status === 'PUBLISHED' && (
-        <a href={storefrontHref(`/blog/${savedSlug}`)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
+        <a href={storefrontHref(`/blog/${savedSlug}`)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary-dark hover:underline">
           View live <ExternalLink className="h-4 w-4" />
         </a>
       )}

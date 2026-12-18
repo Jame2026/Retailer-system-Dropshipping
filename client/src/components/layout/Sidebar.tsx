@@ -64,8 +64,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen = false, onClose })
               className={({ isActive }) =>
                 `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-all duration-150 ${
                   isActive
-                    ? 'bg-primary-tint text-primary border border-primary/20 font-bold shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-transparent font-medium'
+                    ? 'bg-primary text-on-primary border border-primary font-bold shadow-sm'
+                    : 'text-white/70 hover:text-primary hover:bg-white/5 border border-transparent font-medium'
                 }`
               }
             >
@@ -76,7 +76,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen = false, onClose })
         })}
       </nav>
 
-      <div className="pt-4 pb-2 px-2 text-xs text-slate-500 space-y-2 border-t border-slate-200">
+      <div className="pt-4 pb-2 px-2 text-xs text-white/55 space-y-2 border-t border-white/10">
         <NavLink
           to="/admin/settings#automation"
           onClick={onClose}
@@ -114,7 +114,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ mobileOpen = false, onClose })
         />
       )}
       <aside
-        className={`fixed left-0 top-16 bottom-0 w-56 bg-white border-r border-slate-200 flex flex-col justify-between p-4 z-30 select-none transition-transform duration-200 ${
+        className={`fixed left-0 top-16 bottom-0 w-56 bg-deep border-r border-white/10 flex flex-col justify-between p-4 z-30 select-none transition-transform duration-200 ${
           mobileOpen ? 'translate-x-0 shadow-xl' : '-translate-x-full md:translate-x-0'
         }`}
       >

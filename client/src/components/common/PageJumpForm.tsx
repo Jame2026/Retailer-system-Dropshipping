@@ -39,7 +39,7 @@ export const PageJumpForm: React.FC<PageJumpFormProps> = ({
         max={totalPages}
         value={jumpInput}
         onChange={(e) => setJumpInput(e.target.value)}
-        className="w-12 px-1.5 py-1 text-center bg-white border border-slate-300 rounded-lg text-slate-900 font-mono text-xs focus:outline-none focus:border-teal-600 h-8"
+        className="w-12 px-1.5 py-1 text-center bg-white border border-slate-300 rounded-lg text-slate-900 font-mono text-xs focus:outline-none focus:border-primary h-8"
         aria-label="Target page"
       />
       <span className="text-slate-400">/ {totalPages}</span>

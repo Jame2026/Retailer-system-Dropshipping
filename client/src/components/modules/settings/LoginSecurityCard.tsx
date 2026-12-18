@@ -29,13 +29,13 @@ export const LoginSecurityCard: React.FC<LoginSecurityCardProps> = ({
     <Card className="space-y-4">
       <div className="flex items-center justify-between pb-2 border-b border-slate-200">
         <div className="flex items-center gap-2.5">
-          <ShieldCheck className="w-5 h-5 text-teal-600" />
+          <ShieldCheck className="w-5 h-5 text-primary-dark" />
           <div>
             <h3 className="text-sm font-bold text-slate-900">Login Security & Rate Limits</h3>
             <p className="text-xs text-slate-500">Protection against brute-force and credential attacks</p>
           </div>
         </div>
-        <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-teal-50 text-teal-700 border border-teal-200">
+        <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-primary-tint text-primary-dark border border-primary/25">
           Enforced
         </span>
       </div>
@@ -58,7 +58,7 @@ export const LoginSecurityCard: React.FC<LoginSecurityCardProps> = ({
               checked={securityForm['auth.requireOtp']}
               disabled={!isSuperadmin}
               onChange={(e) => setField('auth.requireOtp', e.target.checked)}
-              className="w-4 h-4 accent-teal-500 disabled:opacity-40"
+              className="w-4 h-4 accent-primary-dark disabled:opacity-40"
             />
           </label>
 

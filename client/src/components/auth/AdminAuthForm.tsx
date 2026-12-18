@@ -44,7 +44,7 @@ export const AdminAuthForm: React.FC<AdminAuthFormProps> = ({
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="admin@retailer-system.com"
-            className="w-full bg-slate-50 border border-slate-300 rounded-xl pl-10 pr-4 py-3 text-xs text-slate-900 focus:outline-none focus:border-teal-600 focus:bg-white focus:ring-2 focus:ring-teal-100 transition-all font-medium"
+            className="w-full bg-slate-50 border border-slate-300 rounded-xl pl-10 pr-4 py-3 text-xs text-slate-900 focus:outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20 transition-all font-medium"
           />
         </div>
       </div>
@@ -61,7 +61,7 @@ export const AdminAuthForm: React.FC<AdminAuthFormProps> = ({
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="••••••••"
-            className="w-full bg-slate-50 border border-slate-300 rounded-xl pl-10 pr-11 py-3 text-xs text-slate-900 focus:outline-none focus:border-teal-600 focus:bg-white focus:ring-2 focus:ring-teal-100 transition-all font-medium"
+            className="w-full bg-slate-50 border border-slate-300 rounded-xl pl-10 pr-11 py-3 text-xs text-slate-900 focus:outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20 transition-all font-medium"
           />
           <button
             type="button"
@@ -77,7 +77,7 @@ export const AdminAuthForm: React.FC<AdminAuthFormProps> = ({
       <button
         type="submit"
         disabled={isLoading}
-        className="w-full py-3.5 px-4 bg-teal-600 hover:bg-teal-500 text-white font-extrabold text-xs uppercase tracking-wider rounded-xl transition-all shadow-md flex items-center justify-center gap-2 hover:scale-[1.01] active:scale-[0.99] disabled:opacity-50 mt-6"
+        className="w-full py-3.5 px-4 bg-primary hover:bg-primary-hover text-on-primary font-extrabold text-xs uppercase tracking-wider rounded-xl transition-all shadow-md flex items-center justify-center gap-2 hover:scale-[1.01] active:scale-[0.99] disabled:opacity-50 mt-6"
       >
         {isLoading ? (
           <span>Signing in...</span>

@@ -43,7 +43,7 @@ export const ApiCredentialsCards: React.FC<ApiCredentialsCardsProps> = ({
       <Card className="space-y-4">
         <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
           <div className="flex items-center gap-2">
-            <div className="p-1.5 rounded-lg bg-primary-tint"><Key className="w-4 h-4 text-primary" /></div>
+            <div className="p-1.5 rounded-lg bg-primary-tint"><Key className="w-4 h-4 text-primary-dark" /></div>
             <div>
               <h3 className="text-sm font-bold text-slate-900">CJ Dropshipping</h3>
               <p className="text-[11px] text-slate-500">Primary fulfillment supplier</p>
@@ -51,7 +51,7 @@ export const ApiCredentialsCards: React.FC<ApiCredentialsCardsProps> = ({
           </div>
           <div className="flex items-center gap-2">
             <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
-              cjKeyConfigured ? 'bg-primary-tint text-primary border-primary/25' : 'bg-amber-50 text-amber-800 border-amber-200'
+              cjKeyConfigured ? 'bg-primary-tint text-primary-dark border-primary/25' : 'bg-amber-50 text-amber-800 border-amber-200'
             }`}>
               {cjKeyConfigured ? `Saved (${cjKeyMasked || 'masked'})` : 'Not Set'}
             </span>

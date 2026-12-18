@@ -1,8 +1,10 @@
 import React, { ReactNode } from 'react';
-import { Sidebar } from './Sidebar.js';
-import { Header } from './Header.js';
-import { useLayoutContext } from './AdminLayout.js';
 
+/**
+ * Page title row and content for admin pages. Every admin route renders inside AdminLayout,
+ * which already draws the header and sidebar, so this never draws them itself (a fallback that
+ * did showed a second header after Vite hot reloads swapped the layout context).
+ */
 export interface PageContainerProps {
   children: ReactNode;
   title: string;
@@ -16,9 +18,7 @@ export const PageContainer: React.FC<PageContainerProps> = ({
   subtitle,
   action,
 }) => {
-  const { isInsideAdminLayout } = useLayoutContext();
-
-  const content = (
+  return (
     <main className="flex-1 p-4 sm:p-6 md:p-8 max-w-7xl w-full mx-auto space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
         <div>
@@ -30,21 +30,5 @@ export const PageContainer: React.FC<PageContainerProps> = ({
 
       {children}
     </main>
-  );
-
-  // When inside the persistent AdminLayout, preserve the already-mounted master layout!
-  if (isInsideAdminLayout) {
-    return content;
-  }
-
-  // Standalone fallback
-  return (
-    <div className="min-h-screen bg-[#F8FAFC] flex">
-      <Sidebar />
-      <div className="flex-1 md:ml-56 flex flex-col min-w-0">
-        <Header />
-        {content}
-      </div>
-    </div>
   );
 };

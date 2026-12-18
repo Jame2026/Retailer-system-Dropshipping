@@ -75,7 +75,7 @@ export const TrendProductCard: React.FC<{ item: EuropeTrendingItem }> = ({ item 
             type="button"
             onClick={() => setQuickViewOpen(true)}
             aria-label={`Choose options for ${item.title}`}
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-ink text-on-primary transition-colors hover:bg-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-ink text-white transition-colors hover:bg-primary hover:text-on-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
           >
             <ShoppingCart className="h-4 w-4" aria-hidden="true" />
           </button>

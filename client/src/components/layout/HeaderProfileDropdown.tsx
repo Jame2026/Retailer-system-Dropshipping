@@ -61,7 +61,7 @@ export const HeaderProfileDropdown: React.FC<HeaderProfileDropdownProps> = ({
           </p>
           <p
             className={
-              profile?.twoFactorEnabled ? 'text-teal-600 font-bold' : 'text-amber-600 font-bold'
+              profile?.twoFactorEnabled ? 'text-primary-dark font-bold' : 'text-amber-600 font-bold'
             }
           >
             {profile == null ? '…' : profile.twoFactorEnabled ? 'Enabled' : 'Not set up'}

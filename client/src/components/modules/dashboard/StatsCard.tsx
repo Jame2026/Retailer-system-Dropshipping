@@ -26,7 +26,7 @@ export const StatsCard: React.FC<StatsCardProps> = ({
   subtitle,
 }) => {
   return (
-    <Card hoverEffect className="relative overflow-hidden group border-slate-200/80 hover:border-teal-400 hover:shadow-md transition-all">
+    <Card hoverEffect className="relative overflow-hidden group border-slate-200/80 hover:border-primary/50 hover:shadow-md transition-all">
       <div className="flex items-start justify-between">
         <div>
           <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">{title}</p>
@@ -39,7 +39,7 @@ export const StatsCard: React.FC<StatsCardProps> = ({
           </h3>
           {subtitle && <p className="text-xs text-slate-400 mt-1 font-medium">{subtitle}</p>}
         </div>
-        <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-teal-600 group-hover:scale-110 group-hover:bg-teal-50 group-hover:text-teal-700 transition-all duration-200 shadow-xs">
+        <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-primary-dark group-hover:scale-110 group-hover:bg-primary-tint group-hover:text-primary-dark transition-all duration-200 shadow-xs">
           {icon}
         </div>
       </div>
@@ -47,7 +47,7 @@ export const StatsCard: React.FC<StatsCardProps> = ({
       {change && (
         <div className="mt-3.5 flex items-center gap-1.5 text-xs font-semibold">
           <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${
-            isPositive ? 'bg-teal-50 text-teal-700 border border-teal-200' : 'bg-rose-50 text-rose-700 border border-rose-200'
+            isPositive ? 'bg-primary-tint text-primary-dark border border-primary/25' : 'bg-rose-50 text-rose-700 border border-rose-200'
           }`}>
             {isPositive ? '↑' : '↓'} {change}
           </span>

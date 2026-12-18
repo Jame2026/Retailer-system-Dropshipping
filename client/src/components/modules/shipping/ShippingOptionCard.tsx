@@ -10,13 +10,13 @@ interface ShippingOptionCardProps {
 
 export const ShippingOptionCard: React.FC<ShippingOptionCardProps> = ({ rate, isSelected, onSelect }) => {
   const getCategoryIcon = () => {
-    if (rate.carrierCategory === 'express') return <Plane className="w-3.5 h-3.5 text-primary" />;
+    if (rate.carrierCategory === 'express') return <Plane className="w-3.5 h-3.5 text-primary-dark" />;
     if (rate.carrierCategory === 'postal') return <Mail className="w-3.5 h-3.5 text-amber-600" />;
-    return <Truck className="w-3.5 h-3.5 text-primary" />;
+    return <Truck className="w-3.5 h-3.5 text-primary-dark" />;
   };
 
   const getTagBadge = () => {
-    if (rate.isBestValue) return <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-primary-tint text-primary border border-primary/25">Best Value</span>;
+    if (rate.isBestValue) return <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-primary-tint text-primary-dark border border-primary/25">Best Value</span>;
     if (rate.isFastest) return <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200">Fastest</span>;
     if (rate.carrierTag) return <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">{rate.carrierTag}</span>;
     return null;
@@ -44,7 +44,7 @@ export const ShippingOptionCard: React.FC<ShippingOptionCardProps> = ({ rate, is
             <span>Delivery: <strong className="text-slate-900 font-bold">{rate.logisticAging} days</strong></span>
           </div>
           <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
-            <ShieldCheck className="w-3.5 h-3.5 text-primary shrink-0" />
+            <ShieldCheck className="w-3.5 h-3.5 text-primary-dark shrink-0" />
             <span>Door-to-door tracking included</span>
           </div>
         </div>
@@ -53,7 +53,7 @@ export const ShippingOptionCard: React.FC<ShippingOptionCardProps> = ({ rate, is
       <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
         <div>
           <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400 block">Supplier Freight</span>
-          <span className="text-sm font-extrabold text-primary font-mono">${rate.totalFee.toFixed(2)} USD</span>
+          <span className="text-sm font-extrabold text-primary-dark font-mono">${rate.totalFee.toFixed(2)} USD</span>
         </div>
         <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs transition-colors ${isSelected ? 'bg-primary text-on-primary' : 'border border-slate-300 text-transparent'}`}>
           <Check className="w-3.5 h-3.5" />

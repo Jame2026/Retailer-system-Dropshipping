@@ -65,7 +65,7 @@ export const CjProductDetailDialog: React.FC<CjProductDetailDialogProps> = ({
       <button
         type="button"
         onClick={() => handleCopySku(mainSku, 'header')}
-        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-medium bg-slate-100 hover:bg-teal-50 text-slate-600 hover:text-teal-700 border border-slate-200 transition-colors"
+        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-medium bg-slate-100 hover:bg-primary-tint text-slate-600 hover:text-primary-dark border border-slate-200 transition-colors"
         title="Copy SKU"
         aria-label="Copy SKU"
       >
@@ -120,8 +120,8 @@ export const CjProductDetailDialog: React.FC<CjProductDetailDialogProps> = ({
                       onClick={() => setSelectedImage(imgUrl)}
                       className={`w-14 h-14 rounded-lg border overflow-hidden shrink-0 transition-all ${
                         activeImage === imgUrl
-                          ? 'border-teal-600 ring-2 ring-teal-600/20'
-                          : 'border-slate-200 hover:border-teal-400'
+                          ? 'border-primary ring-2 ring-primary/20'
+                          : 'border-slate-200 hover:border-primary/50'
                       }`}
                     >
                       <img

@@ -26,7 +26,7 @@ export const CatalogCountBanner: React.FC<CatalogCountBannerProps> = ({
           <span>0 products found</span>
         )}
       </div>
-      <div className="text-teal-700 font-medium">
+      <div className="text-primary-dark font-medium">
         <span>Page {page} of {totalPages}</span>
       </div>
     </div>

@@ -123,7 +123,7 @@ export const DashboardPage: React.FC = () => {
             type="button"
             onClick={() => refresh()}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:border-primary hover:text-primary text-xs font-semibold text-slate-700 transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:border-primary hover:text-primary-dark text-xs font-semibold text-slate-700 transition-colors"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} /> Refresh
           </button>

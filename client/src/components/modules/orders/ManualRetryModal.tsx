@@ -41,13 +41,13 @@ export const ManualRetryModal: React.FC<ManualRetryModalProps> = ({
       id: 'RELEASE_NOW' as ActionType, title: 'Ship Now (Skip Hold)', icon: Zap, btnText: 'Ship to Factory Now',
       desc: 'Bypass remaining safety hold time and submit directly to supplier factory.',
       variant: 'primary' as const, isRecommended: orderStatus === 'PENDING_HOLD',
-      border: 'border-primary bg-primary-tint', iconColor: 'text-primary bg-white border border-primary/25',
+      border: 'border-primary bg-primary-tint', iconColor: 'text-primary-dark bg-white border border-primary/25',
     },
     {
       id: 'RETRY_DISPATCH' as ActionType, title: 'Retry Factory Dispatch', icon: RotateCcw, btnText: 'Retry Factory Dispatch',
       desc: 'Re-send order to factory after topping up wallet or resolving transient error.',
       variant: 'primary' as const, isRecommended: orderStatus === 'FAILED_BILLING' || orderStatus === 'MANUAL_REVIEW',
-      border: 'border-primary bg-primary-tint', iconColor: 'text-primary bg-white border border-primary/25',
+      border: 'border-primary bg-primary-tint', iconColor: 'text-primary-dark bg-white border border-primary/25',
     },
     {
       id: 'SET_MANUAL_REVIEW' as ActionType, title: 'Pause for Manual Review', icon: AlertTriangle, btnText: 'Put on Manual Review',
@@ -121,7 +121,7 @@ export const ManualRetryModal: React.FC<ManualRetryModalProps> = ({
                       <div className="flex items-center gap-2">
                         <span className="text-xs font-bold text-slate-900">{act.title}</span>
                         {act.isRecommended && (
-                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-primary-tint text-primary border border-primary/25">
+                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-primary-tint text-primary-dark border border-primary/25">
                             Recommended
                           </span>
                         )}

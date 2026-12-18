@@ -177,7 +177,7 @@ export const CatalogPage: React.FC = () => {
                 <button
                   key={tab.id} type="button" onClick={() => { setActiveFilter(tab.id as any); setPage(1); }}
                   className={`px-2.5 py-1 text-xs rounded-lg font-semibold transition-all ${
-                    activeFilter === tab.id ? 'bg-white text-primary shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                    activeFilter === tab.id ? 'bg-white text-primary-dark shadow-sm' : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
                   {tab.label}
@@ -185,7 +185,7 @@ export const CatalogPage: React.FC = () => {
               ))}
             </div>
 
-            <Button variant="ghost" size="sm" onClick={() => { void refresh(); }} title="Refresh catalog" className="p-1.5 text-slate-500 hover:text-primary">
+            <Button variant="ghost" size="sm" onClick={() => { void refresh(); }} title="Refresh catalog" className="p-1.5 text-slate-500 hover:text-primary-dark">
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             </Button>
           </div>

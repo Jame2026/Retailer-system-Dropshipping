@@ -48,7 +48,7 @@ export const DisputeCard: React.FC<DisputeCardProps> = ({ status, reason, opened
           href={`https://dashboard.stripe.com/payments/${paymentIntentId}`}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline"
+          className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary-dark hover:underline"
         >
           Open in Stripe <ExternalLink className="w-3 h-3" aria-hidden="true" />
         </a>

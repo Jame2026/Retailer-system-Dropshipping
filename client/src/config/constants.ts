@@ -22,9 +22,9 @@ export const ORDER_STATUS_CONFIG: Record<
   },
   PROCESSING: {
     label: 'Processing',
-    color: 'text-[#0E8478]',
-    bg: 'bg-[#f0faf9]',
-    border: 'border-[#0E8478]/30',
+    color: 'text-primary-dark',
+    bg: 'bg-primary-tint',
+    border: 'border-primary/30',
   },
   DISPATCHED_TO_SUPPLIER: {
     label: 'Sent to Supplier',

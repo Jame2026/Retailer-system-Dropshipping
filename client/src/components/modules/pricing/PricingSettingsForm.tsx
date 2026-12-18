@@ -38,7 +38,7 @@ export const PricingSettingsForm: React.FC<PricingSettingsFormProps> = ({
   return (
     <Card className="space-y-4 p-5">
       <div className="flex items-center gap-2 pb-2 border-b border-slate-100">
-        <Settings2 className="w-4 h-4 text-teal-600" />
+        <Settings2 className="w-4 h-4 text-primary-dark" />
         <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wide">
           Global Pricing Configuration
         </h3>
@@ -82,7 +82,7 @@ export const PricingSettingsForm: React.FC<PricingSettingsFormProps> = ({
               type="checkbox"
               checked={charmPricing}
               onChange={(e) => onCharmPricingChange(e.target.checked)}
-              className="w-4 h-4 mt-0.5 rounded text-teal-600 focus:ring-teal-500 bg-white border-slate-300"
+              className="w-4 h-4 mt-0.5 rounded text-primary-dark focus:ring-primary bg-white border-slate-300"
             />
             <div>
               <span className="text-xs font-bold text-slate-800 block">Charm Pricing (.99 endings)</span>
@@ -97,7 +97,7 @@ export const PricingSettingsForm: React.FC<PricingSettingsFormProps> = ({
               type="checkbox"
               checked={applyToExisting}
               onChange={(e) => onApplyToExistingChange(e.target.checked)}
-              className="w-4 h-4 mt-0.5 rounded text-teal-600 focus:ring-teal-500 bg-white border-slate-300"
+              className="w-4 h-4 mt-0.5 rounded text-primary-dark focus:ring-primary bg-white border-slate-300"
             />
             <div>
               <span className="text-xs font-bold text-slate-800 block">

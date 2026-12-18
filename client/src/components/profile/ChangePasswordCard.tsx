@@ -46,7 +46,7 @@ export const ChangePasswordCard: React.FC = () => {
     <Card className="space-y-4 border-slate-200 shadow-sm">
       <div className="flex items-center justify-between pb-3 border-b border-slate-100">
         <div className="flex items-center gap-2">
-          <div className="p-2 rounded-xl bg-teal-50 text-teal-600">
+          <div className="p-2 rounded-xl bg-primary-tint text-primary-dark">
             <Lock className="w-5 h-5" />
           </div>
           <div>
@@ -70,7 +70,7 @@ export const ChangePasswordCard: React.FC = () => {
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
               placeholder="••••••••••••"
-              className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all pr-10"
+              className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all pr-10"
             />
             <button
               type="button"
@@ -92,7 +92,7 @@ export const ChangePasswordCard: React.FC = () => {
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder="••••••••••••"
-              className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all pr-10"
+              className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all pr-10"
             />
             <button
               type="button"
@@ -113,22 +113,22 @@ export const ChangePasswordCard: React.FC = () => {
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
             placeholder="••••••••••••"
-            className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all"
+            className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
           />
         </div>
 
         {newPassword && (
           <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1 text-[11px]">
-            <div className={`flex items-center gap-1.5 ${hasLength ? 'text-teal-600 font-semibold' : 'text-slate-400'}`}>
+            <div className={`flex items-center gap-1.5 ${hasLength ? 'text-primary-dark font-semibold' : 'text-slate-400'}`}>
               {hasLength ? <Check className="w-3.5 h-3.5" /> : <X className="w-3.5 h-3.5" />}
               At least 8 characters
             </div>
-            <div className={`flex items-center gap-1.5 ${hasLetterAndNum ? 'text-teal-600 font-semibold' : 'text-slate-400'}`}>
+            <div className={`flex items-center gap-1.5 ${hasLetterAndNum ? 'text-primary-dark font-semibold' : 'text-slate-400'}`}>
               {hasLetterAndNum ? <Check className="w-3.5 h-3.5" /> : <X className="w-3.5 h-3.5" />}
               Contains letters and numbers
             </div>
             {confirmPassword && (
-              <div className={`flex items-center gap-1.5 ${matches ? 'text-teal-600 font-semibold' : 'text-rose-500'}`}>
+              <div className={`flex items-center gap-1.5 ${matches ? 'text-primary-dark font-semibold' : 'text-rose-500'}`}>
                 {matches ? <Check className="w-3.5 h-3.5" /> : <X className="w-3.5 h-3.5" />}
                 {matches ? 'Passwords match' : 'Passwords do not match'}
               </div>

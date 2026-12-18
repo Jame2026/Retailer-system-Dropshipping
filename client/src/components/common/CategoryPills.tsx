@@ -36,7 +36,7 @@ export const CategoryPills: React.FC<CategoryPillsProps> = ({
         aria-selected={selectedCategory === ''}
         className={`px-3 py-1.5 rounded-full font-medium transition-all whitespace-nowrap shrink-0 ${
           selectedCategory === ''
-            ? 'bg-teal-700 text-white shadow-sm font-semibold'
+            ? 'bg-primary text-on-primary shadow-sm font-semibold'
             : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
         }`}
       >
@@ -53,7 +53,7 @@ export const CategoryPills: React.FC<CategoryPillsProps> = ({
             aria-selected={isSelected}
             className={`px-3 py-1.5 rounded-full font-medium transition-all whitespace-nowrap shrink-0 ${
               isSelected
-                ? 'bg-teal-700 text-white shadow-sm font-semibold'
+                ? 'bg-primary text-on-primary shadow-sm font-semibold'
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
             }`}
           >

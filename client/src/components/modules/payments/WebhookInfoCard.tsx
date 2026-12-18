@@ -70,7 +70,7 @@ export const WebhookInfoCard: React.FC<WebhookInfoCardProps> = ({ webhook }) => 
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-600 pt-1 border-t border-slate-100">
         <span>
           Signing secret:{' '}
-          <span className={webhook.signingSecretSet ? 'font-bold text-teal-700' : 'font-bold text-amber-700'}>
+          <span className={webhook.signingSecretSet ? 'font-bold text-primary-dark' : 'font-bold text-amber-700'}>
             {webhook.signingSecretSet ? `set (${webhook.signingSecretSource})` : 'not set'}
           </span>
         </span>

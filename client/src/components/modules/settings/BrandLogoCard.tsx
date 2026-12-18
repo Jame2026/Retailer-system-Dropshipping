@@ -41,7 +41,7 @@ export const BrandLogoCard: React.FC = () => {
   return (
     <Card className="space-y-5">
       <div className="flex items-center gap-2 border-b border-slate-100 pb-2">
-        <Palette className="h-5 w-5 text-primary" aria-hidden="true" />
+        <Palette className="h-5 w-5 text-primary-dark" aria-hidden="true" />
         <h3 className="text-sm font-bold text-slate-900">Logo &amp; season</h3>
       </div>
 

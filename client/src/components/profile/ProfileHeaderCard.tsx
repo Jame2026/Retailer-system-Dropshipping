@@ -36,7 +36,7 @@ export const ProfileHeaderCard: React.FC<ProfileHeaderCardProps> = ({
   const twoFactorOn = profile?.twoFactorEnabled ?? false;
 
   const roleBadge = displayRole === 'superadmin'
-    ? 'bg-primary-tint text-primary border-primary/25'
+    ? 'bg-primary-tint text-primary-dark border-primary/25'
     : 'bg-slate-100 text-slate-700 border-slate-200';
 
   const handleFilePicked = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -81,11 +81,11 @@ export const ProfileHeaderCard: React.FC<ProfileHeaderCardProps> = ({
   return (
     <>
       <Card className="p-0 overflow-hidden border-slate-200 shadow-sm">
-        <div className="h-28 sm:h-32 bg-gradient-to-r from-slate-100 via-teal-50/70 to-emerald-50/80 border-b border-slate-200/80 relative overflow-hidden">
-          <div className="absolute -top-10 -right-10 w-48 h-48 rounded-full bg-teal-200/30 blur-2xl pointer-events-none" />
+        <div className="h-28 sm:h-32 bg-gradient-to-r from-slate-100 via-primary-tint/70 to-emerald-50/80 border-b border-slate-200/80 relative overflow-hidden">
+          <div className="absolute -top-10 -right-10 w-48 h-48 rounded-full bg-primary/20 blur-2xl pointer-events-none" />
           <div className="absolute -bottom-8 -left-8 w-40 h-40 rounded-full bg-emerald-100/40 blur-2xl pointer-events-none" />
           <div className="absolute top-3 right-4">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/95 text-teal-800 shadow-xs border border-teal-200/70 backdrop-blur-sm">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/95 text-primary-dark shadow-xs border border-primary/25/70 backdrop-blur-sm">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" /> Active Admin
             </span>
           </div>
@@ -120,19 +120,19 @@ export const ProfileHeaderCard: React.FC<ProfileHeaderCardProps> = ({
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-6">
             <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
               <p className="text-[11px] text-slate-500 flex items-center gap-1.5 mb-1 font-medium">
-                {twoFactorOn ? <ShieldCheck className="w-3.5 h-3.5 text-teal-600" /> : <ShieldAlert className="w-3.5 h-3.5 text-amber-500" />}
+                {twoFactorOn ? <ShieldCheck className="w-3.5 h-3.5 text-primary-dark" /> : <ShieldAlert className="w-3.5 h-3.5 text-amber-500" />}
                 Two-Factor Security
               </p>
-              <p className={`text-xs font-bold ${twoFactorOn ? 'text-teal-700' : 'text-amber-700'}`}>{profile == null ? '…' : twoFactorOn ? 'Enabled & Active' : 'Not Configured'}</p>
+              <p className={`text-xs font-bold ${twoFactorOn ? 'text-primary-dark' : 'text-amber-700'}`}>{profile == null ? '…' : twoFactorOn ? 'Enabled & Active' : 'Not Configured'}</p>
             </div>
 
             <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-              <p className="text-[11px] text-slate-500 flex items-center gap-1.5 mb-1 font-medium"><Clock className="w-3.5 h-3.5 text-primary" /> Last Sign-in</p>
+              <p className="text-[11px] text-slate-500 flex items-center gap-1.5 mb-1 font-medium"><Clock className="w-3.5 h-3.5 text-primary-dark" /> Last Sign-in</p>
               <p className="text-xs font-bold text-slate-800">{profile?.lastLoginAt ? new Date(profile.lastLoginAt).toLocaleString() : 'Current Session'}</p>
             </div>
 
             <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-              <p className="text-[11px] text-slate-500 flex items-center gap-1.5 mb-1 font-medium"><Mail className="w-3.5 h-3.5 text-teal-600" /> Email Identity</p>
+              <p className="text-[11px] text-slate-500 flex items-center gap-1.5 mb-1 font-medium"><Mail className="w-3.5 h-3.5 text-primary-dark" /> Email Identity</p>
               <p className="text-xs font-bold text-slate-800 break-all">{displayEmail || '—'}</p>
             </div>
 
@@ -141,7 +141,7 @@ export const ProfileHeaderCard: React.FC<ProfileHeaderCardProps> = ({
                 <p className="text-[11px] text-slate-500 flex items-center gap-1.5 font-medium"><Fingerprint className="w-3.5 h-3.5 text-slate-400" /> Account UUID</p>
                 {profile?.id && (
                   <button type="button" onClick={copyId} title="Copy Account UUID" className="text-slate-400 hover:text-slate-600 transition-colors">
-                    {copiedId ? <Check className="w-3 h-3 text-teal-600" /> : <Copy className="w-3 h-3" />}
+                    {copiedId ? <Check className="w-3 h-3 text-primary-dark" /> : <Copy className="w-3 h-3" />}
                   </button>
                 )}
               </div>

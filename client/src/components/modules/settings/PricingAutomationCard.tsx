@@ -21,9 +21,9 @@ export const PricingAutomationCard: React.FC<PricingAutomationCardProps> = ({
   return (
     <Card className="space-y-4">
       <div className="flex items-center gap-2 pb-2 border-b border-slate-100">
-        <Sliders className="w-4 h-4 text-teal-600" />
+        <Sliders className="w-4 h-4 text-primary-dark" />
         <h3 className="text-sm font-bold text-slate-900">Pricing & Automation</h3>
-        <span className="ml-auto text-[10px] font-mono font-bold text-teal-800 bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
+        <span className="ml-auto text-[10px] font-mono font-bold text-primary-dark bg-primary-tint px-2 py-0.5 rounded border border-primary/25">
           (Cost + Ship) × {rules.globalMultiplier}x + ${rules.shippingBuffer}
           {rules.charmPricingEnabled ? ` → .${Math.round((rules.charmCents ?? 0.99) * 100)}` : ''}
         </span>
@@ -75,7 +75,7 @@ export const PricingAutomationCard: React.FC<PricingAutomationCardProps> = ({
                 ? set({ charmPricingEnabled: false })
                 : set({ charmPricingEnabled: true, charmCents: Number(v) });
             }}
-            className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-teal-500"
+            className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-primary"
           >
             <option value="0.99">.99 — $29.99</option>
             <option value="0.95">.95 — $29.95</option>
@@ -91,7 +91,7 @@ export const PricingAutomationCard: React.FC<PricingAutomationCardProps> = ({
             type="checkbox"
             checked={rules.autoDispatchEnabled ?? true}
             onChange={(e) => set({ autoDispatchEnabled: e.target.checked })}
-            className="w-4 h-4 rounded accent-teal-600"
+            className="w-4 h-4 rounded accent-primary-dark"
           />
           <span className="text-xs font-semibold text-slate-800">Auto-dispatch after hold</span>
         </label>

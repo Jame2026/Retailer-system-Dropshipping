@@ -35,7 +35,7 @@ export const ShippingFilterTabs: React.FC<ShippingFilterTabsProps> = ({
             onClick={() => onFilterChange(tab.id)}
             className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition-all ${
               isActive
-                ? 'bg-teal-600 text-white shadow-xs'
+                ? 'bg-primary text-on-primary shadow-xs'
                 : 'bg-white text-slate-600 border border-slate-200 hover:border-slate-300 hover:bg-slate-50'
             }`}
           >

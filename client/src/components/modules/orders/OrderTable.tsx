@@ -139,13 +139,13 @@ export const OrderTable: React.FC<OrderTableProps> = ({
                 <div className="text-xs">
                   <span className="font-semibold text-slate-700">{order.supplierType || 'CJ'}</span>
                   {(order.supplierOrderNumber || order.supplierOrderId) && (
-                    <p className="font-mono text-[10px] text-primary truncate max-w-[110px]" title={order.supplierOrderNumber || order.supplierOrderId || ''}>
+                    <p className="font-mono text-[10px] text-primary-dark truncate max-w-[110px]" title={order.supplierOrderNumber || order.supplierOrderId || ''}>
                       {order.supplierOrderNumber || order.supplierOrderId}
                     </p>
                   )}
                 </div>
               </TableCell>
-              <TableCell className="font-bold text-primary text-xs font-mono">
+              <TableCell className="font-bold text-primary-dark text-xs font-mono">
                 {formatCurrency(order.totalPrice, order.currency)}
               </TableCell>
               <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
@@ -155,7 +155,7 @@ export const OrderTable: React.FC<OrderTableProps> = ({
                       type="button"
                       onClick={() => handleRelease(order)}
                       disabled={releasingId === order.id}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg bg-primary-tint text-primary border border-primary/25 hover:bg-primary hover:text-on-primary transition-colors"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg bg-primary-tint text-primary-dark border border-primary/25 hover:bg-primary hover:text-on-primary transition-colors"
                     >
                       <Zap className={`w-3 h-3 ${releasingId === order.id ? 'animate-bounce' : ''}`} />
                       {releasingId === order.id ? 'Shipping...' : 'Ship Now'}
@@ -175,7 +175,7 @@ export const OrderTable: React.FC<OrderTableProps> = ({
                       type="button"
                       onClick={() => handleSync(order)}
                       disabled={syncingId === order.id}
-                      className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-lg bg-slate-50 text-slate-700 border border-slate-200 hover:border-primary hover:text-primary transition-colors"
+                      className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-lg bg-slate-50 text-slate-700 border border-slate-200 hover:border-primary hover:text-primary-dark transition-colors"
                     >
                       <RefreshCw className={`w-3 h-3 ${syncingId === order.id ? 'animate-spin' : ''}`} /> Sync CJ
                     </button>
@@ -184,7 +184,7 @@ export const OrderTable: React.FC<OrderTableProps> = ({
                     <button
                       type="button"
                       onClick={() => onRetryOrder(order)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg text-slate-700 bg-white border border-slate-200 hover:border-primary hover:text-primary transition-colors"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg text-slate-700 bg-white border border-slate-200 hover:border-primary hover:text-primary-dark transition-colors"
                     >
                       <SlidersHorizontal className="w-3 h-3" /> Actions
                     </button>
@@ -192,7 +192,7 @@ export const OrderTable: React.FC<OrderTableProps> = ({
                   <button
                     type="button"
                     onClick={() => navigate(`/admin/orders/${order.id}`)}
-                    className="p-1 text-slate-400 hover:text-primary rounded-lg hover:bg-slate-100 transition-colors"
+                    className="p-1 text-slate-400 hover:text-primary-dark rounded-lg hover:bg-slate-100 transition-colors"
                     aria-label="View order details"
                   >
                     <ChevronRight className="w-4 h-4" />

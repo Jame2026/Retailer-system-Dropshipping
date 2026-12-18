@@ -87,7 +87,7 @@ export const CancelOrderModal: React.FC<CancelOrderModalProps> = ({
           <select
             value={reason}
             onChange={(e) => setReason(e.target.value)}
-            className="w-full bg-white border border-slate-300 rounded-xl p-2.5 text-xs text-slate-800 focus:outline-none focus:border-teal-600 shadow-sm mb-2"
+            className="w-full bg-white border border-slate-300 rounded-xl p-2.5 text-xs text-slate-800 focus:outline-none focus:border-primary shadow-sm mb-2"
           >
             {predefinedReasons.map((r) => (
               <option key={r} value={r}>
@@ -101,7 +101,7 @@ export const CancelOrderModal: React.FC<CancelOrderModalProps> = ({
             onChange={(e) => setReason(e.target.value)}
             rows={2}
             placeholder="Custom reason or merchant notes..."
-            className="w-full bg-white border border-slate-300 rounded-xl p-3 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-teal-600 shadow-sm"
+            className="w-full bg-white border border-slate-300 rounded-xl p-3 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-primary shadow-sm"
           />
         </div>
 

@@ -25,7 +25,7 @@ export const OrderDestinationsBarCard: React.FC<OrderDestinationsBarCardProps> =
     <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3.5">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-primary-tint text-primary flex items-center justify-center">
+          <div className="w-8 h-8 rounded-lg bg-primary-tint text-primary-dark flex items-center justify-center">
             <Globe className="w-4 h-4" />
           </div>
           <div>
@@ -37,7 +37,7 @@ export const OrderDestinationsBarCard: React.FC<OrderDestinationsBarCardProps> =
           <button
             type="button"
             onClick={() => onSelectCountry('')}
-            className="text-[11px] font-semibold text-primary hover:underline"
+            className="text-[11px] font-semibold text-primary-dark hover:underline"
           >
             All regions
           </button>

@@ -13,7 +13,7 @@ const PLATFORMS = [
   { name: 'AliExpress', color: 'bg-rose-50 text-rose-700 border-rose-200' },
   { name: '1688 Factory', color: 'bg-orange-50 text-orange-700 border-orange-200' },
   { name: 'Amazon', color: 'bg-amber-50 text-amber-700 border-amber-200' },
-  { name: 'TikTok Shop', color: 'bg-primary-tint text-primary border-primary/25' },
+  { name: 'TikTok Shop', color: 'bg-primary-tint text-primary-dark border-primary/25' },
 ];
 
 export const SourcingFormCard: React.FC<SourcingFormCardProps> = ({ onSubmit, loading }) => {
@@ -53,12 +53,12 @@ export const SourcingFormCard: React.FC<SourcingFormCardProps> = ({ onSubmit, lo
     <Card className="space-y-4">
       <div className="flex items-center justify-between pb-2 border-b border-slate-100">
         <div className="flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-primary" />
+          <Sparkles className="w-4 h-4 text-primary-dark" />
           <h2 className="text-xs font-bold text-slate-900 uppercase tracking-wide">Submit Sourcing Query</h2>
         </div>
         <button
           type="button" onClick={handleLoadDemo}
-          className="text-[11px] font-semibold text-primary hover:text-on-primary bg-primary-tint hover:bg-primary px-2.5 py-1 rounded-lg border border-primary/25 transition-colors flex items-center gap-1"
+          className="text-[11px] font-semibold text-primary-dark hover:text-on-primary bg-primary-tint hover:bg-primary px-2.5 py-1 rounded-lg border border-primary/25 transition-colors flex items-center gap-1"
         >
           <Wand2 className="w-3 h-3" /> Sample
         </button>

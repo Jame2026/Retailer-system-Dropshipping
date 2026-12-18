@@ -20,7 +20,7 @@ export const DemoAccountsPicker: React.FC<DemoAccountsPickerProps> = ({
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-900">Admin</span>
-            <span className="text-[9px] font-bold text-primary bg-white px-1.5 py-0.5 rounded border border-primary/20">
+            <span className="text-[9px] font-bold text-primary-dark bg-white px-1.5 py-0.5 rounded border border-primary/20">
               superadmin
             </span>
           </div>

@@ -30,7 +30,7 @@ export const SecretKeyField: React.FC<SecretKeyFieldProps> = ({
           {label} {stored.isSet ? <span className="font-normal text-slate-400">(leave blank to keep)</span> : null}
         </label>
         {stored.isSet && (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-primary-tint text-primary-dark border border-primary/25">
             <ShieldCheck className="w-3 h-3" aria-hidden="true" />
             {stored.masked || 'saved'}
             {stored.source === 'env' ? ' · from .env' : ''}
@@ -45,7 +45,7 @@ export const SecretKeyField: React.FC<SecretKeyFieldProps> = ({
           spellCheck={false}
           onChange={(e) => onChange(e.target.value)}
           placeholder={stored.isSet ? `Saved — enter a new value to replace it` : placeholder}
-          className="w-full px-3 py-2 text-sm font-mono rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-teal-600 pr-10"
+          className="w-full px-3 py-2 text-sm font-mono rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-primary pr-10"
         />
         <button
           type="button"

@@ -24,8 +24,8 @@ export const OrderStatusDonutChart: React.FC<OrderStatusDonutChartProps> = ({
   const slices = useMemo<OrderStatusSlice[]>(() => {
     const items: OrderStatusSlice[] = [
       { key: 'DELIVERED', label: 'Delivered', count: counts.DELIVERED || 0, color: '#059669', filterKey: 'DELIVERED' },
-      { key: 'SHIPPED', label: 'Shipped', count: counts.SHIPPED || 0, color: '#0E8478', filterKey: 'SHIPPED' },
-      { key: 'PROCESSING', label: 'Processing', count: counts.PROCESSING || 0, color: '#14b8a6', filterKey: 'PROCESSING' },
+      { key: 'SHIPPED', label: 'Shipped', count: counts.SHIPPED || 0, color: '#1F1A14', filterKey: 'SHIPPED' },
+      { key: 'PROCESSING', label: 'Processing', count: counts.PROCESSING || 0, color: '#8A5A0B', filterKey: 'PROCESSING' },
       { key: 'HOLD', label: '6h Safety Hold', count: (counts.PENDING_HOLD || 0) + (counts.HOLD_EXPIRED || 0), color: '#f59e0b', filterKey: 'HOLD' },
       { key: 'ISSUES', label: 'Needs Review', count: (counts.FAILED_BILLING || 0) + (counts.MANUAL_REVIEW || 0), color: '#ef4444', filterKey: 'ISSUES' },
       { key: 'CANCELLED', label: 'Cancelled', count: counts.CANCELLED || 0, color: '#94a3b8', filterKey: 'CANCELLED' },
@@ -60,7 +60,7 @@ export const OrderStatusDonutChart: React.FC<OrderStatusDonutChartProps> = ({
           <button
             type="button"
             onClick={() => onSelectFilter('')}
-            className="text-[11px] font-semibold text-primary bg-primary-tint border border-primary/25 px-2 py-0.5 rounded-full hover:bg-primary hover:text-on-primary transition-colors"
+            className="text-[11px] font-semibold text-primary-dark bg-primary-tint border border-primary/25 px-2 py-0.5 rounded-full hover:bg-primary hover:text-on-primary transition-colors"
           >
             Clear filter ×
           </button>
@@ -131,7 +131,7 @@ export const OrderStatusDonutChart: React.FC<OrderStatusDonutChartProps> = ({
                   onMouseLeave={() => setHoveredKey(null)}
                   onClick={() => onSelectFilter(isSelected ? '' : s.filterKey)}
                   className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs transition-colors ${
-                    isSelected ? 'bg-primary-tint border border-primary/30 font-semibold text-primary' : 'hover:bg-slate-50 text-slate-700 border border-transparent'
+                    isSelected ? 'bg-primary-tint border border-primary/30 font-semibold text-primary-dark' : 'hover:bg-slate-50 text-slate-700 border border-transparent'
                   }`}
                 >
                   <span className="flex items-center gap-2 min-w-0">

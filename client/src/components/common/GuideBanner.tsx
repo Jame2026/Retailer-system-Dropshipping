@@ -18,7 +18,7 @@ export interface GuideBannerProps {
 }
 
 const TONE_MAP = {
-  brand: 'bg-primary-tint text-primary',
+  brand: 'bg-primary-tint text-primary-dark',
   amber: 'bg-amber-50 text-amber-600',
   emerald: 'bg-emerald-50 text-emerald-600',
 };
@@ -47,7 +47,7 @@ export const GuideBanner: React.FC<GuideBannerProps> = ({
           <div className="min-w-0">
             <h2 className="text-sm font-bold text-slate-900 flex flex-wrap items-center gap-2">
               {title}
-              <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-primary-tint text-primary border border-primary/20">
+              <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-primary-tint text-primary-dark border border-primary/20">
                 {badgeText}
               </span>
             </h2>
@@ -55,7 +55,7 @@ export const GuideBanner: React.FC<GuideBannerProps> = ({
           </div>
         </div>
 
-        <span className="text-xs font-semibold text-primary flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-slate-200 shrink-0">
+        <span className="text-xs font-semibold text-primary-dark flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-slate-200 shrink-0">
           {isOpen ? (
             <>Hide <ChevronUp className="w-3.5 h-3.5" /></>
           ) : (
@@ -76,7 +76,7 @@ export const GuideBanner: React.FC<GuideBannerProps> = ({
                 </div>
                 <div>
                   {step.badge && (
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-primary block">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-primary-dark block">
                       {step.badge}
                     </span>
                   )}

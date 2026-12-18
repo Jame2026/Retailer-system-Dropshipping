@@ -26,7 +26,7 @@ export const AlertsCard: React.FC<AlertsCardProps> = ({
       <div className="flex items-center justify-between mb-3">
         <h3 className="text-sm font-bold text-slate-900">Operations Alerts</h3>
         {isActiveFilter && (
-          <span className="text-[10px] font-bold text-primary bg-primary-tint border border-primary/25 px-2 py-0.5 rounded-full">
+          <span className="text-[10px] font-bold text-primary-dark bg-primary-tint border border-primary/25 px-2 py-0.5 rounded-full">
             Filter Active
           </span>
         )}

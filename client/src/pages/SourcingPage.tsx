@@ -94,7 +94,7 @@ export const SourcingPage: React.FC = () => {
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-200">
             <div className="flex items-center gap-2">
-              <Clock className="w-4 h-4 text-primary" />
+              <Clock className="w-4 h-4 text-primary-dark" />
               <h2 className="text-sm font-bold text-slate-900">Sourcing History {requests.length > 0 && `(${requests.length})`}</h2>
             </div>
 

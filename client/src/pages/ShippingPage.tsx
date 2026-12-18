@@ -105,7 +105,7 @@ export const ShippingPage: React.FC = () => {
         <div className="space-y-4">
           <Card className="space-y-4">
             <div className="flex items-center gap-2 pb-2 border-b border-slate-100">
-              <Globe className="w-4 h-4 text-primary" />
+              <Globe className="w-4 h-4 text-primary-dark" />
               <h2 className="text-xs font-bold text-slate-900 uppercase tracking-wide">Destination &amp; Product</h2>
             </div>
 
@@ -151,7 +151,7 @@ export const ShippingPage: React.FC = () => {
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-200">
             <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-              <Truck className="w-4 h-4 text-primary" /> Available Carriers {rates.length > 0 && `(${rates.length})`}
+              <Truck className="w-4 h-4 text-primary-dark" /> Available Carriers {rates.length > 0 && `(${rates.length})`}
             </h2>
             <div className="flex flex-wrap items-center gap-2">
               <ShippingFilterTabs currentFilter={filter} onFilterChange={setFilter} counts={filterCounts} />
@@ -170,7 +170,7 @@ export const ShippingPage: React.FC = () => {
             <div className="py-14 text-center border-2 border-dashed border-slate-200 rounded-2xl bg-slate-50/50">
               <Truck className="w-10 h-10 text-slate-300 mx-auto mb-2" />
               <p className="text-xs font-semibold text-slate-600">No matching carriers found for this filter.</p>
-              <button type="button" onClick={() => setFilter('all')} className="mt-2 text-xs text-primary font-bold hover:underline">
+              <button type="button" onClick={() => setFilter('all')} className="mt-2 text-xs text-primary-dark font-bold hover:underline">
                 Reset filters to see all {rates.length} lines
               </button>
             </div>

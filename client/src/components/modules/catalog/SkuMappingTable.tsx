@@ -29,7 +29,7 @@ export const SkuMappingTable: React.FC<SkuMappingTableProps> = ({
   if (mappings.length === 0) {
     return (
       <div className="w-full py-16 border border-slate-200 rounded-2xl bg-white text-center shadow-sm p-6 space-y-3">
-        <div className="w-12 h-12 rounded-2xl bg-primary-tint border border-primary/25 text-primary mx-auto flex items-center justify-center">
+        <div className="w-12 h-12 rounded-2xl bg-primary-tint border border-primary/25 text-primary-dark mx-auto flex items-center justify-center">
           <Package className="w-6 h-6" />
         </div>
         <h3 className="text-base font-bold text-slate-900">No Store Products Found</h3>
@@ -84,7 +84,7 @@ export const SkuMappingTable: React.FC<SkuMappingTableProps> = ({
                       <p className="text-xs text-slate-900 font-bold truncate max-w-[170px]" title={mapping.productName}>
                         {mapping.productName}
                       </p>
-                      <span className="font-mono text-[10px] font-semibold text-primary bg-primary-tint px-1.5 py-0.5 rounded border border-primary/20 inline-block mt-0.5">
+                      <span className="font-mono text-[10px] font-semibold text-primary-dark bg-primary-tint px-1.5 py-0.5 rounded border border-primary/20 inline-block mt-0.5">
                         SKU: {mapping.storeSku}
                       </span>
                     </div>
@@ -111,7 +111,7 @@ export const SkuMappingTable: React.FC<SkuMappingTableProps> = ({
                     {mapping.backupSupplier ? (
                       <div className="text-xs space-y-0.5">
                         <span className="font-semibold text-slate-800 flex items-center gap-1">
-                          <ShieldCheck className="w-3.5 h-3.5 text-primary shrink-0" />
+                          <ShieldCheck className="w-3.5 h-3.5 text-primary-dark shrink-0" />
                           {mapping.backupSupplier}
                         </span>
                         <p className="text-[11px] text-slate-500">
@@ -134,7 +134,7 @@ export const SkuMappingTable: React.FC<SkuMappingTableProps> = ({
                       </span>
                       <span className="text-[10px] text-slate-400 font-mono">({mapping.markupMultiplier}x)</span>
                     </div>
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-primary-tint text-primary border border-primary/20">
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-primary-tint text-primary-dark border border-primary/20">
                       +{formatCurrency(profit)} ({margin}%)
                     </span>
                   </div>
@@ -148,7 +148,7 @@ export const SkuMappingTable: React.FC<SkuMappingTableProps> = ({
                     title="Toggle active status"
                     className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold transition-colors ${
                       mapping.isActive
-                        ? 'bg-primary-tint text-primary border border-primary/25 hover:bg-primary/15'
+                        ? 'bg-primary-tint text-primary-dark border border-primary/25 hover:bg-primary/15'
                         : 'bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200'
                     }`}
                   >
@@ -160,7 +160,7 @@ export const SkuMappingTable: React.FC<SkuMappingTableProps> = ({
                 <TableCell className="text-right">
                   <div className="flex items-center justify-end gap-1">
                     {onEditMapping && (
-                      <Button variant="ghost" size="sm" onClick={() => onEditMapping(mapping)} title="Edit product rule" className="p-1.5 text-slate-500 hover:text-primary hover:bg-slate-100">
+                      <Button variant="ghost" size="sm" onClick={() => onEditMapping(mapping)} title="Edit product rule" className="p-1.5 text-slate-500 hover:text-primary-dark hover:bg-slate-100">
                         <Edit2 className="w-3.5 h-3.5" />
                       </Button>
                     )}

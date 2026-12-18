@@ -25,16 +25,16 @@ export const DashboardFooter: React.FC<DashboardFooterProps> = ({
       </div>
 
       <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-slate-600 shrink-0">
-        <Link to="/admin/products" className="flex items-center gap-1.5 hover:text-primary transition-colors">
+        <Link to="/admin/products" className="flex items-center gap-1.5 hover:text-primary-dark transition-colors">
           <Package className="w-3.5 h-3.5" /> CJ Catalog
         </Link>
-        <Link to="/admin/catalog" className="flex items-center gap-1.5 hover:text-primary transition-colors">
+        <Link to="/admin/catalog" className="flex items-center gap-1.5 hover:text-primary-dark transition-colors">
           <Tag className="w-3.5 h-3.5" /> SKU Mappings
         </Link>
-        <Link to="/admin/shipping" className="flex items-center gap-1.5 hover:text-primary transition-colors">
+        <Link to="/admin/shipping" className="flex items-center gap-1.5 hover:text-primary-dark transition-colors">
           <Truck className="w-3.5 h-3.5" /> Freight
         </Link>
-        <Link to="/admin/settings" className="flex items-center gap-1.5 hover:text-primary transition-colors">
+        <Link to="/admin/settings" className="flex items-center gap-1.5 hover:text-primary-dark transition-colors">
           <Settings className="w-3.5 h-3.5" /> Settings
         </Link>
       </div>

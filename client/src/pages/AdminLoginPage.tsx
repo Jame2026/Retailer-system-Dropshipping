@@ -127,7 +127,7 @@ export const AdminLoginPage: React.FC = () => {
   );
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] flex flex-col justify-between font-['Plus_Jakarta_Sans',sans-serif] text-slate-900">
+    <div className="min-h-screen bg-surface flex flex-col justify-between font-['Plus_Jakarta_Sans',sans-serif] text-slate-900">
       <AdminAuthHeader />
 
       <main className="flex-1 flex items-center justify-center p-4 sm:p-6 my-8">

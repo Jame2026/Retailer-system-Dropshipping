@@ -76,18 +76,18 @@ export const PricingStrategyPresets: React.FC<PricingStrategyPresetsProps> = ({
               onClick={() => onApplyStrategy(strat)}
               className={`p-3.5 rounded-2xl border transition-all cursor-pointer relative flex flex-col justify-between ${
                 isActive
-                  ? 'border-teal-500 bg-teal-50/20 ring-2 ring-teal-500/20 shadow-sm'
-                  : 'border-slate-200 bg-white hover:border-teal-300 hover:shadow-xs'
+                  ? 'border-primary bg-primary-tint/20 ring-2 ring-primary/20 shadow-sm'
+                  : 'border-slate-200 bg-white hover:border-primary/50 hover:shadow-xs'
               }`}
             >
               <div>
                 <div className="flex items-center justify-between gap-1 mb-1.5">
                   <div className="flex items-center gap-1.5">
-                    <Icon className="w-4 h-4 text-teal-600" />
+                    <Icon className="w-4 h-4 text-primary-dark" />
                     <span className="text-xs font-bold text-slate-900">{strat.name}</span>
                   </div>
                   <span className={`text-[9px] font-bold px-1.5 py-0.2 rounded-md border ${
-                    isActive ? 'bg-teal-100 text-teal-800 border-teal-200' : 'bg-slate-100 text-slate-600 border-slate-200'
+                    isActive ? 'bg-primary/15 text-primary-dark border-primary/25' : 'bg-slate-100 text-slate-600 border-slate-200'
                   }`}>
                     {strat.badge}
                   </span>
@@ -96,8 +96,8 @@ export const PricingStrategyPresets: React.FC<PricingStrategyPresetsProps> = ({
               </div>
 
               <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs font-mono">
-                <span className="font-bold text-teal-700">{strat.multiplier}x + ${strat.buffer.toFixed(2)}</span>
-                {isActive && <Check className="w-3.5 h-3.5 text-teal-600 font-bold" />}
+                <span className="font-bold text-primary-dark">{strat.multiplier}x + ${strat.buffer.toFixed(2)}</span>
+                {isActive && <Check className="w-3.5 h-3.5 text-primary-dark font-bold" />}
               </div>
             </div>
           );

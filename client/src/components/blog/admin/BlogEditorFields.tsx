@@ -72,7 +72,7 @@ export const BlogEditorFields: React.FC<BlogEditorFieldsProps> = ({ draft, onCha
                 role="tab"
                 aria-selected={tab === t}
                 onClick={() => setTab(t)}
-                className={`-mb-px border-b-2 px-4 pb-2 text-sm font-semibold capitalize ${tab === t ? 'border-primary text-primary' : 'border-transparent text-slate-500 hover:text-slate-800'}`}
+                className={`-mb-px border-b-2 px-4 pb-2 text-sm font-semibold capitalize ${tab === t ? 'border-primary text-primary-dark' : 'border-transparent text-slate-500 hover:text-slate-800'}`}
               >
                 {t}
               </button>

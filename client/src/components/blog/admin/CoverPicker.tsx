@@ -77,7 +77,7 @@ export const CoverPicker: React.FC<CoverPickerProps> = ({ preview, alt, onPick, 
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={busy}
-          className="flex aspect-[16/9] w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 text-sm text-slate-500 transition-colors hover:border-primary hover:text-primary disabled:opacity-60"
+          className="flex aspect-[16/9] w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 text-sm text-slate-500 transition-colors hover:border-primary hover:text-primary-dark disabled:opacity-60"
         >
           <ImagePlus className="h-7 w-7" />
           {busy ? 'Preparing image…' : 'Add a cover image'}

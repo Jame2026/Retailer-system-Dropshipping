@@ -35,7 +35,7 @@ export const Header: React.FC<HeaderProps> = ({ mobileMenuOpen = false, onToggle
   }, []);
 
   return (
-    <header className="sticky top-0 z-40 h-16 w-full bg-white/95 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between border-b border-slate-200 transition-all">
+    <header className="sticky top-0 z-40 h-16 w-full bg-deep px-4 sm:px-6 flex items-center justify-between border-b border-white/10 transition-all">
       <div className="flex items-center gap-3">
         {onToggleMenu && (
           <button
@@ -43,27 +43,27 @@ export const Header: React.FC<HeaderProps> = ({ mobileMenuOpen = false, onToggle
             onClick={onToggleMenu}
             aria-label="Toggle admin sidebar"
             aria-expanded={mobileMenuOpen}
-            className="md:hidden p-2 rounded-lg text-slate-600 hover:text-primary hover:bg-slate-100 transition-colors"
+            className="md:hidden p-2 rounded-lg text-white/75 hover:text-primary hover:bg-white/10 transition-colors"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         )}
         <NavLink to="/admin" className="flex items-center group">
-          <Logo size="md" variant="horizontal" mode="admin" />
+          <Logo size="md" variant="horizontal" mode="admin" inverted />
         </NavLink>
 
         <NavLink
           to="/admin/settings#credentials"
           className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs ml-2 transition-colors ${
             cjConnected === false
-              ? 'bg-amber-50 border-amber-200 text-amber-800 hover:border-amber-300'
-              : 'bg-primary-tint border-primary/25 text-primary hover:border-primary/50'
+              ? 'bg-amber-500/15 border-amber-400/40 text-amber-300 hover:border-amber-300'
+              : 'bg-primary/10 border-primary/30 text-primary hover:border-primary/60'
           }`}
           title="Inspect supplier API credentials and connection status"
         >
           <span
             className={`w-2 h-2 rounded-full ${
-              cjConnected === false ? 'bg-amber-500' : cjConnected === true ? 'bg-primary animate-pulse' : 'bg-slate-400'
+              cjConnected === false ? 'bg-amber-400' : cjConnected === true ? 'bg-primary animate-pulse' : 'bg-white/40'
             }`}
           />
           <span className="text-[11px] font-semibold">
@@ -74,7 +74,7 @@ export const Header: React.FC<HeaderProps> = ({ mobileMenuOpen = false, onToggle
 
       <div className="flex items-center gap-2">
         <HeaderNotifications />
-        <div className="h-4 w-px bg-slate-200 mx-1 hidden sm:block" />
+        <div className="h-4 w-px bg-white/15 mx-1 hidden sm:block" />
         <HeaderUserMenu />
       </div>
     </header>

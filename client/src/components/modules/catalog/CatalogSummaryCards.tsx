@@ -18,7 +18,7 @@ export const CatalogSummaryCards: React.FC<CatalogSummaryCardsProps> = ({
 }) => {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <Card hoverEffect className="border-slate-200/80 hover:border-teal-400 p-4">
+      <Card hoverEffect className="border-slate-200/80 hover:border-primary/50 p-4">
         <div className="flex items-start justify-between">
           <div>
             <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Active Products</p>
@@ -27,13 +27,13 @@ export const CatalogSummaryCards: React.FC<CatalogSummaryCardsProps> = ({
             </h3>
             <p className="text-xs text-slate-400 mt-0.5">Live in your store</p>
           </div>
-          <div className="p-2.5 rounded-xl bg-teal-50 border border-teal-200 text-teal-600">
+          <div className="p-2.5 rounded-xl bg-primary-tint border border-primary/25 text-primary-dark">
             <Package className="w-5 h-5" />
           </div>
         </div>
       </Card>
 
-      <Card hoverEffect className="border-slate-200/80 hover:border-teal-400 p-4">
+      <Card hoverEffect className="border-slate-200/80 hover:border-primary/50 p-4">
         <div className="flex items-start justify-between">
           <div>
             <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">CJ Auto-Fulfill</p>
@@ -51,7 +51,7 @@ export const CatalogSummaryCards: React.FC<CatalogSummaryCardsProps> = ({
         </div>
       </Card>
 
-      <Card hoverEffect className="border-slate-200/80 hover:border-teal-400 p-4">
+      <Card hoverEffect className="border-slate-200/80 hover:border-primary/50 p-4">
         <div className="flex items-start justify-between">
           <div>
             <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Failover Backup</p>
@@ -60,20 +60,20 @@ export const CatalogSummaryCards: React.FC<CatalogSummaryCardsProps> = ({
             </h3>
             <p className="text-xs text-slate-400 mt-0.5">Custom fallback</p>
           </div>
-          <div className="p-2.5 rounded-xl bg-primary-tint border border-primary/25 text-primary">
+          <div className="p-2.5 rounded-xl bg-primary-tint border border-primary/25 text-primary-dark">
             <ShieldCheck className="w-5 h-5" />
           </div>
         </div>
       </Card>
 
-      <Card hoverEffect className="border-slate-200/80 hover:border-teal-400 p-4">
+      <Card hoverEffect className="border-slate-200/80 hover:border-primary/50 p-4">
         <div className="flex items-start justify-between">
           <div>
             <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Avg Profit Markup</p>
             <h3 className="text-2xl font-black text-slate-900 mt-1 font-mono tracking-tight">
               {avgMarkup}x
             </h3>
-            <p className="text-xs text-primary font-semibold mt-0.5">
+            <p className="text-xs text-primary-dark font-semibold mt-0.5">
               ~{avgMarkup > 1 ? Math.round(((avgMarkup - 1) / avgMarkup) * 100) : 0}% Est. Gross Margin
             </p>
           </div>

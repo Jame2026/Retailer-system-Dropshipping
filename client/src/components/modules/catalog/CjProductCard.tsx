@@ -53,23 +53,23 @@ export const CjProductCard: React.FC<CjProductCardProps> = ({
 
         <div>
           {product.category && (
-            <span className="text-[10px] uppercase font-bold text-primary tracking-wider block mb-1 truncate" title={product.category}>
+            <span className="text-[10px] uppercase font-bold text-primary-dark tracking-wider block mb-1 truncate" title={product.category}>
               {product.category}
             </span>
           )}
-          <h4 className="text-xs font-semibold text-slate-900 line-clamp-2 leading-relaxed cursor-pointer hover:text-primary" onClick={() => onOpenDetail(productId)} title={title}>
+          <h4 className="text-xs font-semibold text-slate-900 line-clamp-2 leading-relaxed cursor-pointer hover:text-primary-dark" onClick={() => onOpenDetail(productId)} title={title}>
             {title}
           </h4>
 
           <div className="mt-2 flex items-baseline justify-between">
-            <span className="text-base font-bold text-primary font-mono">{formatCurrency(retailPrice)}</span>
+            <span className="text-base font-bold text-primary-dark font-mono">{formatCurrency(retailPrice)}</span>
             <span className="text-[11px] text-slate-400 font-mono">Cost: {formatCurrency(wholesaleCost)}</span>
           </div>
         </div>
       </div>
 
       <div className="pt-2.5 mt-2.5 border-t border-slate-100 flex items-center justify-between gap-1.5">
-        <div className="flex items-center gap-1 text-[10px] font-semibold text-primary bg-primary-tint border border-primary/20 px-2 py-1 rounded-lg shrink-0">
+        <div className="flex items-center gap-1 text-[10px] font-semibold text-primary-dark bg-primary-tint border border-primary/20 px-2 py-1 rounded-lg shrink-0">
           <CheckCircle className="w-3 h-3" />
           <span>{badgeText}</span>
         </div>
@@ -78,11 +78,11 @@ export const CjProductCard: React.FC<CjProductCardProps> = ({
           <Link
             to={`/admin/catalog?newSku=${encodeURIComponent(sku)}&name=${encodeURIComponent(title)}&cost=${wholesaleCost}&image=${encodeURIComponent(imageUrl)}`}
             title="Create custom SKU pricing rule"
-            className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-semibold border border-slate-200 text-slate-600 hover:border-primary hover:text-primary transition-colors"
+            className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-semibold border border-slate-200 text-slate-600 hover:border-primary hover:text-primary-dark transition-colors"
           >
             <Tag className="w-3 h-3" /> Map
           </Link>
-          <Button variant="outline" size="sm" className="text-xs h-7 px-2.5 text-slate-700 hover:text-primary hover:border-primary" onClick={() => onOpenDetail(productId)}>
+          <Button variant="outline" size="sm" className="text-xs h-7 px-2.5 text-slate-700 hover:text-primary-dark hover:border-primary" onClick={() => onOpenDetail(productId)}>
             <Eye className="w-3 h-3 mr-1" /> Details
           </Button>
         </div>

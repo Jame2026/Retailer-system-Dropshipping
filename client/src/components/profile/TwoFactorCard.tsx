@@ -82,7 +82,7 @@ export const TwoFactorCard: React.FC<TwoFactorCardProps> = ({ enabled, onChanged
     <Card className="space-y-4 border-slate-200 shadow-sm">
       <div className="flex items-center justify-between pb-3 border-b border-slate-100">
         <div className="flex items-center gap-2">
-          <div className={`p-2 rounded-xl ${enabled ? 'bg-teal-50 text-teal-600' : 'bg-amber-50 text-amber-600'}`}>
+          <div className={`p-2 rounded-xl ${enabled ? 'bg-primary-tint text-primary-dark' : 'bg-amber-50 text-amber-600'}`}>
             <ShieldCheck className="w-5 h-5" />
           </div>
           <div>
@@ -91,7 +91,7 @@ export const TwoFactorCard: React.FC<TwoFactorCardProps> = ({ enabled, onChanged
           </div>
         </div>
         <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md border ${
-          enabled ? 'bg-teal-50 text-teal-700 border-teal-200' : 'bg-amber-50 text-amber-700 border-amber-200'
+          enabled ? 'bg-primary-tint text-primary-dark border-primary/25' : 'bg-amber-50 text-amber-700 border-amber-200'
         }`}>
           {enabled ? 'Active' : 'Disabled'}
         </span>
@@ -107,7 +107,7 @@ export const TwoFactorCard: React.FC<TwoFactorCardProps> = ({ enabled, onChanged
             <div className="flex items-center gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200 text-xs">
               <code className="flex-1 font-mono text-[11px] text-slate-700 break-all">{setupData.secret}</code>
               <button type="button" onClick={copySecret} className="text-slate-500 hover:text-slate-700 p-1">
-                {copiedSecret ? <Check className="w-3.5 h-3.5 text-teal-600" /> : <Copy className="w-3.5 h-3.5" />}
+                {copiedSecret ? <Check className="w-3.5 h-3.5 text-primary-dark" /> : <Copy className="w-3.5 h-3.5" />}
               </button>
             </div>
             <Input

@@ -14,10 +14,10 @@ export const ActiveSessionBanner: React.FC<ActiveSessionBannerProps> = ({
   const navigate = useNavigate();
 
   return (
-    <div className="p-4 rounded-2xl bg-teal-50 border border-teal-200 flex flex-wrap items-center justify-between gap-3">
+    <div className="p-4 rounded-2xl bg-primary-tint border border-primary/25 flex flex-wrap items-center justify-between gap-3">
       <div>
         <p className="text-xs font-bold text-slate-900">Current Session: {user.name}</p>
-        <p className="text-[11px] text-teal-700 font-medium">
+        <p className="text-[11px] text-primary-dark font-medium">
           Logged in as [{user.role.toUpperCase()}] ({user.email})
         </p>
       </div>
@@ -25,7 +25,7 @@ export const ActiveSessionBanner: React.FC<ActiveSessionBannerProps> = ({
         <button
           type="button"
           onClick={() => navigate('/admin')}
-          className="px-3 py-1.5 bg-teal-600 text-white rounded-lg text-xs font-bold hover:bg-teal-500 shadow-sm"
+          className="px-3 py-1.5 bg-primary text-on-primary rounded-lg text-xs font-bold hover:bg-primary-hover shadow-sm"
         >
           Dashboard →
         </button>

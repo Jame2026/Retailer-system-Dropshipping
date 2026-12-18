@@ -62,7 +62,7 @@ export const PricingSimulatorCard: React.FC<PricingSimulatorCardProps> = ({
     <Card className="p-5 border-slate-200 space-y-5">
       <div className="flex items-center justify-between pb-3 border-b border-slate-100">
         <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-xl bg-teal-50 text-teal-600 border border-teal-200 shadow-2xs">
+          <div className="p-2 rounded-xl bg-primary-tint text-primary-dark border border-primary/25 shadow-2xs">
             <Calculator className="w-4 h-4" />
           </div>
           <div>
@@ -70,7 +70,7 @@ export const PricingSimulatorCard: React.FC<PricingSimulatorCardProps> = ({
             <p className="text-[11px] text-slate-500">Test how your rules calculate retail prices for any product</p>
           </div>
         </div>
-        <span className="text-[10px] font-mono font-bold text-teal-800 bg-teal-50 px-2 py-0.5 rounded-md border border-teal-200">
+        <span className="text-[10px] font-mono font-bold text-primary-dark bg-primary-tint px-2 py-0.5 rounded-md border border-primary/25">
           Formula: ({multiplier}x) + ${buffer.toFixed(2)}
         </span>
       </div>
@@ -95,15 +95,15 @@ export const PricingSimulatorCard: React.FC<PricingSimulatorCardProps> = ({
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="p-3.5 rounded-xl bg-teal-50/80 border border-teal-200">
-          <div className="flex items-center justify-between text-teal-800 text-[11px] font-bold uppercase">
+        <div className="p-3.5 rounded-xl bg-primary-tint/80 border border-primary/25">
+          <div className="flex items-center justify-between text-primary-dark text-[11px] font-bold uppercase">
             <span>Customer Retail Price</span>
-            <DollarSign className="w-3.5 h-3.5 text-teal-600" />
+            <DollarSign className="w-3.5 h-3.5 text-primary-dark" />
           </div>
           <div className="text-xl font-extrabold text-slate-900 mt-1 font-mono">
             {formatCurrency(result.sellingPrice)}
           </div>
-          <p className="text-[10px] text-teal-700 mt-0.5">Price on your storefront</p>
+          <p className="text-[10px] text-primary-dark mt-0.5">Price on your storefront</p>
         </div>
 
         <div className="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200">

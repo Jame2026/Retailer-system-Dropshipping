@@ -30,10 +30,10 @@ export const OrderItemsCard: React.FC<OrderItemsCardProps> = ({
     <Card className="space-y-4">
       <div className="flex items-center justify-between pb-3 border-b border-slate-100">
         <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-          <PackageCheck className="w-4 h-4 text-teal-600" />
+          <PackageCheck className="w-4 h-4 text-primary-dark" />
           Ordered Items ({items.length})
         </h3>
-        <span className="text-xs font-mono text-teal-700 font-bold">
+        <span className="text-xs font-mono text-primary-dark font-bold">
           Total: {formatCurrency(totalPrice, currency)}
         </span>
       </div>
@@ -61,12 +61,12 @@ export const OrderItemsCard: React.FC<OrderItemsCardProps> = ({
                     SKU: {item.storeSku}
                   </span>
                   {item.skuMapping ? (
-                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-teal-800 bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
-                      <ShieldCheck className="w-3 h-3 text-teal-600" />
+                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary-dark bg-primary-tint px-2 py-0.5 rounded border border-primary/25">
+                      <ShieldCheck className="w-3 h-3 text-primary-dark" />
                       CJ Ref: {item.skuMapping.primarySupplierSku}
                     </span>
                   ) : (
-                    <span className="text-[11px] font-semibold text-teal-800 bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
+                    <span className="text-[11px] font-semibold text-primary-dark bg-primary-tint px-2 py-0.5 rounded border border-primary/25">
                       Auto-Fulfill with CJ
                     </span>
                   )}

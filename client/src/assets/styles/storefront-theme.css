@@ -1,12 +1,12 @@
 /*
- * Storefront palette (DS-48): gold, warm near-black and cream, matching the approved reference.
- * `theme-store` is set on <html> for customer routes only (src/theme/useStorefrontTheme.ts),
- * so the admin dashboard keeps the teal values from globals.css.
+ * Hao Haang palette (DS-48): gold, warm near-black and cream, matching the approved reference.
+ * `theme-store` is set on <html> in index.html, so the store and the admin portal share it
+ * (the admin portal moved off the teal values in globals.css on 2026-12-18).
  * Contrast checked: dark text on gold 9.4:1, primary-dark on white 5.9:1, body on cream 5.3:1.
  */
 
 :root {
-  /* Text and hover colour for solid primary buttons; admin keeps white on teal. */
+  /* Text and hover colour for solid primary buttons, before theme-store applies. */
   --color-on-primary: 255 255 255;
   --color-primary-hover: var(--color-primary-dark);
 

@@ -19,7 +19,7 @@ function getTypeIcon(item: AdminNotificationItem) {
   if (item.type === 'alert') return <AlertTriangle className="w-3.5 h-3.5 text-rose-600" />;
   if (item.type === 'shipping') return <Truck className="w-3.5 h-3.5 text-emerald-600" />;
   if (item.type === 'sourcing') return <Sparkles className="w-3.5 h-3.5 text-amber-600" />;
-  return <ShoppingBag className="w-3.5 h-3.5 text-teal-600" />;
+  return <ShoppingBag className="w-3.5 h-3.5 text-primary-dark" />;
 }
 
 export const HeaderNotifications: React.FC = () => {
@@ -101,7 +101,7 @@ export const HeaderNotifications: React.FC = () => {
         aria-label="Notifications"
         aria-expanded={open}
         title="Notifications"
-        className="relative p-2 rounded-xl text-[#4B5563] hover:text-[#111827] hover:bg-slate-100 transition-colors cursor-pointer"
+        className="relative p-2 rounded-xl text-white/75 hover:text-primary hover:bg-white/10 transition-colors cursor-pointer"
       >
         <Bell className="w-4 h-4" />
         {unreadCount > 0 && (
@@ -127,7 +127,7 @@ export const HeaderNotifications: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleMarkAllRead}
-                  className="inline-flex items-center gap-1 text-[11px] font-bold text-teal-700 hover:underline"
+                  className="inline-flex items-center gap-1 text-[11px] font-bold text-primary-dark hover:underline"
                 >
                   <CheckCheck className="w-3.5 h-3.5" /> Mark all read
                 </button>
@@ -156,7 +156,7 @@ export const HeaderNotifications: React.FC = () => {
                   type="button"
                   onClick={() => handleItemClick(item)}
                   className={`w-full text-left px-4 py-3 flex items-start gap-3 hover:bg-slate-50 transition-colors ${
-                    item.read ? 'bg-white' : 'bg-teal-50/35'
+                    item.read ? 'bg-white' : 'bg-primary-tint/35'
                   }`}
                 >
                   <div className="mt-0.5 w-7 h-7 rounded-lg bg-slate-100 flex items-center justify-center shrink-0">
@@ -174,7 +174,7 @@ export const HeaderNotifications: React.FC = () => {
                     <p className="text-[11px] text-slate-500 truncate mt-0.5">{item.message}</p>
                   </div>
                   {!item.read && (
-                    <span className="mt-1.5 w-2 h-2 rounded-full bg-teal-600 shrink-0" />
+                    <span className="mt-1.5 w-2 h-2 rounded-full bg-primary shrink-0" />
                   )}
                 </button>
               ))

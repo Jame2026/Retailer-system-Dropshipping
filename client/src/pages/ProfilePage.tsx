@@ -74,7 +74,7 @@ export const ProfilePage: React.FC = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
           <div className="p-4 rounded-xl bg-white border border-slate-200/80 shadow-sm flex items-start gap-3">
-            <div className="p-2 rounded-lg bg-teal-50 text-teal-600 shrink-0">
+            <div className="p-2 rounded-lg bg-primary-tint text-primary-dark shrink-0">
               <ShieldCheck className="w-4 h-4" />
             </div>
             <div>
@@ -86,7 +86,7 @@ export const ProfilePage: React.FC = () => {
           </div>
 
           <div className="p-4 rounded-xl bg-white border border-slate-200/80 shadow-sm flex items-start gap-3">
-            <div className="p-2 rounded-lg bg-primary-tint text-primary shrink-0">
+            <div className="p-2 rounded-lg bg-primary-tint text-primary-dark shrink-0">
               <Lock className="w-4 h-4" />
             </div>
             <div>

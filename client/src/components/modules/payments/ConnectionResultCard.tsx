@@ -29,11 +29,11 @@ export const ConnectionResultCard: React.FC<ConnectionResultCardProps> = ({ resu
   return (
     <div
       className={`rounded-xl border px-4 py-3 flex items-start gap-2.5 ${
-        mismatch ? 'border-amber-300 bg-amber-50' : 'border-teal-200 bg-teal-50'
+        mismatch ? 'border-amber-300 bg-amber-50' : 'border-primary/25 bg-primary-tint'
       }`}
     >
-      <CheckCircle2 className={`w-4 h-4 mt-0.5 shrink-0 ${mismatch ? 'text-amber-600' : 'text-teal-600'}`} aria-hidden="true" />
-      <div className={`text-xs ${mismatch ? 'text-amber-900' : 'text-teal-900'}`}>
+      <CheckCircle2 className={`w-4 h-4 mt-0.5 shrink-0 ${mismatch ? 'text-amber-600' : 'text-primary-dark'}`} aria-hidden="true" />
+      <div className={`text-xs ${mismatch ? 'text-amber-900' : 'text-primary-dark'}`}>
         <p className="font-bold">Connected to Stripe account {result.accountId}</p>
         <p className="mt-0.5">
           Stripe reports <span className="font-bold">{result.livemode ? 'live' : 'test'}</span> mode;

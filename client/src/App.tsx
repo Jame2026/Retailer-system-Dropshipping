@@ -1,6 +1,5 @@
 import React, { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { StorefrontThemeSync } from './theme/storefrontTheme.js';
 import { AuthProvider } from './context/AuthContext.js';
 import { NotificationProvider } from './context/NotificationContext.js';
 import { CartProvider } from './context/CartContext.js';
@@ -82,7 +81,6 @@ export const App: React.FC = () => {
         <CartProvider>
           {/* The v6 `future` flags are the default behaviour in react-router v7, so they are gone. */}
           <BrowserRouter>
-            <StorefrontThemeSync />
             <SeasonFavicon />
             <SavedProductsProvider>
               <Suspense fallback={<RouteFallback />}>

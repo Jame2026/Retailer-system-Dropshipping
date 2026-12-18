@@ -10,7 +10,7 @@ export interface PaymentsTableProps {
 }
 
 const STATUS_STYLES: Record<string, string> = {
-  paid: 'bg-teal-50 text-teal-700 border-teal-200',
+  paid: 'bg-primary-tint text-primary-dark border-primary/25',
   pending: 'bg-slate-50 text-slate-600 border-slate-200',
   refunded: 'bg-violet-50 text-violet-700 border-violet-200',
   partially_refunded: 'bg-violet-50 text-violet-700 border-violet-200',
@@ -35,7 +35,7 @@ export const PaymentsTable: React.FC<PaymentsTableProps> = ({ rows }) => (
         {rows.map((row) => (
           <tr key={row.id} className="border-b border-slate-100 hover:bg-slate-50/70 transition-colors">
             <td className="py-2.5 pr-4">
-              <Link to={`/admin/payments/${row.id}`} className="font-semibold text-primary hover:underline">
+              <Link to={`/admin/payments/${row.id}`} className="font-semibold text-primary-dark hover:underline">
                 {row.orderNumber}
               </Link>
               {row.disputeStatus && (
