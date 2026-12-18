@@ -51,9 +51,6 @@ export interface PricingRulesDTO {
   cjApiKeyConfigured?: boolean;
   cjApiKeyMasked?: string;
   cjEmail?: string;
-  zendropKey?: string;
-  zendropKeyConfigured?: boolean;
-  zendropKeyMasked?: string;
   applyToExistingMappings?: boolean;
 }
 
@@ -67,7 +64,7 @@ export interface SourcingRequestDTO {
   targetPrice?: number;
   estimatedDailyOrders?: number;
   notes?: string;
-  supplierType?: 'CJ' | 'ZENDROP' | 'CUSTOM';
+  supplierType?: 'CJ' | 'CUSTOM';
 }
 
 export interface CjCategory {

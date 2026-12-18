@@ -29,7 +29,7 @@ const fullOrder = {
       storeSku: 'LAMP-1',
       quantity: 2,
       price: 31.75,
-      skuMapping: { primaryCostPrice: 9.5, markupMultiplier: 2.5, backupSupplier: 'ZENDROP' },
+      skuMapping: { primaryCostPrice: 9.5, markupMultiplier: 2.5, backupSupplier: 'CUSTOM' },
     },
   ],
   fulfillments: [

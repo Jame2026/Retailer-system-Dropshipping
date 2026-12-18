@@ -15,6 +15,7 @@ import { ApiCredentialsCards } from '../components/modules/settings/ApiCredentia
 import { LoginSecurityCard } from '../components/modules/settings/LoginSecurityCard.js';
 import { BackgroundWorkersCard } from '../components/modules/settings/BackgroundWorkersCard.js';
 import { TeamManagementCard } from '../components/modules/settings/TeamManagementCard.js';
+import { BrandLogoCard } from '../components/modules/settings/BrandLogoCard.js';
 
 export const SettingsPage: React.FC = () => {
   const { showToast } = useNotification();
@@ -150,6 +151,9 @@ export const SettingsPage: React.FC = () => {
         {loadError && (
           <ErrorState variant="banner" title="Settings Load Issue" message={loadError} onRetry={loadSettings} />
         )}
+        <div id="brand">
+          <BrandLogoCard />
+        </div>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div id="automation">
           <PricingAutomationCard rules={pricingRules} onChangeRules={setPricingRules} onApplyToAll={handleApplyToAll} applyingToAll={applyingPricing} totalProducts={totalProducts} />

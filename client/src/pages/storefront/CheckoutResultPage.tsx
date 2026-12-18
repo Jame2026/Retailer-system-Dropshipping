@@ -19,7 +19,7 @@ export const CheckoutResultPage: React.FC<{ success: boolean }> = ({ success }) 
           : 'Your order has not been marked as paid. Your cart is still available so you can return and try checkout again.'}</p>
         {success && !sessionId && <p className="mt-3 text-xs text-amber-700">Payment reference missing. Please contact support before placing another order.</p>}
         <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
-          <button type="button" onClick={() => navigate('/shop')} className="rounded-lg bg-[#0E8478] px-5 py-3 text-sm font-semibold text-white hover:bg-[#0a6b61]">{success ? 'Continue shopping' : 'Return to shop'}</button>
+          <button type="button" onClick={() => navigate('/shop')} className="rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-on-primary hover:bg-primary-hover">{success ? 'Continue shopping' : 'Return to shop'}</button>
           <Link to="/contact" className="rounded-lg border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50">Contact support</Link>
         </div>
       </section>

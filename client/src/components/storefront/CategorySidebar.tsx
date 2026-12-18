@@ -81,7 +81,7 @@ export const CategorySidebar: React.FC<CategorySidebarProps> = ({
               <button key={preset.label} type="button"
                 onClick={() => (onSelectMaxPricePreset || onChangeMaxPrice)(preset.value)}
                 className={`py-1 rounded-md text-xs font-semibold transition-colors ${
-                  active ? 'bg-primary text-white' : 'bg-slate-50 border border-slate-200 text-slate-600 hover:border-primary hover:text-primary-dark'
+                  active ? 'bg-primary text-on-primary' : 'bg-slate-50 border border-slate-200 text-slate-600 hover:border-primary hover:text-primary-dark'
                 }`}>
                 {preset.label}
               </button>

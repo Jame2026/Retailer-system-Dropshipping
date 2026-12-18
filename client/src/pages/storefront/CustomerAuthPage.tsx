@@ -86,7 +86,7 @@ export const CustomerAuthPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] flex flex-col items-center justify-center p-4">
+    <div className="min-h-screen bg-surface flex flex-col items-center justify-center p-4">
       <div className="w-full max-w-sm bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div className="px-7 pt-8 pb-5 text-center space-y-2 border-b border-slate-100">
           <Link to="/" className="inline-flex justify-center">

@@ -55,15 +55,14 @@ export class OrderService {
     return orderDispatcher.dispatchOrderToSupplier(orderId, forceSupplier);
   }
 
-  async manualOverride(orderId: string, action: string, targetSupplier?: SupplierType, notes?: string) {
+  async manualOverride(orderId: string, action: string, notes?: string) {
     const order = await prisma.order.findUnique({ where: { id: orderId } });
     if (!order) throw new Error('Order not found');
 
     switch (action) {
       case 'RELEASE_NOW':
       case 'RETRY_DISPATCH':
-      case 'SWITCH_SUPPLIER':
-        return await this.dispatchOrderToSupplier(orderId, targetSupplier);
+        return await this.dispatchOrderToSupplier(orderId);
       case 'CANCEL':
         return await this.cancelOrder(order.id, notes);
       case 'SET_MANUAL_REVIEW': {

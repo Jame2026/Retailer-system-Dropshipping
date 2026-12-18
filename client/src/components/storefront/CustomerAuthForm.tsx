@@ -130,7 +130,7 @@ export const CustomerAuthForm: React.FC<CustomerAuthFormProps> = ({
 
       <button
         type="submit" disabled={loading}
-        className="w-full py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors active:scale-[0.98] disabled:opacity-70"
+        className="w-full py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary font-semibold text-sm flex items-center justify-center gap-2 transition-colors active:scale-[0.98] disabled:opacity-70"
       >
         {loading ? (
           <><Loader2 className="w-4 h-4 animate-spin" /> {mode === 'login' ? 'Signing in...' : 'Creating account...'}</>

@@ -33,7 +33,7 @@ export const CustomerProfileCard: React.FC = () => {
         <NavLink
           to="/account/login"
           state={{ from: '/user?tab=profile' }}
-          className="inline-flex items-center px-4 py-2 rounded-lg bg-primary hover:bg-primary-dark text-white font-semibold text-xs transition-colors"
+          className="inline-flex items-center px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-on-primary font-semibold text-xs transition-colors"
         >
           Sign In
         </NavLink>
@@ -111,7 +111,7 @@ export const CustomerProfileCard: React.FC = () => {
         <button
           type="submit"
           disabled={savingName}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-semibold disabled:opacity-60 transition-colors"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-on-primary text-xs font-semibold disabled:opacity-60 transition-colors"
         >
           <Save className="w-3.5 h-3.5" /> {savingName ? 'Saving...' : 'Save Name'}
         </button>
@@ -168,7 +168,7 @@ export const CustomerProfileCard: React.FC = () => {
         <button
           type="submit"
           disabled={savingPassword || (Boolean(newPassword) && !passwordValid)}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-semibold disabled:opacity-60 transition-colors"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-on-primary text-xs font-semibold disabled:opacity-60 transition-colors"
         >
           <CheckCircle2 className="w-3.5 h-3.5" /> {savingPassword ? 'Updating...' : 'Update Password'}
         </button>

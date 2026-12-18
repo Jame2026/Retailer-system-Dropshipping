@@ -1,157 +1,68 @@
-import React, { useState } from 'react';
+import React from 'react';
+import { BrandEmblem } from './brand/BrandEmblem.js';
+import { BRAND_NAME, SEASON_STYLES, type LogoSeason } from '../../config/brandSeasons.js';
+import { useLogoSeason } from '../../hooks/useBrand.js';
 
 export interface LogoProps {
   className?: string;
   size?: 'sm' | 'md' | 'lg' | 'xl';
   showText?: boolean;
   variant?: 'horizontal' | 'stacked';
+  /** 'admin' adds a small "Store Manager" line under the name. */
   mode?: 'admin' | 'storefront';
+  /** The logo sits on a dark background. */
   inverted?: boolean;
+  /** Show this season instead of the one admins chose (used by the admin preview). */
+  season?: LogoSeason;
 }
 
+const SIZES = {
+  sm: { emblem: 'h-8', word: 'text-[13px]', sub: 'text-[8px]', stackEmblem: 'h-12', stackWord: 'text-base' },
+  md: { emblem: 'h-10', word: 'text-[15px]', sub: 'text-[9px]', stackEmblem: 'h-16', stackWord: 'text-lg' },
+  lg: { emblem: 'h-12', word: 'text-lg', sub: 'text-[10px]', stackEmblem: 'h-20', stackWord: 'text-2xl' },
+  xl: { emblem: 'h-16', word: 'text-2xl', sub: 'text-xs', stackEmblem: 'h-28', stackWord: 'text-3xl' },
+} as const;
+
+/** Hao Haang logo (DS-57): the seasonal HH oval and the spaced serif wordmark. */
 export const Logo: React.FC<LogoProps> = ({
   className = '',
   size = 'md',
   showText = true,
   variant = 'horizontal',
-  mode = 'admin',
+  mode = 'storefront',
   inverted = false,
+  season: seasonOverride,
 }) => {
-  // The emblem files are not in client/public yet, and a missing one previously
-  // rendered as the browser's broken-image glyph on every page. Fall back to the
-  // wordmark's own initial until the real asset is added.
-  const [emblemFailed, setEmblemFailed] = useState(false);
-
-  const iconSizes = {
-    sm: 'w-6 h-6',
-    md: 'w-8 h-8',
-    lg: 'w-10 h-10',
-    xl: 'w-14 h-14',
-  };
-
-  const textSizes = {
-    sm: {
-      dropship: 'text-[11px] leading-tight font-extrabold tracking-tight',
-      core: 'text-[12px] leading-none font-black',
-      sub: 'text-[7px] leading-[9px] font-bold tracking-wider',
-    },
-    md: {
-      dropship: 'text-xs leading-tight font-extrabold tracking-tight',
-      core: 'text-sm leading-none font-black',
-      sub: 'text-[8px] leading-[10px] font-bold tracking-wider',
-    },
-    lg: {
-      dropship: 'text-sm leading-tight font-extrabold tracking-tight',
-      core: 'text-base leading-none font-black',
-      sub: 'text-[8px] leading-[10px] font-bold tracking-wider',
-    },
-    xl: {
-      dropship: 'text-xl leading-tight font-extrabold tracking-tight',
-      core: 'text-2xl leading-none font-black',
-      sub: 'text-[11px] leading-[13px] font-bold tracking-wider',
-    },
-  };
-
-  const tSize = textSizes[size];
-
-  if (mode === 'storefront') {
-    const storeSizes = {
-      sm: { box: 'w-7 h-7 rounded-lg', title: 'text-sm', sub: 'text-[11px]' },
-      md: { box: 'w-9 h-9 rounded-xl', title: 'text-base', sub: 'text-[11px]' },
-      lg: { box: 'w-10 h-10 rounded-xl', title: 'text-lg', sub: 'text-[11px]' },
-      xl: { box: 'w-12 h-12 rounded-2xl', title: 'text-2xl', sub: 'text-xs' },
-    }[size];
-
-    return (
-      <div
-        className={`flex ${
-          variant === 'stacked' ? 'flex-col items-center text-center gap-2' : 'items-center gap-2.5'
-        } ${className}`}
-      >
-        <div
-          className={`${storeSizes.box} overflow-hidden flex items-center justify-center shrink-0 ${
-            inverted ? 'bg-slate-700/60' : 'bg-zinc-900'
-          }`}
-        >
-          {emblemFailed ? (
-            <span aria-hidden="true" className="font-black text-white leading-none">
-              V
-            </span>
-          ) : (
-            <img
-              src="/voisen-logo-emblem.png"
-              alt="VOISEN Direct Store Logo"
-              onError={() => setEmblemFailed(true)}
-              className="w-full h-full object-contain p-0.5"
-            />
-          )}
-        </div>
-        {showText && (
-          <div className="flex flex-col text-left select-none">
-            <span
-              className={`${storeSizes.title} font-black tracking-wider uppercase leading-none ${
-                inverted ? 'text-white' : 'text-slate-900'
-              }`}
-            >
-              VOISEN
-            </span>
-            <span
-              className={`${storeSizes.sub} font-semibold tracking-widest uppercase mt-0.5 ${
-                inverted ? 'text-primary' : 'text-primary'
-              }`}
-            >
-              Direct Store
-            </span>
-          </div>
-        )}
-      </div>
-    );
-  }
-
-  const IconElement = (
-    <img
-      src="/dropship-logo-emblem.png"
-      alt="Dropship Core Logo"
-      className={`${iconSizes[size]} object-contain shrink-0`}
-      onError={(e) => {
-        e.currentTarget.style.display = 'none';
-      }}
-    />
-  );
-
-  if (variant === 'stacked') {
-    return (
-      <div className={`flex flex-col items-center text-center ${className}`}>
-        {IconElement}
-        {showText && (
-          <div className="mt-2 flex flex-col items-center">
-            <span className={`${tSize.dropship} text-slate-900 uppercase`}>DROPSHIP</span>
-            <div className="flex items-center gap-1 mt-0.5">
-              <span className={`${tSize.core} text-primary tracking-tight`}>CORE</span>
-              <div className="flex flex-col text-left">
-                <span className={`${tSize.sub} text-slate-600 uppercase`}>STORE</span>
-                <span className={`${tSize.sub} text-slate-600 uppercase`}>MANAGER</span>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-    );
-  }
+  const chosen = useLogoSeason();
+  const season = seasonOverride ?? chosen;
+  const style = SEASON_STYLES[season];
+  const s = SIZES[size];
+  const stacked = variant === 'stacked';
+  const wordColor = inverted ? style.ink : style.fill;
 
   return (
-    <div className={`flex items-center gap-2.5 ${className}`}>
-      {IconElement}
+    <div
+      className={`flex select-none ${stacked ? 'flex-col items-center gap-3 text-center' : 'items-center gap-3'} ${className}`}
+      data-season={season}
+    >
+      <BrandEmblem
+        season={season}
+        title={showText ? undefined : BRAND_NAME}
+        className={`${stacked ? s.stackEmblem : s.emblem} w-auto shrink-0 transition-[filter] duration-300`}
+      />
       {showText && (
-        <div className="flex flex-col text-left select-none">
-          <span className={`${tSize.dropship} text-slate-900 uppercase`}>DROPSHIP</span>
-          <div className="flex items-center gap-1.5">
-            <span className={`${tSize.core} text-primary tracking-tight`}>CORE</span>
-            <div className="flex flex-col text-left">
-              <span className={`${tSize.sub} text-slate-600 uppercase font-bold`}>STORE</span>
-              <span className={`${tSize.sub} text-slate-600 uppercase font-bold`}>MANAGER</span>
-            </div>
-          </div>
+        <div className={`flex flex-col ${stacked ? 'items-center' : 'items-start'}`}>
+          <span
+            className={`font-brand ${stacked ? s.stackWord : s.word} uppercase leading-none tracking-[0.32em] transition-colors duration-300`}
+            style={{ color: wordColor }}
+          >
+            {BRAND_NAME}
+          </span>
+          {mode === 'admin' && (
+            <span className={`${s.sub} mt-1.5 font-semibold uppercase tracking-[0.24em] ${inverted ? 'text-white/60' : 'text-slate-500'}`}>
+              Store Manager
+            </span>
+          )}
         </div>
       )}
     </div>

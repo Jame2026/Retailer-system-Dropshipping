@@ -57,8 +57,6 @@ const envSchema = z
     // Secret CJ signs webhook pushes with (your CJ openId). Falls back to the openId the CJ client fetched.
     CJ_WEBHOOK_OPEN_ID: z.string().optional().default(''),
 
-    ZENDROP_API_KEY: z.string().optional().or(z.literal('')),
-    ZENDROP_BASE_URL: z.string().url().default('https://api.zendrop.com/v1'),
 
     // Stripe (DS-15/DS-17). Optional so the app still boots without payment keys;
     STRIPE_SECRET_KEY: z.string().default(''),

@@ -38,7 +38,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             <button
               type="button"
               onClick={() => onExploreDeals?.()}
-              className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold shadow-sm transition-colors inline-flex items-center gap-2"
+              className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-sm font-semibold shadow-sm transition-colors inline-flex items-center gap-2"
             >
               Explore Featured <ArrowRight className="w-4 h-4" />
             </button>
@@ -60,7 +60,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
                   onClick={() => { onSelectCategory?.(cat.id); onExploreDeals?.(); }}
                   className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
                     active
-                      ? 'bg-primary text-white shadow-sm'
+                      ? 'bg-primary text-on-primary shadow-sm'
                       : 'bg-white border border-slate-200 text-slate-600 hover:border-primary hover:text-primary-dark'
                   }`}
                 >

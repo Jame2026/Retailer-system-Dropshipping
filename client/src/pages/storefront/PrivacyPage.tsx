@@ -36,6 +36,7 @@ export const PrivacyPage: React.FC = () => (
               ['Order history and totals', 'To process orders, handle returns, and keep tax and accounting records', 'Contract and legal obligation'],
               ['Account email and password', 'To let you sign in and see your orders. Passwords are stored only as a bcrypt hash — we cannot read them', 'Contract'],
               ['Saved items and reviews', 'To show your saved products and publish reviews you choose to write', 'Our legitimate interest in running the store'],
+              ['Newsletter email (only if you subscribe)', 'To send occasional emails about new trending products and Journal posts. We also record when you subscribed, as proof of your consent', 'Your consent, which you can withdraw at any time'],
               ['Payment confirmation', P.paymentProcessor ? `What ${P.paymentProcessor} tells us: the amount, currency and card last four digits. Never your full card number` : 'No live payment provider is connected. Local demo payment results do not include card details or real payment information.', 'Contract'],
             ].map(([what, why, basis]) => (
               <tr key={what} className="border-t border-slate-200 align-top">
@@ -115,6 +116,7 @@ export const PrivacyPage: React.FC = () => (
           'Order records: for as long as tax and accounting law requires, typically six to seven years.',
           'Account data: until you ask us to delete your account.',
           'Support emails: up to two years after the conversation ends.',
+          `Newsletter email: until you unsubscribe. Email ${P.supportEmail} with the subject "Unsubscribe" and we delete it from the list.`,
         ]}
       />
     </PolicySection>

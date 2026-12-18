@@ -84,7 +84,6 @@ async function testOrders() {
     body: JSON.stringify({
       orderId: createdOrder.id,
       action: 'RELEASE_NOW',
-      targetSupplier: 'CJ',
     }),
   });
   const overrideData = (await overrideRes.json()) as any;

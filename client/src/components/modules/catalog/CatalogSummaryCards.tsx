@@ -58,7 +58,7 @@ export const CatalogSummaryCards: React.FC<CatalogSummaryCardsProps> = ({
             <h3 className="text-2xl font-black text-slate-900 mt-1 font-mono tracking-tight">
               <AnimatedCounter value={backupProtectedCount} />
             </h3>
-            <p className="text-xs text-slate-400 mt-0.5">Zendrop / Custom fallback</p>
+            <p className="text-xs text-slate-400 mt-0.5">Custom fallback</p>
           </div>
           <div className="p-2.5 rounded-xl bg-primary-tint border border-primary/25 text-primary">
             <ShieldCheck className="w-5 h-5" />

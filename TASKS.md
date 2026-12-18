@@ -5,6 +5,8 @@ React/Vite client (`client/`), Express server (`server/`). Products from CJ Drop
 
 Status key: `[ ]` to do · `[~]` in progress · `[x]` done · `[!]` blocked
 
+- [x] 2026-12-17 — Connected AI-WORKSPACE/MasterPrompt.md to repository startup, task guides and security checks. Verified 176 local links and 273 tests.
+
 **Storefront roadmap:** [`STOREFRONT_ROADMAP.md`](./STOREFRONT_ROADMAP.md) tracks prioritized UI phases, owner, status, and test evidence.
 
 **Critical path (do first):** DS-01 → DS-03 → DS-04/05 → DS-06/07 → DS-09/10 → DS-13/14 → DS-15/17/18 → DS-22
@@ -362,3 +364,129 @@ Status key: `[ ]` to do · `[~]` in progress · `[x]` done · `[!]` blocked
   - Self-cancel only works in `PENDING_HOLD`. An order stuck in `PENDING_PAYMENT` should also be cancellable.
 - [ ] **DS-46 Refresh the xlsx tracker** · Low · 0.25d
   - `Dropshipping Project – Task Tracker (1).xlsx` still shows every task as "To do". `TASKS.md` is the source of truth.
+## Added 2026-12-18 (storefront)
+
+- [x] **DS-47 Home page: products trending in Europe** · Medium · 1d
+  - Done when: the home page leads with CJ "Trending products" (`listV2` `productFlag=0`) that have
+    stock in European warehouses (`countryCode` per market), ranked by markets then `listedNum`,
+    refreshed daily; new hero, trust strip and collection layout in the brand teal; customer replies
+    carry no supplier cost; type-check, lines, tests and SonarQube (or "unverified") recorded.
+  - Done 2026-12-18: `GET /api/catalog/trending/europe` (24 items, cached 24 h, warmed at startup).
+    CJ has no regional trending and little EU stock (DE 5, FR 5, GB 47), so per the user's choice the
+    list is hybrid: CJ trending by `listedNum` + Google search-trend matches per market + EU stock.
+    SonarQube unverified (MCP down). Mobile checked at 390 px with the API down (error state only).
+  - Follow-up: CJ titles with "Dropshipping"/"Hot Selling" are only cleaned on this list, not the
+    whole catalog (`cleanTitle` also feeds the variant parser, so change it with tests).
+- [x] **DS-48 Storefront colors like the reference** · Medium · 0.5d · after DS-47
+  - Done when: customer pages use gold buttons with dark text, warm near-black dark areas and cream
+    surfaces (scoped `theme-store` class on `<html>`, admin stays teal); text contrast ≥ 4.5:1; no
+    hard-coded teal on customer pages; type-check, lines, tests pass; desktop and mobile screenshots.
+  - Done 2026-12-18: `storefront-theme.css` + `src/theme/storefrontTheme.ts`; slate mapped to variables
+    (stone on customer pages); 78 class strings changed to `text-on-primary` / `hover:bg-primary-hover`
+    on gold; Stripe form colours updated. Admin verified still teal. Needs a Vite restart to show.
+- [x] **DS-49 Storefront header like the reference** · Low · 0.25d · after DS-48
+  - Done when: dark header that blends into the hero, inverted logo, centred text nav with a gold
+    active underline, plain icons (search, saved, account, cart with count); search still works on
+    desktop and mobile; keyboard and screen-reader labels kept; checks and screenshots done.
+  - Done 2026-12-18: `StoreHeaderNav.tsx`, `StoreHeaderSearch.tsx` (opens from the icon, Escape closes),
+    account shown as an icon (sign-in link or avatar menu). One `aria-current` per page, checked.
+- [x] **DS-50 Remove the Zendrop integration** · Medium · 0.5d
+  - Done when: no Zendrop code, config, UI option or enum value remains; a migration drops
+    `ZENDROP` from `SupplierType` (the 2 seed SKU mappings that used it as backup become NULL; no
+    orders, fulfillments or billing rows used it); API starts; type-check, lines, tests pass.
+  - Done 2026-12-18: removed the Zendrop dispatch and tracking branches, env vars, settings key,
+    supplier types, validators, seed backups, UI options and the "Switch supplier" override (with
+    only CJ it had nothing to switch to; `targetSupplier` is gone from the override API). Migration
+    `20261218120000_remove_zendrop_supplier` clears Zendrop backups, then drops the enum value; it
+    deliberately fails if any order/fulfilment/billing row still says ZENDROP. Applied locally; schema
+    diff empty. type-check, lines, tests (206 + 27 + 54) pass; API boots, /health 200. SonarQube not
+    run (Docker MCP unavailable): unverified.
+- [x] **DS-51 Clean storefront header like the second reference** · Small · 0.25d
+  - Done when: on the home page the header sits transparent over the trending hero and turns solid
+    on scroll; nav is Home · Shop ▾ · Trending · My Orders with a gold active underline; only search,
+    account and cart icons (thin, cart count in red); other pages keep a solid dark header; keyboard
+    and mobile still work; checks pass.
+  - Done 2026-12-18: home header is fixed + transparent over TrendHero (hero has pt-[72px]) and turns
+    warm-black on scroll (>24px) or when search/menu opens; other pages sticky solid. Desktop nav
+    Home · Shop ▾ (StoreShopMenu disclosure) · Trending · My Orders; mobile list unchanged. Heart left the
+    bar (Saved Items stays in account + mobile menus). Checked by screenshot at 1280 and 390, no page
+    errors; type-check, lines, tests pass. SonarQube not run (MCP unavailable): unverified.
+- [x] **DS-52 Home hero background follows the trending products** · Small · 0.25d
+  - Done when: the hero background is the current top-3 trending product (blurred, darkened),
+    crossfading every 6 s in sync with a highlighted spotlight tile; pauses on hover/focus/hidden
+    tab, static under reduced motion; dots let shoppers pick; text and header stay readable.
+  - Done 2026-12-18: TrendHeroBackdrop (blurred top-3 photos, crossfade 1.4 s) + useRotatingIndex
+    (6 s; pauses on hover/focus/hidden tab; static under reduced motion; dot click stops it). Active
+    spotlight tile gets a gold ring. Verified in headless Chrome: rotates #1 to #2, click holds #3,
+    reduced motion stays #1, no page errors; desktop + mobile screenshots. Checks pass. SonarQube unverified.
+- [x] **DS-53 Full-width storefront layout** · Small · 0.25d
+  - Done when: browsing pages (header, home, shop, product, account, footer) span the screen with
+    small side padding, capped at 1920px; product grids add columns on wide screens instead of
+    stretching cards; reading pages and admin unchanged; checks pass.
+  - Done 2026-12-18: storefront containers max-w-7xl → max-w-[1920px] with px-4/sm:px-6/lg:px-10/2xl:px-14
+    (header, footer, home sections, shop, account). Product page capped at 1440px (photo got too big).
+    Shop grid xl:grid-cols-4. Screenshots at 1920 and 1280: no horizontal scroll, no page errors.
+    Checks pass. SonarQube unverified.
+  - 2026-12-18 follow-up (user request): removed the market filter chips (All Europe / Germany / ...) from the home trending collection.
+- [x] **DS-54 Blog managed from admin** · Large · 2d
+  - Done when: admins (staff) create, edit, preview, publish/unpublish and delete posts (title, slug,
+    excerpt, Markdown body, cover image); every change is in the admin audit log; the store lists
+    published posts at /blog and shows each at /blog/:slug; drafts never leave the admin API; post
+    bodies render without raw HTML (no XSS) and links allow only http(s), mailto and site paths;
+    migration applied; type-check, lines, tests pass.
+- [x] **DS-55 About Us page** · Small · 0.25d
+  - Done when: /about tells the store's story using only facts the site already enforces (read from
+    config/storePolicy.ts and the ranking rules), no invented numbers; linked from header and footer.
+  - Done 2026-12-18 (DS-54 + DS-55): BlogPost model + migration 20261218150000_add_blog_posts (additive;
+    applied locally via db execute + migrate resolve). Public /api/blog/posts[/:slug][/:id/cover], admin
+    /api/admin/blog CRUD (authAdmin + requireStaff, zod-validated, audited blog.post.*). Body is Markdown
+    rendered by utils/markdown.ts into React elements (no raw HTML; links http(s)/mailto/site paths;
+    images https). Covers: resized in the browser, stored in coverData, served from a versioned URL
+    (coverSrc), never in lists. Store: /blog, /blog/:slug, /about (+ /about-us, /journal redirects);
+    header nav Home · Shop · Trending · Blog · About Us (My Orders moved to account/mobile/footer).
+    Admin: sidebar Blog, list with filters/search/delete, editor with Write/Preview + cover picker.
+    New VITE_STOREFRONT_URL for admin links to the store. Verified: lifecycle e2e (drafts hidden, 404
+    after unpublish, slug clash 409, cover headers, audit entries), screenshots, tests 223/38/59.
+    SonarQube unverified.
+  - Follow-up: `npm run prisma:generate` could not replace the engine DLL while the API runs (EPERM;
+    same version, generated code is current). Re-run it once with the API stopped.
+- [x] **DS-56 Footer like the reference, in our colours, with a real newsletter signup** · Medium · 1d
+  - Done when: the store footer uses the reference layout (newsletter box over a curved notch, brand
+    column, link columns, contact column, copyright on a curved rule) in the warm black / gold / cream
+    theme; only real details are shown (no social icons or app badges until they exist); the email box
+    saves subscribers in the database (validated, rate limited, bot trap, no "already subscribed" leak,
+    consent time recorded); admins list, search, export CSV and delete subscribers (deletes audited);
+    the privacy policy says what the newsletter keeps and how to leave; type-check, lines, tests pass.
+  - Done 2026-12-18: footer split into StoreFooter + footer/NewsletterForm + footer/FooterShapes (notch and
+    curved copyright rule as SVG; phones get a plain full-width tab). Only STORE_POLICY facts shown; phone
+    appears only once supportPhone is filled. Table newsletter_subscribers (migration
+    20261218170000_add_newsletter_subscribers, additive, applied locally). POST /api/newsletter/subscribe
+    (newsletterLimiter 10/h/IP, hidden "website" bot trap, same answer for new and existing emails, renews
+    consentedAt). Admin /admin/newsletter (sidebar "Newsletter"): list, search, CSV export (audited
+    newsletter.exported, formula-safe cells), delete (audited with masked email). Privacy policy: new data
+    row + retention line; lastUpdated bumped to 18 December 2026. Tests 233/38/63. SonarQube unverified.
+  - Follow-up: sending newsletters (and a self-serve unsubscribe link) is not built; unsubscribing is by
+    email to support for now, as the privacy policy says.
+- [x] **DS-57 Hao Haang logo with seasonal styles, controlled from admin** · Medium · 1d
+  - Done when: the store is renamed Hao Haang (logo, titles, footer, policies, admin portal; support email
+    unchanged); the logo is the HH oval monogram + HAO HAANG wordmark drawn in code (crisp at any size,
+    readable on dark and light backgrounds); it restyles by season (winter, spring, summer, autumn by the
+    European calendar, colour + small mark) or stays Classic; admins choose Automatic / Classic / a fixed
+    season in Settings with a live preview, and the change is audited; the favicon is the monogram;
+    type-check, lines, tests pass.
+  - Done 2026-12-18: logo drawn in SVG (components/common/brand/BrandEmblem.tsx: oval, inner ring, two
+    overlapping Didone H's; wordmark in Bodoni Moda via .font-brand). Seasons and palettes in
+    config/brandSeasons.ts (Dec–Feb winter, Mar–May spring, Jun–Aug summer, Sep–Nov autumn; Classic has no
+    mark). Setting stored as app_settings row brand.logoSeason (no migration); GET /api/brand public,
+    PUT /api/admin/brand staff + audited. Admin: Settings → "Logo & season" card with light/dark preview.
+    Tab icon follows the season (SeasonFavicon); public/favicon.svg is the Classic emblem, generated from
+    the same component. Store renamed Hao Haang (STORE_POLICY.storeName, titles, header label, admin login
+    footer, which also had a garbled "Â©"). Support email and internal storage keys (voisen_cart, ...)
+    deliberately unchanged. Tests 236/45/67. SonarQube unverified.
+  - Update 2026-12-18: emblem redrawn from the official black-and-gold artwork (three stems sharing the
+    middle one under one bar, wide flat serifs, thick outer + fine inner ring; measured on the 400 px file).
+    Classic = black + gold; seasons keep the gold rings/monogram on their colour (winter uses silver).
+  - Update 2026-12-18 (2): user supplied the final logo, the gold HH monogram alone on black. The oval and
+    rings are gone; the emblem is the monogram on a rounded square tile (viewBox 100 × 100), measured on the
+    1254 px file (stem 56, spacing 200, serif 145 × 13, bar 13, cap 357 px). Seasons recolour the tile
+    and add the corner mark. favicon.svg regenerated.

@@ -27,7 +27,7 @@ function parseRss(xml: string): TrendingTopic[] {
   return items;
 }
 
-async function fetchTrendsRss(geo: string): Promise<TrendingTopic[]> {
+export async function fetchTrendsRss(geo: string): Promise<TrendingTopic[]> {
   const url = `https://trends.google.com/trending/rss?geo=${geo.toUpperCase()}`;
   const res = await fetch(url, {
     headers: { 'User-Agent': 'Mozilla/5.0 (compatible; dropship-store/1.0)' },

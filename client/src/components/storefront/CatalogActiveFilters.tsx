@@ -52,7 +52,7 @@ export const CatalogActiveFilters: React.FC<CatalogActiveFiltersProps> = ({
           key={chip.key}
           type="button"
           onClick={chip.onClear}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary-tint border border-primary/25 text-primary-dark text-xs font-medium hover:bg-primary hover:text-white transition-colors"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary-tint border border-primary/25 text-primary-dark text-xs font-medium hover:bg-primary hover:text-on-primary transition-colors"
         >
           <span>{chip.label}</span>
           <X className="w-3 h-3" />

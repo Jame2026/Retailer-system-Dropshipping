@@ -60,7 +60,7 @@ export const CatalogProductSection: React.FC<CatalogProductSectionProps> = ({
     <div
       className={`transition-opacity duration-200 ${isRefreshing ? 'opacity-60' : 'opacity-100'} ${
         viewMode === 'grid'
-          ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6'
+          ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6'
           : 'flex flex-col gap-4'
       }`}
     >

@@ -18,8 +18,7 @@ export const orderService = {
 
   async manualOverride(payload: {
     orderId: string;
-    action: 'RELEASE_NOW' | 'CANCEL' | 'RETRY_DISPATCH' | 'SWITCH_SUPPLIER' | 'SET_MANUAL_REVIEW';
-    targetSupplier?: SupplierType;
+    action: 'RELEASE_NOW' | 'CANCEL' | 'RETRY_DISPATCH' | 'SET_MANUAL_REVIEW';
     notes?: string;
   }): Promise<Order> {
     const response = await apiClient.post<ApiResponse<Order>>('/api/orders/override', payload);

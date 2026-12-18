@@ -30,7 +30,7 @@ export const CheckoutStepper: React.FC<CheckoutStepperProps> = ({ step, confirme
               <span
                 className={`w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 transition-colors ${
                   isDone
-                    ? 'bg-primary text-white'
+                    ? 'bg-primary text-on-primary'
                     : isCurrent
                       ? 'bg-primary-tint text-primary-dark border border-primary'
                       : 'bg-slate-100 text-slate-500'

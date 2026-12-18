@@ -77,13 +77,17 @@ export async function getConfiguredStripe(): Promise<Stripe | null> {
   return getStripePromise(config.publishableKey) ?? null;
 }
 
-/** Match the Payment Element to the storefront: brand teal, slate text, 8px radii. */
+/**
+ * Match the Payment Element to the storefront palette (storefront-theme.css). Stripe renders in an
+ * iframe and cannot read CSS variables, so the values are repeated here: amber, not bright gold,
+ * because Stripe also uses colorPrimary for text.
+ */
 export const stripeAppearance: Appearance = {
   theme: 'stripe',
   variables: {
-    colorPrimary: '#0E7C70',
-    colorText: '#0F172A',
-    colorTextSecondary: '#475569',
+    colorPrimary: '#8A5A0B',
+    colorText: '#1C1917',
+    colorTextSecondary: '#57534E',
     colorDanger: '#E11D48',
     colorBackground: '#FFFFFF',
     borderRadius: '8px',
@@ -91,8 +95,8 @@ export const stripeAppearance: Appearance = {
     spacingUnit: '4px',
   },
   rules: {
-    '.Input': { borderColor: '#E2E8F0', boxShadow: 'none' },
-    '.Input:focus': { borderColor: '#0E7C70', boxShadow: '0 0 0 2px rgba(14, 124, 112, 0.10)' },
-    '.Label': { fontWeight: '600', fontSize: '12px', color: '#475569' },
+    '.Input': { borderColor: '#E7E5E4', boxShadow: 'none' },
+    '.Input:focus': { borderColor: '#8A5A0B', boxShadow: '0 0 0 2px rgba(242, 179, 61, 0.25)' },
+    '.Label': { fontWeight: '600', fontSize: '12px', color: '#57534E' },
   },
 };

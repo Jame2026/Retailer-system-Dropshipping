@@ -122,7 +122,7 @@ export const TrendingSection: React.FC = () => {
                 onClick={() => setActiveTopic(topic.keyword)}
                 className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all shrink-0 ${
                   active
-                    ? 'bg-primary text-white shadow-sm'
+                    ? 'bg-primary text-on-primary shadow-sm'
                     : 'bg-white border border-slate-200 text-slate-600 hover:border-primary hover:text-primary-dark'
                 }`}
               >

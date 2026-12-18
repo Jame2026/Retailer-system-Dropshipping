@@ -55,7 +55,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
               }`}
             >
               <AlertTriangle
-                className={`w-4.5 h-4.5 ${destructive ? 'text-rose-600' : 'text-primary'}`}
+                className={`w-4.5 h-4.5 ${destructive ? 'text-rose-600' : 'text-primary-dark'}`}
                 style={{ width: 18, height: 18 }}
               />
             </div>

@@ -33,8 +33,8 @@ const STATUS_STYLES: Record<string, string> = {
   HOLD_EXPIRED: 'bg-orange-50 text-orange-800 border-orange-200',
   PROCESSING: 'bg-primary-tint text-primary-dark border-primary/25',
   DISPATCHED_TO_SUPPLIER: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-  SUPPLIER_PROCESSING: 'bg-teal-50 text-teal-800 border-teal-200',
-  SHIPPED: 'bg-teal-50 text-teal-800 border-teal-200',
+  SUPPLIER_PROCESSING: 'bg-sky-50 text-sky-800 border-sky-200',
+  SHIPPED: 'bg-sky-50 text-sky-800 border-sky-200',
   DELIVERED: 'bg-emerald-50 text-emerald-800 border-emerald-200',
   CANCELLED: 'bg-slate-100 text-slate-700 border-slate-300',
   REFUNDED: 'bg-slate-100 text-slate-700 border-slate-300',
@@ -110,7 +110,7 @@ export const CustomerOrderCard: React.FC<CustomerOrderCardProps> = ({
                   type="button"
                   onClick={() => onBuyAgainItem(order.id, item, idx)}
                   disabled={isItemBusy || isOrderReordering}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-primary hover:border-primary hover:text-white text-slate-700 text-xs font-semibold disabled:opacity-50 transition-colors"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-primary hover:border-primary hover:text-on-primary text-slate-700 text-xs font-semibold disabled:opacity-50 transition-colors"
                 >
                   <RotateCcw className={`w-3 h-3 ${isItemBusy ? 'animate-spin' : ''}`} />
                   {isItemBusy ? 'Adding...' : 'Buy Again'}
@@ -141,7 +141,7 @@ export const CustomerOrderCard: React.FC<CustomerOrderCardProps> = ({
           type="button"
           onClick={() => onReorderOrder(order)}
           disabled={isOrderReordering}
-          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-semibold disabled:opacity-50 transition-colors"
+          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-primary hover:bg-primary-hover text-on-primary text-xs font-semibold disabled:opacity-50 transition-colors"
         >
           <RotateCcw className={`w-3.5 h-3.5 ${isOrderReordering ? 'animate-spin' : ''}`} />
           {isOrderReordering ? 'Adding Items...' : 'Reorder Order'}

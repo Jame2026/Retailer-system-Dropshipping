@@ -44,9 +44,11 @@ apiClient.interceptors.response.use(
       error.response?.data?.message ||
       error.message ||
       'An unexpected network error occurred';
-    const normalizedError = new Error(message) as Error & { status?: number; code?: string };
+    const normalizedError = new Error(message) as Error & { status?: number; code?: string; details?: unknown };
     normalizedError.status = error.response?.status;
     normalizedError.code = error.code;
+    // Field-level validation messages (zod), e.g. "Title is required", for forms to show.
+    normalizedError.details = error.response?.data?.details;
     return Promise.reject(normalizedError);
   }
 );

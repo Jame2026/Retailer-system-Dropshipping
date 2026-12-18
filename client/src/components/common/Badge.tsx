@@ -39,7 +39,7 @@ export const Badge: React.FC<BadgeProps> = ({
     success: 'bg-success/10 text-success border-success/30',
     warning: 'bg-amber-500/10 text-amber-600 border-amber-500/30',
     error: 'bg-rose-500/10 text-rose-600 border-rose-500/30',
-    info: 'bg-primary-tint text-primary border-primary/25',
+    info: 'bg-primary-tint text-primary-dark border-primary/25',
   };
 
   return (

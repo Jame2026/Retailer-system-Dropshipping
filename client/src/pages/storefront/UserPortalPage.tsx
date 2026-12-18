@@ -75,7 +75,7 @@ export const UserPortalPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 space-y-6 text-slate-900 animate-page-in">
+    <div className="max-w-[1920px] w-full mx-auto px-4 sm:px-6 lg:px-10 2xl:px-14 py-8 space-y-6 text-slate-900 animate-page-in">
       <UserPortalHeader
         totalSaved={totalSaved} totalCartItems={totalCartItems} userName={user?.name}
         onMoveAllToCart={handleMoveAllToCart} onClearAllSaved={() => setConfirmClearOpen(true)}
@@ -95,7 +95,7 @@ export const UserPortalPage: React.FC = () => {
               type="button"
               onClick={() => switchTab(id)}
               className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors ${
-                activeTab === id ? 'bg-primary text-white' : 'bg-white border border-slate-200 text-slate-700 hover:border-primary hover:text-primary-dark'
+                activeTab === id ? 'bg-primary text-on-primary' : 'bg-white border border-slate-200 text-slate-700 hover:border-primary hover:text-primary-dark'
               }`}
             >
               <Icon className="w-3.5 h-3.5" />
@@ -125,7 +125,7 @@ export const UserPortalPage: React.FC = () => {
             <div className="py-14 text-center rounded-xl border border-slate-200 bg-white p-8 space-y-3">
               <RotateCcw className="w-8 h-8 text-primary-dark mx-auto" />
               <h3 className="text-sm font-bold text-slate-900">Sign in to reorder past items</h3>
-              <NavLink to="/account/login" state={{ from: '/user?tab=buy-again' }} className="inline-flex items-center px-4 py-2 rounded-lg bg-primary hover:bg-primary-dark text-white font-semibold text-xs">
+              <NavLink to="/account/login" state={{ from: '/user?tab=buy-again' }} className="inline-flex items-center px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-on-primary font-semibold text-xs">
                 Sign In
               </NavLink>
             </div>
@@ -139,7 +139,7 @@ export const UserPortalPage: React.FC = () => {
             <div className="py-14 text-center rounded-xl border border-slate-200 bg-white p-8 space-y-3">
               <Heart className="w-8 h-8 text-primary-dark mx-auto" />
               <h3 className="text-sm font-bold text-slate-900">Sign in to view saved items</h3>
-              <NavLink to="/account/login" state={{ from: '/user' }} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary hover:bg-primary-dark text-white font-semibold text-xs">
+              <NavLink to="/account/login" state={{ from: '/user' }} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-on-primary font-semibold text-xs">
                 Sign In
               </NavLink>
             </div>
@@ -156,7 +156,7 @@ export const UserPortalPage: React.FC = () => {
                 <div className="py-16 text-center rounded-xl border border-slate-200 bg-white p-8 space-y-3">
                   <Heart className="w-8 h-8 text-slate-600 mx-auto" />
                   <h3 className="text-sm font-bold text-slate-900">{searchQuery ? 'No matching items' : 'No saved items yet'}</h3>
-                  <NavLink to="/shop" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary hover:bg-primary-dark text-white font-semibold text-xs">
+                  <NavLink to="/shop" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-on-primary font-semibold text-xs">
                     <ShoppingBag className="w-3.5 h-3.5" /> Browse Shop
                   </NavLink>
                 </div>

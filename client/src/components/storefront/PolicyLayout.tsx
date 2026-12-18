@@ -44,7 +44,7 @@ export const PolicyLayout: React.FC<PolicyLayoutProps> = ({ title, intro, childr
   const missing = missingPolicyDetails();
 
   return (
-    <main className="flex-1 bg-[#F8FAFC] px-4 sm:px-6 py-10">
+    <main className="flex-1 bg-surface px-4 sm:px-6 py-10">
       <div className="max-w-3xl mx-auto space-y-6">
         <nav aria-label="Store policies" className="flex flex-wrap gap-2">
           {POLICY_PAGES.map((page) => (
@@ -54,7 +54,7 @@ export const PolicyLayout: React.FC<PolicyLayoutProps> = ({ title, intro, childr
               className={({ isActive }) =>
                 `px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
                   isActive
-                    ? 'bg-primary border-primary text-white'
+                    ? 'bg-primary border-primary text-on-primary'
                     : 'bg-white border-slate-200 text-slate-600 hover:border-primary hover:text-primary-dark'
                 }`
               }
@@ -92,7 +92,7 @@ export const PolicyLayout: React.FC<PolicyLayoutProps> = ({ title, intro, childr
             <p className="text-xs text-slate-500">Something here unclear? We would rather you asked.</p>
             <a
               href={`mailto:${STORE_POLICY.supportEmail}`}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-semibold transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-primary hover:bg-primary-hover text-on-primary text-xs font-semibold transition-colors"
             >
               <Mail className="w-3.5 h-3.5" /> {STORE_POLICY.supportEmail}
             </a>

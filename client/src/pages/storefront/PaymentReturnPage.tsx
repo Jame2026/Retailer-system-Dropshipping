@@ -94,7 +94,7 @@ export const PaymentReturnPage: React.FC = () => {
       <div className="flex gap-2 justify-center pt-2">
         <Link
           to="/user?tab=orders"
-          className="px-4 py-2.5 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-semibold transition-colors"
+          className="px-4 py-2.5 rounded-lg bg-primary hover:bg-primary-hover text-on-primary text-xs font-semibold transition-colors"
         >
           View my orders
         </Link>

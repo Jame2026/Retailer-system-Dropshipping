@@ -73,8 +73,7 @@ export const priceCartSchema = z.object({
 
 export const manualOrderOverrideSchema = z.object({
   orderId: z.string().uuid(),
-  action: z.enum(['RELEASE_NOW', 'CANCEL', 'RETRY_DISPATCH', 'SWITCH_SUPPLIER', 'SET_MANUAL_REVIEW']),
-  targetSupplier: z.enum(['CJ', 'ZENDROP', 'CUSTOM']).optional(),
+  action: z.enum(['RELEASE_NOW', 'CANCEL', 'RETRY_DISPATCH', 'SET_MANUAL_REVIEW']),
   notes: z.string().optional(),
 });
 

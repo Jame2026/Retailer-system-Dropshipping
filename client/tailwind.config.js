@@ -14,7 +14,15 @@ export default {
           DEFAULT: 'rgb(var(--color-primary) / <alpha-value>)',
           dark: 'rgb(var(--color-primary-dark) / <alpha-value>)',
           tint: 'rgb(var(--color-primary-tint) / <alpha-value>)',
+          hover: 'rgb(var(--color-primary-hover) / <alpha-value>)',
         },
+        'on-primary': 'rgb(var(--color-on-primary) / <alpha-value>)',
+        // Slate as variables (src/assets/styles/storefront-theme.css): Tailwind's own values
+        // everywhere, warm stone on customer pages.
+        slate: Object.fromEntries(
+          [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950]
+            .map((shade) => [shade, `rgb(var(--slate-${shade}) / <alpha-value>)`]),
+        ),
         accent: 'rgb(var(--color-accent) / <alpha-value>)',
         ink: 'rgb(var(--color-ink) / <alpha-value>)',
         body: 'rgb(var(--color-body) / <alpha-value>)',

@@ -96,3 +96,10 @@ export interface AppSettings {
   'rateLimit.otp.windowSec': number;
   'rateLimit.otp.max': number;
 }
+
+/** How the logo is styled (DS-57). 'auto' follows the European seasons by date. */
+export type LogoSeasonMode = 'auto' | 'classic' | 'spring' | 'summer' | 'autumn' | 'winter';
+
+export interface BrandSettings {
+  logoSeason: LogoSeasonMode;
+}

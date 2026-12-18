@@ -1,5 +1,6 @@
 import React, { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { StorefrontThemeSync } from './theme/storefrontTheme.js';
 import { AuthProvider } from './context/AuthContext.js';
 import { NotificationProvider } from './context/NotificationContext.js';
 import { CartProvider } from './context/CartContext.js';
@@ -7,6 +8,8 @@ import { SavedProductsProvider } from './context/SavedProductsContext.js';
 import { ProtectedRoute } from './components/auth/ProtectedRoute.js';
 import { env } from './config/env.js';
 import { STORE_POLICY } from './config/storePolicy.js';
+import { BRAND_NAME } from './config/brandSeasons.js';
+import { SeasonFavicon } from './components/common/brand/SeasonFavicon.js';
 
 // Eager: the shopping funnel itself. These are what a first visit paints, so putting
 // them behind a dynamic import would add a round trip to the page we most want fast.
@@ -24,6 +27,9 @@ const ShippingPolicyPage = lazy(() => import('./pages/storefront/ShippingPolicyP
 const RefundPolicyPage = lazy(() => import('./pages/storefront/RefundPolicyPage.js').then((m) => ({ default: m.RefundPolicyPage })));
 const TermsPage = lazy(() => import('./pages/storefront/TermsPage.js').then((m) => ({ default: m.TermsPage })));
 const PrivacyPage = lazy(() => import('./pages/storefront/PrivacyPage.js').then((m) => ({ default: m.PrivacyPage })));
+const AboutPage = lazy(() => import('./pages/storefront/AboutPage.js').then((m) => ({ default: m.AboutPage })));
+const BlogListPage = lazy(() => import('./pages/storefront/BlogListPage.js').then((m) => ({ default: m.BlogListPage })));
+const BlogPostPage = lazy(() => import('./pages/storefront/BlogPostPage.js').then((m) => ({ default: m.BlogPostPage })));
 const ContactPage = lazy(() => import('./pages/storefront/ContactPage.js').then((m) => ({ default: m.ContactPage })));
 const PaymentMethodsPage = lazy(() => import('./pages/storefront/PaymentMethodsPage.js').then((m) => ({ default: m.PaymentMethodsPage })));
 const PaymentReturnPage = lazy(() => import('./pages/storefront/PaymentReturnPage.js').then((m) => ({ default: m.PaymentReturnPage })));
@@ -41,6 +47,9 @@ const PricingRulesPage = lazy(() => import('./pages/PricingRulesPage.js').then((
 const SourcingPage = lazy(() => import('./pages/SourcingPage.js').then((m) => ({ default: m.SourcingPage })));
 const CjProductsPage = lazy(() => import('./pages/CjProductsPage.js').then((m) => ({ default: m.CjProductsPage })));
 const ShippingPage = lazy(() => import('./pages/ShippingPage.js').then((m) => ({ default: m.ShippingPage })));
+const BlogPostsPage = lazy(() => import('./pages/BlogPostsPage.js').then((m) => ({ default: m.BlogPostsPage })));
+const NewsletterPage = lazy(() => import('./pages/NewsletterPage.js').then((m) => ({ default: m.NewsletterPage })));
+const BlogEditorPage = lazy(() => import('./pages/BlogEditorPage.js').then((m) => ({ default: m.BlogEditorPage })));
 const SettingsPage = lazy(() => import('./pages/SettingsPage.js').then((m) => ({ default: m.SettingsPage })));
 const PaymentsPage = lazy(() => import('./pages/PaymentsPage.js').then((m) => ({ default: m.PaymentsPage })));
 const PaymentDetailPage = lazy(() => import('./pages/PaymentDetailPage.js').then((m) => ({ default: m.PaymentDetailPage })));
@@ -64,9 +73,7 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     const isAdmin = mode === 'admin';
-    document.title = isAdmin ? 'Dropship Core | Store Manager' : 'VOISEN | Direct Store';
-    const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
-    if (icon) icon.href = isAdmin ? '/dropship-logo-emblem.png' : '/voisen-logo-emblem.png';
+    document.title = isAdmin ? `${BRAND_NAME} | Store Manager` : BRAND_NAME;
   }, [mode]);
 
   return (
@@ -75,6 +82,8 @@ export const App: React.FC = () => {
         <CartProvider>
           {/* The v6 `future` flags are the default behaviour in react-router v7, so they are gone. */}
           <BrowserRouter>
+            <StorefrontThemeSync />
+            <SeasonFavicon />
             <SavedProductsProvider>
               <Suspense fallback={<RouteFallback />}>
               <Routes>
@@ -97,6 +106,9 @@ export const App: React.FC = () => {
                       <Route path="/policies/privacy" element={<PrivacyPage />} />
                       <Route path="/policies/payment-methods" element={<PaymentMethodsPage />} />
                       <Route path="/contact" element={<ContactPage />} />
+                      <Route path="/about" element={<AboutPage />} />
+                      <Route path="/blog" element={<BlogListPage />} />
+                      <Route path="/blog/:slug" element={<BlogPostPage />} />
                       {/* Stripe 3-D Secure / redirect return route (DS-16, DS-37). */}
                       <Route path="/checkout/return" element={<PaymentReturnPage />} />
                       {/* Common alternative URLs, so an external link never 404s. */}
@@ -106,6 +118,8 @@ export const App: React.FC = () => {
                       <Route path="/refunds" element={<Navigate to="/policies/refunds" replace />} />
                       <Route path="/terms" element={<Navigate to="/policies/terms" replace />} />
                       <Route path="/privacy" element={<Navigate to="/policies/privacy" replace />} />
+                      <Route path="/about-us" element={<Navigate to="/about" replace />} />
+                      <Route path="/journal" element={<Navigate to="/blog" replace />} />
                       {mode === 'storefront' && <Route path="*" element={<NotFoundPage />} />}
                     </Route>
                     <Route path="/account/login" element={<CustomerAuthPage />} />
@@ -129,6 +143,11 @@ export const App: React.FC = () => {
                       <Route path="/admin/sourcing" element={<SourcingPage />} />
                       <Route path="/admin/products" element={<CjProductsPage />} />
                       <Route path="/admin/cj-products" element={<Navigate to="/admin/products" replace />} />
+                      {/* Blog (DS-54). /new is declared before /:id so it is not read as a post id. */}
+                      <Route path="/admin/blog" element={<BlogPostsPage />} />
+                      <Route path="/admin/newsletter" element={<NewsletterPage />} />
+                      <Route path="/admin/blog/new" element={<BlogEditorPage />} />
+                      <Route path="/admin/blog/:id" element={<BlogEditorPage />} />
                       <Route path="/admin/settings" element={<SettingsPage />} />
                       {/* Payments (DS-37). /settings is declared before /:id so it is not read as an order id. */}
                       <Route path="/admin/payments" element={<PaymentsPage />} />

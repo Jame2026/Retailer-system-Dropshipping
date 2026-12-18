@@ -4,7 +4,7 @@
 
 ## 1. What This Project Is
 
-Fullstack automated dropshipping platform with **CJ Dropshipping API 2.0** as the primary supplier and **Zendrop** as the backup supplier.
+Fullstack automated dropshipping platform with **CJ Dropshipping API 2.0** as the only automated supplier (Zendrop was removed in DS-50).
 
 - **Storefront** (`client/src/pages/storefront/`): Public catalog (`/`, `/shop`), cart, saved items, and customer portal (`/user`, `/client`).
 - **Admin Dashboard** (`client/src/pages/`): Protected by JWT + optional TOTP 2FA (`/admin/login`, `/admin`, `/admin/orders`, `/admin/catalog`, `/admin/pricing`, `/admin/shipping`, `/admin/sourcing`, `/admin/products`, `/admin/settings`, `/profile`).
@@ -28,7 +28,6 @@ Fullstack automated dropshipping platform with **CJ Dropshipping API 2.0** as th
 - **Server config** (`server/config/env.ts` validated by Zod from `server/.env`):
   - Database uses **flat variables**: `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `DB_SSLMODE`, `DB_MAX_OPEN_CONNS`, `DB_MAX_IDLE_CONNS`, `DB_CONN_MAX_LIFETIME`. `DATABASE_URL`/`DIRECT_URL` are derived from them (`config/env.ts` for the app, `prisma.config.ts` for the Prisma CLI); an explicit `DATABASE_URL` still wins for hosted poolers.
   - `CJ_API_KEY`, `CJ_BASE_URL` (`https://developers.cjdropshipping.com/api2.0/v1`), `CJ_API_EMAIL`.
-  - `ZENDROP_API_KEY`, `ZENDROP_BASE_URL`.
   - `HOLD_BUFFER_HOURS` (default `6`), `DEFAULT_MARKUP_MULTIPLIER` (`2.5`), `DEFAULT_SHIPPING_BUFFER_USD` (`3.0`).
   - `AUTH_REQUIRE_OTP` (`true`), `OTP_*`, `RATE_LIMIT_*`.
   - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (optional Google Sign-In).

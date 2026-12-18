@@ -43,7 +43,8 @@ export async function planOrder(items: OrderItem[], forceSupplier?: SupplierType
     return { blocked: `Unmapped SKU: ${items[0].storeSku}${forceSupplier ? ` (no ${forceSupplier} mapping)` : ''}` };
   }
   const supplier = forceSupplier ?? first.supplier;
-  if (supplier !== SupplierType.CJ && supplier !== SupplierType.ZENDROP) {
+  // CJ is the only supplier with an order API; CUSTOM mappings are fulfilled by hand.
+  if (supplier !== SupplierType.CJ) {
     return { blocked: `Supplier ${supplier} cannot be dispatched automatically` };
   }
 

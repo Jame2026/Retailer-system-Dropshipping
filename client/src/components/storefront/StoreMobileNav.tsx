@@ -118,7 +118,7 @@ export const StoreMobileNav: React.FC<StoreMobileNavProps> = ({
             <Link
               to="/account/login"
               onClick={onClose}
-              className="flex-1 text-center py-2 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-semibold transition-colors"
+              className="flex-1 text-center py-2 rounded-lg bg-primary hover:bg-primary-hover text-on-primary text-xs font-semibold transition-colors"
             >
               Sign In
             </Link>

@@ -3,14 +3,14 @@ import { z } from 'zod';
 export const createSkuMappingSchema = z.object({
   storeSku: z.string().min(1, 'Store SKU is required'),
   productName: z.string().min(1, 'Product name is required'),
-  primarySupplier: z.enum(['CJ', 'ZENDROP', 'CUSTOM']).default('CJ'),
+  primarySupplier: z.enum(['CJ', 'CUSTOM']).default('CJ'),
   primarySupplierSku: z.string().min(1, 'Primary supplier SKU is required'),
   primarySupplierPid: z.string().optional(),
   primarySupplierVid: z.string().optional(),
   primaryCostPrice: z.number().positive('Primary cost price must be positive'),
   primaryShippingCost: z.number().min(0).default(0.0),
 
-  backupSupplier: z.enum(['CJ', 'ZENDROP', 'CUSTOM']).optional(),
+  backupSupplier: z.enum(['CJ', 'CUSTOM']).optional(),
   backupSupplierSku: z.string().optional(),
   backupSupplierPid: z.string().optional(),
   backupSupplierVid: z.string().optional(),
@@ -46,7 +46,6 @@ export const savePricingRulesSchema = z.object({
   currencySymbol: z.string().max(5).optional().default('$'),
   cjApiKey: z.string().optional(),
   cjEmail: z.string().optional(),
-  zendropKey: z.string().optional(),
   applyToExistingMappings: z.boolean().optional().default(false),
 });
 
@@ -57,5 +56,5 @@ export const createSourcingQuerySchema = z.object({
   targetPrice: z.number().positive().optional(),
   estimatedDailyOrders: z.number().int().positive().optional(),
   notes: z.string().optional(),
-  supplierType: z.enum(['CJ', 'ZENDROP', 'CUSTOM']).default('CJ'),
+  supplierType: z.enum(['CJ', 'CUSTOM']).default('CJ'),
 });

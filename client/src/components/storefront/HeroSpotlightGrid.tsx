@@ -48,7 +48,7 @@ export const HeroSpotlightGrid: React.FC<HeroSpotlightGridProps> = ({ featuredPr
         <ShieldCheck className="w-9 h-9 text-primary-dark mx-auto" />
         <p className="text-sm font-bold text-slate-900">Verified Wholesale Catalog</p>
         <p className="text-xs text-slate-500 max-w-xs mx-auto">Browse apparel, tech, and home essentials directly in the shop.</p>
-        <Link to="/shop" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold transition-colors">
+        <Link to="/shop" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-semibold transition-colors">
           Browse Catalog <ArrowUpRight className="w-3.5 h-3.5" />
         </Link>
       </div>
@@ -87,7 +87,7 @@ export const HeroSpotlightGrid: React.FC<HeroSpotlightGridProps> = ({ featuredPr
             <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-slate-950/30 to-transparent pointer-events-none" />
 
             {discount > 0 && (
-              <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-primary text-white text-xs font-bold shadow-sm">
+              <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-primary text-on-primary text-xs font-bold shadow-sm">
                 -{discount}% OFF
               </span>
             )}
@@ -147,7 +147,7 @@ export const HeroSpotlightGrid: React.FC<HeroSpotlightGridProps> = ({ featuredPr
                   type="button"
                   onClick={() => handleQuickAdd(activeItem)}
                   disabled={allVariantsOutOfStock}
-                  className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors shadow-sm disabled:opacity-60 disabled:cursor-not-allowed ${allVariantsOutOfStock ? 'bg-slate-100 text-slate-500 border border-slate-200' : isAdded ? 'bg-primary-dark text-white' : 'bg-primary hover:bg-primary-dark text-white'}`}
+                  className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors shadow-sm disabled:opacity-60 disabled:cursor-not-allowed ${allVariantsOutOfStock ? 'bg-slate-100 text-slate-500 border border-slate-200' : isAdded ? 'bg-primary-dark text-white' : 'bg-primary hover:bg-primary-hover text-on-primary'}`}
                 >
                   {allVariantsOutOfStock ? 'Out of Stock' : isAdded ? <><Check className="w-4 h-4" /> Added to Cart</> : <><ShoppingBag className="w-4 h-4" /> Add to Cart</>}
                 </button>

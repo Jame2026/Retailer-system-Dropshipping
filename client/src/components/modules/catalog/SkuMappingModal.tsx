@@ -67,7 +67,7 @@ export const SkuMappingModal: React.FC<SkuMappingModalProps> = ({
             <Select
               label="Supplier"
               value={mapping.primarySupplier || 'CJ'}
-              options={[{ value: 'CJ', label: 'CJ Dropshipping' }, { value: 'ZENDROP', label: 'Zendrop' }, { value: 'CUSTOM', label: 'Custom' }]}
+              options={[{ value: 'CJ', label: 'CJ Dropshipping' }, { value: 'CUSTOM', label: 'Custom' }]}
               onChange={(e) => onChangeMapping({ ...mapping, primarySupplier: e.target.value as any })}
             />
             <Input label="Supplier SKU / VID" value={mapping.primarySupplierSku || ''} onChange={(e) => onChangeMapping({ ...mapping, primarySupplierSku: e.target.value })} placeholder="e.g. CJ-WATCH-01" required />
@@ -99,7 +99,7 @@ export const SkuMappingModal: React.FC<SkuMappingModalProps> = ({
             <Select
               label="Backup Provider"
               value={mapping.backupSupplier || ''}
-              options={[{ value: '', label: 'None' }, { value: 'ZENDROP', label: 'Zendrop' }, { value: 'CUSTOM', label: 'Custom' }]}
+              options={[{ value: '', label: 'None' }, { value: 'CUSTOM', label: 'Custom' }]}
               onChange={(e) => onChangeMapping({ ...mapping, backupSupplier: (e.target.value || undefined) as any })}
             />
             <Input label="Backup SKU" value={mapping.backupSupplierSku || ''} onChange={(e) => onChangeMapping({ ...mapping, backupSupplierSku: e.target.value })} placeholder="ZD-WATCH-01" />

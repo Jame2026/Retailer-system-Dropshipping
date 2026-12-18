@@ -58,7 +58,7 @@ export const OrderShippingAddressCard: React.FC<OrderShippingAddressCardProps> =
         <span className="text-[11px] text-slate-500">Destination: <strong className="text-slate-800">{shippingCountry || 'US'}</strong></span>
         <Link
           to={`/admin/shipping?country=${encodeURIComponent(shippingCountryCode || 'US')}`}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-white bg-primary-tint hover:bg-primary px-2.5 py-1 rounded-lg border border-primary/25 transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-on-primary bg-primary-tint hover:bg-primary px-2.5 py-1 rounded-lg border border-primary/25 transition-colors"
         >
           <Truck className="w-3.5 h-3.5" /> Check Live Shipping Rates →
         </Link>

@@ -2,12 +2,13 @@
 
 ## Project
 
-- Fullstack Retailer Dropshipping Automation System with CJ Dropshipping API 2.0 integration (Zendrop backup), 6-hour hold buffer worker, dynamic pricing rules, and React/Vite storefront + admin dashboard.
+- Fullstack Retailer Dropshipping Automation System with CJ Dropshipping API 2.0 integration, 6-hour hold buffer worker, dynamic pricing rules, and React/Vite storefront + admin dashboard.
 
 ## Persistent Context & Memory (Read First)
 
 Whenever starting a new session or needing project context, read:
 
+- `.agents/HANDOFF.md` — **Read first.** What other AI sessions are doing now and what they did last (see "Multi-Session Handoff" below).
 - `.agents/MEMORY.md` — Architecture map, ports, env variables, CJ integration details, seeded dev accounts, and known gotchas.
 - `.agents/TASKS.md` — Current environment state, recent work log, and open backlog.
 - `.agents/DECISIONS.md` — Architecture Decision Records (ADRs) explaining *why* core design choices exist.
@@ -19,6 +20,31 @@ Whenever starting a new session or needing project context, read:
   - `scaffold-feature` — Adding backend modules (`make:all`), Prisma models, routes, and frontend pages.
 
 Keep `.agents/MEMORY.md` and `.agents/TASKS.md` updated when completing significant tasks, changing architecture, or discovering new caveats. Never write secrets, passwords, or API keys into tracked markdown files.
+
+After the context above, follow [MasterPrompt](AI-WORKSPACE/MasterPrompt.md) for task routing. Skip documents already read in this session.
+
+## Multi-Session Handoff (Several AIs, One Project)
+
+The user switches between AI sessions and tools (Claude Code, Codex, Cursor, others) on this same
+project, sometimes running them side by side. `.agents/HANDOFF.md` is the shared board that keeps
+them in sync. Every session must follow these rules:
+
+1. **On start**: read `.agents/HANDOFF.md` (active sessions + latest log entries), then run
+   `git status` and `git log --oneline -5` to see changes that the log may not mention yet.
+2. **Claim before editing**: add a row to "Active sessions" with your tool, task and the
+   files or areas you will touch. Do not edit files another active session has claimed; ask the user.
+3. **Log as you go**: after each meaningful step (task started or finished, checks run, blocker,
+   decision), add a short entry at the top of "Progress log". Do not wait for the end of the session,
+   because the user may switch AI at any moment.
+4. **Re-read before acting**: read `.agents/HANDOFF.md` again before starting a new task, before
+   editing a file you have not touched yet in this session, and before committing, because another
+   session may have changed things since you last looked. Re-read a file before editing it.
+5. **Hand off when stopping**: write a final entry (did / verified / state / next / uncommitted)
+   and remove your row from "Active sessions" or set it to `done`.
+6. **Keep the other files in step**: task status still goes in `TASKS.md` (`[~]`, `[x]`, `[!]`), and
+   lasting facts go in `.agents/MEMORY.md` / `.agents/DECISIONS.md`. `HANDOFF.md` is the running log.
+7. Keep the log short: when it passes about 40 entries, move the older ones into `.agents/TASKS.md`
+   "Completed Recently" as one line each. Never write secrets into it.
 
 ## Verify Before Changing (Never Guess or Predict)
 
@@ -57,7 +83,7 @@ npm run prisma:seed      # seed dev admins, SKU mappings, and sample orders
   - `routes/` → define endpoints, rate limiters, and `authAdmin` middleware only.
   - `controllers/` → parse/validate input with Zod (`server/validators/`), call a service, return HTTP responses. Never put raw Prisma queries or business logic in controllers.
   - `services/` → own business logic, DB transactions, and domain rules; keep services stateless so multiple API instances can scale horizontally.
-  - `integrations/` → isolate third-party APIs (CJ Dropshipping, Zendrop) behind dedicated clients with rate limiting (`CJRateLimiter`) and caching (`cjMemoryCache`/Redis).
+  - `integrations/` → isolate third-party APIs (CJ Dropshipping) behind dedicated clients with rate limiting (`CJRateLimiter`) and caching (`cjMemoryCache`/Redis).
   - `jobs/` → run slow, retryable, or scheduled tasks (hold buffer, tracking sync, billing retries) in `worker.ts`, never blocking HTTP request handlers.
 - **Modular Frontend (`client/src/`)**:
   - Put API calls in `services/`, stateful/reusable logic in `hooks/`, global state in `context/`, and split UI pages into small domain components under `components/modules/<domain>/` or `components/storefront/`.

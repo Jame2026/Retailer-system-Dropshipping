@@ -51,7 +51,7 @@ export const CjStatusBar: React.FC<CjStatusBarProps> = ({ accountInfo, className
 
         <Link
           to="/admin/catalog"
-          className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-primary-tint border border-primary/25 text-primary font-semibold hover:bg-primary hover:text-white transition-colors"
+          className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-primary-tint border border-primary/25 text-primary font-semibold hover:bg-primary hover:text-on-primary transition-colors"
         >
           <span>SKU Mappings</span> <ArrowRight className="w-3 h-3" />
         </Link>

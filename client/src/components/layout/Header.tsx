@@ -49,7 +49,7 @@ export const Header: React.FC<HeaderProps> = ({ mobileMenuOpen = false, onToggle
           </button>
         )}
         <NavLink to="/admin" className="flex items-center group">
-          <Logo size="md" variant="horizontal" />
+          <Logo size="md" variant="horizontal" mode="admin" />
         </NavLink>
 
         <NavLink

@@ -96,7 +96,7 @@ export const ProductPurchaseOptions: React.FC<ProductPurchaseOptionsProps> = ({
             {loadingVariants ? 'Loading options...' : isOutOfStock ? 'Out of Stock' : added ? <><Check className="w-4 h-4" /> Added</> : <><ShoppingBag className="w-4 h-4" /> Add to Cart</>}
           </button>
           <button type="button" disabled={purchaseDisabled} onClick={() => onAddToCart(true)}
-            className="py-2.5 rounded-lg bg-primary hover:bg-primary-dark text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+            className="py-2.5 rounded-lg bg-primary hover:bg-primary-hover text-on-primary font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
             <Zap className="w-4 h-4" /> {loadingVariants ? "Loading..." : "Order Now"}
           </button>
         </div>

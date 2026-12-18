@@ -14,7 +14,7 @@ export interface RecentOrdersTableProps {
 }
 
 const STATUS_BADGE: Record<DashboardRow['status'], string> = {
-  Shipped: 'bg-primary text-white',
+  Shipped: 'bg-primary text-on-primary',
   Processing: 'bg-emerald-700 text-white',
   Hold: 'bg-amber-600 text-white',
   Cancelled: 'bg-slate-600 text-white',
@@ -53,7 +53,7 @@ export const RecentOrdersTable: React.FC<RecentOrdersTableProps> = ({
               <button
                 type="button"
                 onClick={onClearFilter}
-                className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-primary-tint text-primary border border-primary/25 hover:bg-primary hover:text-white transition-colors"
+                className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-primary-tint text-primary border border-primary/25 hover:bg-primary hover:text-on-primary transition-colors"
               >
                 {activeFilterLabel} ×
               </button>
@@ -69,7 +69,7 @@ export const RecentOrdersTable: React.FC<RecentOrdersTableProps> = ({
                 type="button"
                 onClick={onSimulateOrder}
                 disabled={isSimulating}
-                className="text-xs font-semibold text-primary hover:text-white bg-primary-tint hover:bg-primary border border-primary/25 px-3 py-1.5 rounded-lg transition-all flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                className="text-xs font-semibold text-primary hover:text-on-primary bg-primary-tint hover:bg-primary border border-primary/25 px-3 py-1.5 rounded-lg transition-all flex items-center gap-1 cursor-pointer disabled:opacity-50"
                 title="Inject a simulated store order to test automated dropship dispatch"
               >
                 <Plus className="w-3.5 h-3.5" />

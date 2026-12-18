@@ -4,6 +4,11 @@ A single-store dropshipping site (like a small Shopify): products come from CJ D
 customers pay with Stripe Checkout (not built yet: DS-15 to DS-21), and paid orders are placed
 with CJ automatically.
 
+## Shared with other AI sessions
+- Other AI sessions and tools work on this project too. Follow "Multi-Session Handoff" in `AGENTS.md`:
+  read `.agents/HANDOFF.md` first, claim your files, log progress there after each meaningful step,
+  re-read it before each new task and before committing, and write a handoff entry when you stop.
+
 ## Work from TASKS.md
 - `TASKS.md` is the task list. Work in the critical-path order listed at its top unless I say otherwise.
 - Before starting a task, mark it `[~]`. When its "Done when" criteria are met and verified, mark it `[x]`.

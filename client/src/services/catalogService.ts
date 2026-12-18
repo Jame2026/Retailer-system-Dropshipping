@@ -3,6 +3,7 @@ import { ApiResponse, PaginatedData } from '../types/api.types.js';
 import { SkuMapping, PricingFormulaInput, PricingFormulaResult, PricingRulesDTO } from '../types/catalog.types.js';
 import { ProductItem } from '../components/storefront/ProductCard.js';
 import { clientApiCache } from './apiCache.js';
+import type { EuropeTrendingResult } from '../types/trending.types.js';
 import { assertStorefrontMetaResponse, assertStorefrontProductsResponse } from '../utils/catalogResponse.js';
 
 export interface StorefrontFilterParams {
@@ -154,5 +155,10 @@ export const catalogService = {
       },
       { ttlMs: 60 * 60 * 1000 }
     );
+  },
+
+  async getEuropeTrending(signal?: AbortSignal): Promise<EuropeTrendingResult> {
+    const response = await apiClient.get<ApiResponse<EuropeTrendingResult>>('/api/catalog/trending/europe', { signal });
+    return response.data.data as EuropeTrendingResult;
   },
 };

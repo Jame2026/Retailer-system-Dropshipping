@@ -112,7 +112,7 @@ export const Pagination: React.FC<PaginationProps> = ({
                 }}
                 className={`w-8 h-8 rounded-lg font-bold text-xs transition-colors ${
                   page === pNum
-                    ? 'bg-primary text-white shadow-sm'
+                    ? 'bg-primary text-on-primary shadow-sm'
                     : 'text-slate-700 hover:bg-slate-100 border border-slate-200'
                 }`}
               >

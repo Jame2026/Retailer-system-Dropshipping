@@ -55,7 +55,7 @@ export const ShippingOptionCard: React.FC<ShippingOptionCardProps> = ({ rate, is
           <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400 block">Supplier Freight</span>
           <span className="text-sm font-extrabold text-primary font-mono">${rate.totalFee.toFixed(2)} USD</span>
         </div>
-        <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs transition-colors ${isSelected ? 'bg-primary text-white' : 'border border-slate-300 text-transparent'}`}>
+        <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs transition-colors ${isSelected ? 'bg-primary text-on-primary' : 'border border-slate-300 text-transparent'}`}>
           <Check className="w-3.5 h-3.5" />
         </div>
       </div>

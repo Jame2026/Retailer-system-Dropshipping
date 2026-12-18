@@ -42,7 +42,7 @@ export const CatalogPage: React.FC = () => {
     setEditingMapping({
       storeSku: newSkuParam, productName: searchParams.get('name') || '', primarySupplier: 'CJ',
       primarySupplierSku: newSkuParam, primaryCostPrice: Number(searchParams.get('cost')) || 10.0,
-      primaryShippingCost: 3.5, backupSupplier: 'ZENDROP', backupSupplierSku: '',
+      primaryShippingCost: 3.5, backupSupplier: undefined, backupSupplierSku: '',
       backupCostPrice: (Number(searchParams.get('cost')) || 10.0) + 1.0,
       markupMultiplier: defaultPricing.multiplier, shippingBufferUsd: defaultPricing.buffer,
       productImage: searchParams.get('image') || '', isActive: true,
@@ -75,7 +75,7 @@ export const CatalogPage: React.FC = () => {
   const handleOpenCreateMapping = () => {
     setEditingMapping({
       storeSku: '', productName: '', primarySupplier: 'CJ', primarySupplierSku: '',
-      primaryCostPrice: 10.0, primaryShippingCost: 3.5, backupSupplier: 'ZENDROP', backupSupplierSku: '',
+      primaryCostPrice: 10.0, primaryShippingCost: 3.5, backupSupplier: undefined, backupSupplierSku: '',
       backupCostPrice: 11.0, markupMultiplier: defaultPricing.multiplier,
       shippingBufferUsd: defaultPricing.buffer, productImage: '', isActive: true,
     });

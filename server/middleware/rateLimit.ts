@@ -123,3 +123,5 @@ export const priceCartLimiter = staticLimiter('price-cart', {
   windowSec: env.RATE_LIMIT_CHECKOUT_WINDOW_SEC,
   max: env.RATE_LIMIT_PRICE_CART_MAX,
 });
+/** Newsletter sign-up (DS-56): a person subscribes once; this stops a script filling the list. */
+export const newsletterLimiter = staticLimiter('newsletter', { windowSec: 3600, max: 10 });

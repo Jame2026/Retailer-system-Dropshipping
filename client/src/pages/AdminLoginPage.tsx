@@ -133,7 +133,7 @@ export const AdminLoginPage: React.FC = () => {
       <main className="flex-1 flex items-center justify-center p-4 sm:p-6 my-8">
         <div className="w-full max-w-lg bg-white rounded-2xl border border-slate-200 shadow-sm p-8 sm:p-10 space-y-6">
           <div className="text-center space-y-2">
-            <Logo size="lg" variant="stacked" showText={false} className="mx-auto mb-2" />
+            <Logo size="md" variant="stacked" mode="admin" className="mx-auto mb-4" />
             <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Admin Sign In</h1>
             <p className="text-xs sm:text-sm text-slate-500">
               Sign in to manage orders, supplier catalog, and pricing automation
@@ -192,7 +192,7 @@ export const AdminLoginPage: React.FC = () => {
       </main>
 
       <footer className="py-5 text-center text-xs text-slate-500 border-t border-slate-200 bg-white">
-        <p>Â© {new Date().getFullYear()} Dropship Core Â· Store Operations</p>
+        <p>© {new Date().getFullYear()} Hao Haang · Store Operations</p>
       </footer>
     </div>
   );

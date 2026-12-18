@@ -45,7 +45,7 @@ export const UserPortalHeader: React.FC<UserPortalHeaderProps> = ({
             <button
               type="button"
               onClick={onMoveAllToCart}
-              className="px-3.5 py-2 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+              className="px-3.5 py-2 rounded-lg bg-primary hover:bg-primary-hover text-on-primary text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
             >
               <ShoppingBag className="w-3.5 h-3.5" /> Add All to Cart
             </button>

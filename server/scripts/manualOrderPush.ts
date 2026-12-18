@@ -8,7 +8,7 @@ async function run() {
   const forceSupplier = args[1] as SupplierType | undefined;
 
   if (!orderIdentifier) {
-    console.log('Usage: npx tsx scripts/manualOrderPush.ts <orderId_or_orderNumber> [CJ|ZENDROP]');
+    console.log('Usage: npx tsx scripts/manualOrderPush.ts <orderId_or_orderNumber> [CJ]');
     process.exit(1);
   }
 

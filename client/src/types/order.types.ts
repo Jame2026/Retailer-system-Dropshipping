@@ -11,7 +11,7 @@ export type OrderStatus =
   | 'REFUNDED'
   | 'MANUAL_REVIEW';
 
-export type SupplierType = 'CJ' | 'ZENDROP' | 'CUSTOM';
+export type SupplierType = 'CJ' | 'CUSTOM';
 
 export interface OrderItem {
   id: string;

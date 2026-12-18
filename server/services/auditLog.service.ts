@@ -4,7 +4,7 @@ import { logger } from '../utils/logger.js';
 import { mask } from '../utils/secretBox.js';
 
 /**
- * Admin audit trail for payment settings and refunds (DS-37).
+ * Admin audit trail for payment settings and refunds (DS-37) and blog posts (DS-54).
  *
  * Writing an entry must never be the reason an action fails — a refund that
  * reached Stripe is not undone by a logging error — so `recordAudit` swallows
@@ -16,6 +16,12 @@ export const AUDIT_ACTIONS = {
   modeSwitched: 'payments.mode.switched',
   connectionTested: 'payments.connection.tested',
   refundIssued: 'payments.refund.issued',
+  blogPostCreated: 'blog.post.created',
+  blogPostUpdated: 'blog.post.updated',
+  blogPostDeleted: 'blog.post.deleted',
+  newsletterSubscriberDeleted: 'newsletter.subscriber.deleted',
+  newsletterExported: 'newsletter.exported',
+  brandLogoUpdated: 'brand.logo.updated',
 } as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[keyof typeof AUDIT_ACTIONS];

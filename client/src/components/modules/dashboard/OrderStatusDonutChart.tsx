@@ -60,7 +60,7 @@ export const OrderStatusDonutChart: React.FC<OrderStatusDonutChartProps> = ({
           <button
             type="button"
             onClick={() => onSelectFilter('')}
-            className="text-[11px] font-semibold text-primary bg-primary-tint border border-primary/25 px-2 py-0.5 rounded-full hover:bg-primary hover:text-white transition-colors"
+            className="text-[11px] font-semibold text-primary bg-primary-tint border border-primary/25 px-2 py-0.5 rounded-full hover:bg-primary hover:text-on-primary transition-colors"
           >
             Clear filter ×
           </button>

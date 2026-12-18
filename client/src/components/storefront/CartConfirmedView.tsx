@@ -82,7 +82,7 @@ export const CartConfirmedView: React.FC<CartConfirmedViewProps> = ({
           <button
             type="button"
             onClick={onTrackOrder}
-            className="w-full py-2.5 bg-primary hover:bg-primary-dark text-white font-semibold text-xs rounded-lg shadow-sm transition-colors"
+            className="w-full py-2.5 bg-primary hover:bg-primary-hover text-on-primary font-semibold text-xs rounded-lg shadow-sm transition-colors"
           >
             Track My Order →
           </button>
@@ -92,7 +92,7 @@ export const CartConfirmedView: React.FC<CartConfirmedViewProps> = ({
               to="/account/login"
               state={{ from: '/user?tab=orders' }}
               onClick={onContinue}
-              className="block w-full py-2.5 bg-primary hover:bg-primary-dark text-white font-semibold text-xs rounded-lg shadow-sm transition-colors"
+              className="block w-full py-2.5 bg-primary hover:bg-primary-hover text-on-primary font-semibold text-xs rounded-lg shadow-sm transition-colors"
             >
               Sign In to Track Order →
             </Link>

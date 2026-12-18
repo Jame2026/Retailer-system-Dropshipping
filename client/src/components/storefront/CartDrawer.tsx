@@ -44,7 +44,7 @@ export const CartDrawer: React.FC = () => {
     <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label="Shopping Cart">
       <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm animate-backdrop-in" onClick={d.handleClose} />
       <div ref={d.panelRef} className="relative w-full max-w-md bg-white text-slate-900 h-full shadow-2xl flex flex-col z-10 border-l border-slate-200 animate-drawer-in">
-        <div className="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between bg-[#F8FAFC]">
+        <div className="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between bg-surface">
           <div className="flex items-center gap-2.5">
             <ShoppingBag className="w-5 h-5 text-primary-dark" />
             <h3 className="font-bold text-sm uppercase tracking-wider text-slate-900">{title}</h3>
@@ -97,7 +97,7 @@ export const CartDrawer: React.FC = () => {
               <ShoppingBag className="w-12 h-12 mx-auto text-slate-300 stroke-[1.5]" />
               <p className="text-sm font-semibold text-slate-700">Your cart is empty</p>
               <p className="text-xs text-slate-500">Browse our catalog and add items to order.</p>
-              <button type="button" onClick={() => { d.handleClose(); navigate('/shop'); }} className="inline-flex items-center px-4 py-2 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-semibold transition-colors">
+              <button type="button" onClick={() => { d.handleClose(); navigate('/shop'); }} className="inline-flex items-center px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-on-primary text-xs font-semibold transition-colors">
                 Browse Shop
               </button>
             </div>

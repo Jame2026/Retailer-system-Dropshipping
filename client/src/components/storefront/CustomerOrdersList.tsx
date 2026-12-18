@@ -115,7 +115,7 @@ export const CustomerOrdersList: React.FC = () => {
       <div className="py-14 text-center rounded-xl border border-slate-200 bg-white p-8 space-y-3">
         <Package className="w-8 h-8 text-primary-dark mx-auto" />
         <h3 className="text-sm font-bold text-slate-900">Sign in to view orders</h3>
-        <NavLink to="/account/login" state={{ from: '/user?tab=orders' }} className="inline-flex items-center px-4 py-2 rounded-lg bg-primary hover:bg-primary-dark text-white font-semibold text-xs transition-colors">
+        <NavLink to="/account/login" state={{ from: '/user?tab=orders' }} className="inline-flex items-center px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-on-primary font-semibold text-xs transition-colors">
           Sign In
         </NavLink>
       </div>
@@ -141,7 +141,7 @@ export const CustomerOrdersList: React.FC = () => {
               onClick={() => setStatusFilter(f.id)}
               className={`px-3 py-1 rounded-full text-xs font-semibold transition-colors ${
                 statusFilter === f.id
-                  ? 'bg-primary text-white'
+                  ? 'bg-primary text-on-primary'
                   : 'bg-white border border-slate-200 text-slate-600 hover:border-primary hover:text-primary-dark'
               }`}
             >
@@ -174,7 +174,7 @@ export const CustomerOrdersList: React.FC = () => {
         <div className="py-14 text-center rounded-xl border border-slate-200 bg-white p-8 space-y-3">
           <Package className="w-8 h-8 text-slate-600 mx-auto" />
           <h3 className="text-sm font-bold text-slate-900">No orders yet</h3>
-          <NavLink to="/shop" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary hover:bg-primary-dark text-white font-semibold text-xs">
+          <NavLink to="/shop" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-on-primary font-semibold text-xs">
             <ShoppingBag className="w-3.5 h-3.5" /> Browse Shop
           </NavLink>
         </div>

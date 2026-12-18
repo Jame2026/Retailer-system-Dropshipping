@@ -69,7 +69,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, viewMode = 'g
         <div className="group bg-white rounded-xl border border-slate-200 hover:border-primary/60 hover:shadow-md transition-all duration-200 flex flex-col sm:flex-row items-center gap-5 p-4">
           <Link to={productUrl} className="relative w-full sm:w-40 h-40 rounded-lg bg-slate-50/70 p-2 overflow-hidden shrink-0 block">
             {discountPct > 0 && (
-              <span className="absolute top-2 left-2 z-10 px-2 py-0.5 rounded bg-primary text-white text-xs font-bold">
+              <span className="absolute top-2 left-2 z-10 px-2 py-0.5 rounded bg-primary text-on-primary text-xs font-bold">
                 -{discountPct}%
               </span>
             )}
@@ -106,7 +106,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, viewMode = 'g
                 Quick View
               </button>
               <button type="button" onClick={handleAdd} disabled={added || allVariantsOutOfStock}
-                className={`px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors disabled:opacity-60 disabled:cursor-not-allowed ${allVariantsOutOfStock ? 'bg-slate-100 text-slate-500 border border-slate-200' : 'bg-primary hover:bg-primary-dark text-white'}`}>
+                className={`px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors disabled:opacity-60 disabled:cursor-not-allowed ${allVariantsOutOfStock ? 'bg-slate-100 text-slate-500 border border-slate-200' : 'bg-primary hover:bg-primary-hover text-on-primary'}`}>
                 {allVariantsOutOfStock ? 'Out of Stock' : added ? <><Check className="w-3.5 h-3.5" /> Added</> : <><ShoppingBag className="w-3.5 h-3.5" /> Add to Cart</>}
               </button>
             </div>
@@ -122,7 +122,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, viewMode = 'g
       <div className="group bg-white rounded-xl border border-slate-200 hover:border-primary/60 hover:shadow-md transition-all duration-200 flex flex-col justify-between overflow-hidden">
         <div className="relative aspect-square bg-slate-50/70 p-4 overflow-hidden">
           {discountPct > 0 ? (
-            <span className="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 rounded-md bg-primary text-white text-xs font-bold shadow-sm">-{discountPct}%</span>
+            <span className="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 rounded-md bg-primary text-on-primary text-xs font-bold shadow-sm">-{discountPct}%</span>
           ) : product.tag ? (
             <span className="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 rounded-md bg-white/95 border border-slate-200 text-slate-700 text-xs font-semibold">{product.tag}</span>
           ) : null}
@@ -192,10 +192,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, viewMode = 'g
               disabled={added || allVariantsOutOfStock}
               className={`w-full py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors disabled:opacity-60 disabled:cursor-not-allowed ${
                 added
-                  ? 'bg-primary text-white border border-primary'
+                  ? 'bg-primary text-on-primary border border-primary'
                   : allVariantsOutOfStock
                   ? 'bg-slate-100 text-slate-500 border border-slate-200'
-                  : 'bg-primary-tint text-primary-dark border border-primary/25 hover:bg-primary hover:text-white hover:border-primary'
+                  : 'bg-primary-tint text-primary-dark border border-primary/25 hover:bg-primary hover:text-on-primary hover:border-primary'
               }`}
             >
               {allVariantsOutOfStock ? 'Out of Stock' : added ? <><Check className="w-3.5 h-3.5" /> Added to Cart</> : <><ShoppingBag className="w-3.5 h-3.5" /> Add to Cart</>}

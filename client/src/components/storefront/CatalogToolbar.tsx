@@ -37,7 +37,7 @@ export const CatalogToolbar: React.FC<CatalogToolbarProps> = ({
           onClick={() => onViewModeChange('grid')}
           className={`p-1.5 rounded border transition-colors ${
             viewMode === 'grid'
-              ? 'bg-primary text-white border-primary'
+              ? 'bg-primary text-on-primary border-primary'
               : 'border-slate-300 text-slate-500 hover:bg-slate-100'
           }`}
           title="Grid View"
@@ -51,7 +51,7 @@ export const CatalogToolbar: React.FC<CatalogToolbarProps> = ({
           onClick={() => onViewModeChange('list')}
           className={`p-1.5 rounded border transition-colors ${
             viewMode === 'list'
-              ? 'bg-primary text-white border-primary'
+              ? 'bg-primary text-on-primary border-primary'
               : 'border-slate-300 text-slate-500 hover:bg-slate-100'
           }`}
           title="List View"

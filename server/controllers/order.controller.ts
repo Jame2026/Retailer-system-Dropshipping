@@ -41,7 +41,6 @@ export class OrderController {
       const updated = await orderService.manualOverride(
         validated.orderId,
         validated.action,
-        validated.targetSupplier as any,
         validated.notes
       );
 

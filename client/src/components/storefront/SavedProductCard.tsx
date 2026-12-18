@@ -84,7 +84,7 @@ export const SavedProductCard: React.FC<SavedProductCardProps> = ({ product }) =
             onClick={handleAdd}
             disabled={added}
             className={`px-3 py-1.5 rounded-lg font-semibold text-xs flex items-center gap-1.5 transition-colors ${
-              added ? 'bg-primary text-white' : 'bg-primary-tint hover:bg-primary text-primary-dark hover:text-white'
+              added ? 'bg-primary text-on-primary' : 'bg-primary-tint hover:bg-primary text-primary-dark hover:text-on-primary'
             }`}
           >
             {added ? (

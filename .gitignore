@@ -42,3 +42,7 @@ lerna-debug.log*
 *.sln
 *.sw?
 Thumbs.db
+
+# Local AI workspace and session handoff
+/AI-WORKSPACE/
+/.agents/

@@ -73,7 +73,7 @@ export const CartFooter: React.FC<CartFooterProps> = ({
           form={submitFormId}
           onClick={submitFormId ? undefined : onAction}
           disabled={isCheckingOut || actionDisabled}
-          className="flex-1 py-2.5 px-4 bg-primary hover:bg-primary-dark text-white font-semibold text-sm rounded-lg transition-colors flex items-center justify-center gap-2 active:scale-[0.98] disabled:opacity-60"
+          className="flex-1 py-2.5 px-4 bg-primary hover:bg-primary-hover text-on-primary font-semibold text-sm rounded-lg transition-colors flex items-center justify-center gap-2 active:scale-[0.98] disabled:opacity-60"
         >
           {isCheckingOut ? (
             <><Loader2 className="w-4 h-4 animate-spin" /> {step === 'payment' ? 'Processing payment...' : 'Creating order...'}</>

@@ -6,31 +6,24 @@ let dispatcher: typeof import('../services/order.dispatcher.js');
 let cjCalls: any[] = [];
 let cjCreate: (payload: any) => Promise<any>;
 let variants: Array<{ vid: string; variantSku: string }> = [];
-let zendropCalls: any[] = [];
 
 before(async () => {
   await installFakes();
   const { cjOrder } = await import('../integrations/cj/cj.order.js');
   const { cjClient } = await import('../integrations/cj/cj.client.js');
   const { cjProductService } = await import('../integrations/cj/cj.product.js');
-  const { zendropClient } = await import('../integrations/zendrop/zendrop.client.js');
   cjOrder.createOrder = async (payload: any) => {
     cjCalls.push(payload);
     return cjCreate(payload);
   };
   cjClient.request = (async () => ({ data: null })) as any; // no VID lookup hit, stock unknown
   cjProductService.getProductDetail = (async () => ({ variants })) as any;
-  zendropClient.createOrder = (async (p: any) => {
-    zendropCalls.push(p);
-    return { success: true, order_id: 'ZD-1', total: 9 };
-  }) as any;
   dispatcher = await import('../services/order.dispatcher.js');
 });
 
 beforeEach(() => {
   resetStore();
   cjCalls = [];
-  zendropCalls = [];
   variants = [];
   cjCreate = async () => {
     await new Promise((r) => setTimeout(r, 5));
@@ -93,9 +86,9 @@ describe('dispatch blocks wrong items', () => {
   it('blocks a forced supplier the SKU has no mapping for', async () => {
     seedMapping('SKU-1', { primarySupplierVid: 'V1' });
     const o = seedOrder({ status: 'FAILED_BILLING' });
-    const r = await dispatch(o.id, 'ZENDROP');
+    const r = await dispatch(o.id, 'CUSTOM');
     assert.equal(r.status, 'MANUAL_REVIEW');
-    assert.equal(zendropCalls.length, 0);
+    assert.equal(cjCalls.length, 0);
   });
 
   it('sends the exact mapped variant id', async () => {

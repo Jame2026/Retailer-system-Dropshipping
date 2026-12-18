@@ -30,44 +30,34 @@ export const StoreUserMenu: React.FC = () => {
   if (!isAuthenticated || !user) {
     const from = location.pathname + location.search;
     return (
-      <div className="hidden sm:flex items-center gap-2 pl-1">
-        <div className="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-500">
-          <User className="w-4 h-4" />
-        </div>
-        <div className="text-xs leading-tight">
-          <span className="text-xs text-slate-600 block">Welcome!</span>
-          <div className="flex items-center gap-1 text-slate-700 font-medium">
-            <Link to="/account/login" state={{ from }} className="hover:text-primary-dark">
-              Sign in
-            </Link>
-            <span className="text-slate-300">|</span>
-            <Link to="/account/login?mode=register" state={{ from }} className="hover:text-primary-dark">
-              Register
-            </Link>
-          </div>
-        </div>
-      </div>
+      // Icon only, like the reference header; the login page offers both sign in and register.
+      <Link
+        to="/account/login"
+        state={{ from }}
+        aria-label="Sign in or register"
+        title="Sign in or register"
+        className="hidden sm:inline-flex rounded-full p-2 text-white transition-colors hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+      >
+        <User className="h-6 w-6" strokeWidth={1.5} />
+      </Link>
     );
   }
 
   return (
-    <div ref={menuRef} className="relative hidden sm:block pl-1">
+    <div ref={menuRef} className="relative hidden sm:block">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-controls="store-user-menu"
         aria-haspopup="menu"
-        className="flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-slate-50 transition-colors"
+        aria-label={`Account menu for ${user.name?.split(' ')[0] || 'Shopper'}`}
+        className="flex items-center gap-1 rounded-full py-1 pl-1 pr-1.5 transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
       >
-        <div className="w-8 h-8 rounded-full bg-primary-tint border border-primary/25 flex items-center justify-center text-primary-dark font-bold text-xs">
+        <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-on-primary font-bold text-xs">
           {user.name?.[0]?.toUpperCase() || <User className="w-4 h-4" />}
         </div>
-        <div className="text-left leading-tight hidden lg:block">
-          <span className="text-xs text-slate-600 block">Account</span>
-          <span className="text-xs font-semibold text-slate-800">{user.name?.split(' ')[0] || 'Shopper'}</span>
-        </div>
-        <ChevronDown className={`w-3.5 h-3.5 text-slate-600 transition-transform ${open ? 'rotate-180' : ''}`} />
+        <ChevronDown className={`w-3.5 h-3.5 text-white/80 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
 
       {open && (

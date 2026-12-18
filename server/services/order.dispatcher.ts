@@ -3,7 +3,6 @@ import { Order, OrderStatus, SupplierType } from '@prisma/client';
 import { planOrder, checkCjStock, type Plan } from './order.dispatchPlan.js';
 import { claimDispatch, finishDispatch } from './order.stateMachine.js';
 import { cjOrder } from '../integrations/cj/cj.order.js';
-import { zendropClient } from '../integrations/zendrop/zendrop.client.js';
 import { logger } from '../utils/logger.js';
 import { env } from '../config/env.js';
 
@@ -96,30 +95,8 @@ export class OrderDispatcher {
         return this.recordRejection(finish, res.message || 'CJ API returned failure status', SupplierType.CJ, res.data?.orderId);
       }
 
-      const res = await zendropClient.createOrder({
-        order_id: order.orderNumber,
-        shipping_address: {
-          name: order.shippingName,
-          address1: order.shippingAddress1,
-          address2: order.shippingAddress2 || undefined,
-          city: order.shippingCity,
-          province: order.shippingProvince,
-          zip: order.shippingZip,
-          country: order.shippingCountryCode,
-          phone: order.customerPhone || undefined,
-        },
-        line_items: plan.lines.map((l) => ({ sku: l.sku, quantity: l.item.quantity })),
-      });
-      if (res.success) {
-        return finish(OrderStatus.DISPATCHED_TO_SUPPLIER, {
-          supplierType: SupplierType.ZENDROP,
-          supplierOrderId: res.order_id,
-          supplierTotalCost: res.total,
-          dispatchedAt: new Date(),
-          lastErrorReason: null,
-        });
-      }
-      return this.recordRejection(finish, res.error || 'Zendrop API returned error', SupplierType.ZENDROP);
+      // planOrder only plans CJ; this guards the type, not a reachable path.
+      return toReview(`Supplier ${plan.supplier} cannot be dispatched automatically`);
     } catch (error: any) {
       const message = String(error?.message ?? error);
       logger.error({ orderId, error: message }, 'Supplier call failed without a clear answer');

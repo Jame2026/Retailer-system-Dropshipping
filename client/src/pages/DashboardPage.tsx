@@ -130,7 +130,7 @@ export const DashboardPage: React.FC = () => {
           <button
             type="button"
             onClick={() => { exportOrdersToCsv(displayRows); showToast('success', 'Exported', 'Downloaded live CSV orders report.'); }}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-semibold transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-semibold transition-colors"
           >
             <Upload className="w-3.5 h-3.5" /> Export CSV
           </button>

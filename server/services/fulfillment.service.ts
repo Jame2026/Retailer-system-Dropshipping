@@ -1,7 +1,6 @@
 import { prisma } from '../database/client.js';
 import { FulfillmentStatus, OrderStatus, SupplierType } from '@prisma/client';
 import { cjOrder } from '../integrations/cj/cj.order.js';
-import { zendropClient } from '../integrations/zendrop/zendrop.client.js';
 import { logger } from '../utils/logger.js';
 import { transitionOrder } from './order.stateMachine.js';
 
@@ -30,8 +29,6 @@ export class FulfillmentService {
 
         if (order.supplierType === SupplierType.CJ) {
           trackingInfo = await cjOrder.getTrackingInfo(order.supplierOrderId);
-        } else if (order.supplierType === SupplierType.ZENDROP) {
-          trackingInfo = await zendropClient.getTrackingInfo(order.supplierOrderId);
         }
 
         if (trackingInfo && trackingInfo.trackingNumber) {

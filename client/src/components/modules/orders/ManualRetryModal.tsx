@@ -7,9 +7,9 @@ import { SupplierType } from '../../../types/order.types.js';
 import { orderService } from '../../../services/orderService.js';
 import { useNotification } from '../../../context/NotificationContext.js';
 import { formatTimeRemaining } from '../../../utils/formatDate.js';
-import { Zap, RotateCcw, ArrowLeftRight, AlertTriangle, Ban, Check, Clock } from 'lucide-react';
+import { Zap, RotateCcw, AlertTriangle, Ban, Check, Clock } from 'lucide-react';
 
-export type ActionType = 'RELEASE_NOW' | 'RETRY_DISPATCH' | 'SWITCH_SUPPLIER' | 'SET_MANUAL_REVIEW' | 'CANCEL';
+export type ActionType = 'RELEASE_NOW' | 'RETRY_DISPATCH' | 'SET_MANUAL_REVIEW' | 'CANCEL';
 
 export interface ManualRetryModalProps {
   isOpen: boolean;
@@ -26,7 +26,6 @@ export const ManualRetryModal: React.FC<ManualRetryModalProps> = ({
   isOpen, onClose, orderId, orderNumber, orderStatus, holdExpiresAt, currentSupplier, onSuccess,
 }) => {
   const { showToast } = useNotification();
-  const [supplier, setSupplier] = useState<SupplierType>(currentSupplier || 'CJ');
   const [actionType, setActionType] = useState<ActionType>('RELEASE_NOW');
   const [notes, setNotes] = useState('');
   const [loading, setLoading] = useState(false);
@@ -51,12 +50,6 @@ export const ManualRetryModal: React.FC<ManualRetryModalProps> = ({
       border: 'border-primary bg-primary-tint', iconColor: 'text-primary bg-white border border-primary/25',
     },
     {
-      id: 'SWITCH_SUPPLIER' as ActionType, title: 'Switch Supplier Partner', icon: ArrowLeftRight, btnText: 'Switch Supplier & Send',
-      desc: 'Change fulfillment partner (route to Zendrop instead of CJ Dropshipping).',
-      variant: 'primary' as const, isRecommended: false,
-      border: 'border-primary bg-primary-tint', iconColor: 'text-slate-700 bg-slate-100',
-    },
-    {
       id: 'SET_MANUAL_REVIEW' as ActionType, title: 'Pause for Manual Review', icon: AlertTriangle, btnText: 'Put on Manual Review',
       desc: 'Freeze fulfillment so staff can verify customer address, phone, or SKU mapping.',
       variant: 'secondary' as const, isRecommended: false,
@@ -75,7 +68,7 @@ export const ManualRetryModal: React.FC<ManualRetryModalProps> = ({
   const handleExecute = async () => {
     try {
       setLoading(true);
-      await orderService.manualOverride({ orderId, action: actionType, targetSupplier: supplier, notes: notes.trim() || undefined });
+      await orderService.manualOverride({ orderId, action: actionType, notes: notes.trim() || undefined });
       showToast('success', 'Action Completed', `Order ${orderNumber} updated successfully.`);
       onSuccess();
       onClose();
@@ -146,20 +139,6 @@ export const ManualRetryModal: React.FC<ManualRetryModalProps> = ({
             })}
           </div>
         </div>
-
-        {actionType === 'SWITCH_SUPPLIER' && (
-          <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
-            <Select
-              label="Select New Fulfillment Partner"
-              value={supplier}
-              options={[
-                { value: 'CJ', label: 'CJ Dropshipping (Primary Priority 1)' },
-                { value: 'ZENDROP', label: 'Zendrop (Backup Fallback Priority 2)' },
-              ]}
-              onChange={(e) => setSupplier(e.target.value as SupplierType)}
-            />
-          </div>
-        )}
 
         {actionType === 'CANCEL' && (
           <div className="p-3 bg-rose-50 rounded-xl border border-rose-200 text-rose-800 text-xs flex items-center gap-2">

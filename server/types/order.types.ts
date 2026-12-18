@@ -57,13 +57,13 @@ export interface StoreOrderPayload {
 export interface CreateSkuMappingDTO {
   storeSku: string;
   productName: string;
-  primarySupplier: 'CJ' | 'ZENDROP' | 'CUSTOM';
+  primarySupplier: 'CJ' | 'CUSTOM';
   primarySupplierSku: string;
   primarySupplierPid?: string;
   primarySupplierVid?: string;
   primaryCostPrice: number;
   primaryShippingCost?: number;
-  backupSupplier?: 'CJ' | 'ZENDROP' | 'CUSTOM';
+  backupSupplier?: 'CJ' | 'CUSTOM';
   backupSupplierSku?: string;
   backupSupplierPid?: string;
   backupSupplierVid?: string;

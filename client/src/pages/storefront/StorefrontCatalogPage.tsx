@@ -1,9 +1,6 @@
 import React, { useState } from 'react';
 import { SlidersHorizontal } from 'lucide-react';
-import { StoreHeader } from '../../components/storefront/StoreHeader.js';
-import { StoreFooter } from '../../components/storefront/StoreFooter.js';
 import { CategorySidebar } from '../../components/storefront/CategorySidebar.js';
-import { CartDrawer } from '../../components/storefront/CartDrawer.js';
 import { ErrorState } from '../../components/common/ErrorState.js';
 import { Pagination } from '../../components/common/Pagination.js';
 import { CatalogToolbar } from '../../components/storefront/CatalogToolbar.js';
@@ -11,12 +8,9 @@ import { CatalogBreadcrumbBar } from '../../components/storefront/CatalogBreadcr
 import { CatalogActiveFilters } from '../../components/storefront/CatalogActiveFilters.js';
 import { CatalogProductSection } from '../../components/storefront/CatalogProductSection.js';
 import { TrendingSection } from '../../components/storefront/TrendingSection.js';
-import { FloatingActions } from '../../components/storefront/FloatingActions.js';
-import { useStorefrontLayout } from '../../components/layout/StorefrontLayout.js';
 import { useStorefrontCatalog } from '../../hooks/useStorefrontCatalog.js';
 
 export const StorefrontCatalogPage: React.FC = () => {
-  const { isInsideStorefrontLayout } = useStorefrontLayout();
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const {
     selectedCategory, searchQuery, activeTag, sortBy, maxPriceSlider, activeMaxPrice,
@@ -26,7 +20,7 @@ export const StorefrontCatalogPage: React.FC = () => {
   } = useStorefrontCatalog();
 
   const content = (
-    <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 space-y-5">
+    <main className="flex-1 max-w-[1920px] w-full mx-auto px-4 sm:px-6 lg:px-10 2xl:px-14 py-8 space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <CatalogBreadcrumbBar
           categoryOrTag={selectedCategory || activeTag}
@@ -141,17 +135,5 @@ export const StorefrontCatalogPage: React.FC = () => {
     </main>
   );
 
-  if (isInsideStorefrontLayout) {
-    return content;
-  }
-
-  return (
-    <div className="min-h-screen bg-[#F8FAFC] flex flex-col font-['Plus_Jakarta_Sans',sans-serif] text-slate-900">
-      <StoreHeader />
-      {content}
-      <StoreFooter />
-      <CartDrawer />
-      <FloatingActions />
-    </div>
-  );
+  return content;
 };

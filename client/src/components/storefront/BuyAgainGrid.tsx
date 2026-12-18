@@ -82,7 +82,7 @@ export const BuyAgainGrid: React.FC = () => {
         <h3 className="text-sm font-bold text-slate-900">No past items yet</h3>
         <Link
           to="/shop"
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-semibold transition-colors"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-on-primary text-xs font-semibold transition-colors"
         >
           Browse Shop <ArrowRight className="w-3.5 h-3.5" />
         </Link>
@@ -161,8 +161,8 @@ export const BuyAgainGrid: React.FC = () => {
                   disabled={isAdded}
                   className={`px-3 py-1.5 rounded-lg font-semibold text-xs flex items-center gap-1.5 transition-colors ${
                     isAdded
-                      ? 'bg-primary text-white'
-                      : 'bg-primary-tint hover:bg-primary text-primary-dark hover:text-white'
+                      ? 'bg-primary text-on-primary'
+                      : 'bg-primary-tint hover:bg-primary text-primary-dark hover:text-on-primary'
                   }`}
                 >
                   {isAdded ? (

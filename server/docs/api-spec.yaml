@@ -71,10 +71,7 @@ paths:
                   format: uuid
                 action:
                   type: string
-                  enum: [RELEASE_NOW, CANCEL, RETRY_DISPATCH, SWITCH_SUPPLIER, SET_MANUAL_REVIEW]
-                targetSupplier:
-                  type: string
-                  enum: [CJ, ZENDROP, CUSTOM]
+                  enum: [RELEASE_NOW, CANCEL, RETRY_DISPATCH, SET_MANUAL_REVIEW]
                 notes:
                   type: string
       responses:
@@ -105,7 +102,7 @@ paths:
                   type: string
                 primarySupplier:
                   type: string
-                  enum: [CJ, ZENDROP, CUSTOM]
+                  enum: [CJ, CUSTOM]
                 primarySupplierSku:
                   type: string
                 primaryCostPrice:
@@ -126,6 +123,136 @@ paths:
         '200':
           description: SKU mapping saved
 
+  /api/blog/posts:
+    get:
+      summary: Published blog posts, newest first (DS-54). Public.
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 24, default: 9 } }
+      responses:
+        '200': { description: 'items[] with slug, title, excerpt, coverUrl, coverAlt, publishedAt, authorName, readingMinutes' }
+  /api/blog/posts/{slug}:
+    get:
+      summary: One published post with its Markdown body. Drafts answer 404. Public.
+      parameters:
+        - { name: slug, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: The post }
+        '404': { description: Not found or not published }
+  /api/blog/posts/{id}/cover:
+    get:
+      summary: Uploaded cover image bytes, cacheable for a year (the URL carries a version). Public.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: 'image/png, image/jpeg, image/webp or image/gif' }
+        '404': { description: No uploaded cover }
+  /api/admin/blog:
+    get:
+      summary: All posts for the admin list (no body). Staff only.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [DRAFT, PUBLISHED] } }
+        - { name: search, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+      responses:
+        '200': { description: Paginated posts }
+    post:
+      summary: Create a post. Audited as blog.post.created. Staff only.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, excerpt, content]
+              properties:
+                title: { type: string, maxLength: 160 }
+                slug: { type: string, description: 'Optional; made from the title when empty' }
+                excerpt: { type: string, maxLength: 320 }
+                content: { type: string, description: Markdown }
+                coverImage: { type: string, nullable: true, description: 'PNG/JPEG/WebP/GIF data URL (about 600 KB max) or https link' }
+                coverAlt: { type: string, nullable: true }
+                status: { type: string, enum: [DRAFT, PUBLISHED], default: DRAFT }
+      responses:
+        '201': { description: Created }
+        '409': { description: Another post already uses that slug }
+  /api/admin/blog/{id}:
+    get:
+      summary: One post for the editor. Staff only.
+      security: [{ bearerAuth: [] }]
+      responses: { '200': { description: The post }, '404': { description: Not found } }
+    put:
+      summary: Update any fields; omit coverImage to keep the cover, null to remove it. Audited. Staff only.
+      security: [{ bearerAuth: [] }]
+      responses: { '200': { description: Updated }, '409': { description: Slug taken } }
+    delete:
+      summary: Delete a post. Audited as blog.post.deleted. Staff only.
+      security: [{ bearerAuth: [] }]
+      responses: { '200': { description: Deleted } }
+  /api/newsletter/subscribe:
+    post:
+      summary: Newsletter sign-up from the store footer (DS-56). Public, 10 per hour per IP.
+      description: Always answers the same way for new and existing emails, so it never reveals who is subscribed. A filled "website" field (bot trap) is answered normally but not saved.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email: { type: string, format: email, maxLength: 254 }
+                website: { type: string, description: 'Bot trap; people leave it empty' }
+      responses:
+        '200': { description: 'Saved, or already on the list; same answer either way' }
+        '400': { description: 'Invalid email; details[].message says why' }
+        '429': { description: Too many sign-ups from this connection }
+  /api/admin/newsletter:
+    get:
+      summary: Subscribers, newest first. Staff only.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, maximum: 100, default: 25 } }
+        - { name: search, in: query, schema: { type: string } }
+      responses:
+        '200': { description: 'items[] with id, email, source, consentedAt, createdAt' }
+  /api/admin/newsletter/export:
+    get:
+      summary: All subscribers as CSV. Audited as newsletter.exported. Staff only.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: 'text/csv attachment: email, source, subscribed_at, consented_at' }
+  /api/admin/newsletter/{id}:
+    delete:
+      summary: Remove a subscriber for good (unsubscribe or erasure). Audited with a masked email. Staff only.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Removed }
+        '404': { description: Not found }
+  /api/brand:
+    get:
+      summary: Logo style (DS-57). Public, cached 60 s.
+      responses:
+        '200': { description: 'data.logoSeason is auto, classic, spring, summer, autumn or winter' }
+  /api/admin/brand:
+    put:
+      summary: Change the logo style. Audited as brand.logo.updated. Staff only.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [logoSeason]
+              properties:
+                logoSeason: { type: string, enum: [auto, classic, spring, summer, autumn, winter] }
+      responses:
+        '200': { description: Saved }
+        '400': { description: Unknown style }
 components:
   securitySchemes:
     bearerAuth:

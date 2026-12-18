@@ -54,33 +54,3 @@ export interface CJSourcingQueryPayload {
   estimatedDailyOrders?: number;
   notes?: string;
 }
-
-export interface ZendropOrderPayload {
-  order_id: string;
-  shipping_address: {
-    name: string;
-    address1: string;
-    address2?: string;
-    city: string;
-    province: string;
-    zip: string;
-    country: string;
-    phone?: string;
-  };
-  line_items: Array<{
-    variant_id?: string;
-    sku?: string;
-    quantity: number;
-  }>;
-}
-
-export interface ZendropOrderResponse {
-  success: boolean;
-  order_id: string;
-  status: string;
-  total: number;
-  error?: string;
-  id?: string;
-  fulfillment_status?: string;
-  tracking_number?: string | null;
-}

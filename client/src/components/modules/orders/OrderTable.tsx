@@ -155,7 +155,7 @@ export const OrderTable: React.FC<OrderTableProps> = ({
                       type="button"
                       onClick={() => handleRelease(order)}
                       disabled={releasingId === order.id}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg bg-primary-tint text-primary border border-primary/25 hover:bg-primary hover:text-white transition-colors"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg bg-primary-tint text-primary border border-primary/25 hover:bg-primary hover:text-on-primary transition-colors"
                     >
                       <Zap className={`w-3 h-3 ${releasingId === order.id ? 'animate-bounce' : ''}`} />
                       {releasingId === order.id ? 'Shipping...' : 'Ship Now'}

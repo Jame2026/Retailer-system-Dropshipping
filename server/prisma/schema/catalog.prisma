@@ -10,7 +10,7 @@ model SkuMapping {
   primaryCostPrice      Float
   primaryShippingCost   Float          @default(0.0)
 
-  backupSupplier        SupplierType?  @default(ZENDROP)
+  backupSupplier        SupplierType?
   backupSupplierSku     String?
   backupSupplierPid     String?
   backupSupplierVid     String?

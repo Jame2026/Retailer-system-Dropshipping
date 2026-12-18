@@ -1,30 +1,62 @@
-import React, { useEffect, useState } from 'react';
-import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { Heart, Menu, Search, ShoppingCart, X } from 'lucide-react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Menu, Search, ShoppingCart, X } from 'lucide-react';
 import { useCart } from '../../context/CartContext.js';
-import { useSavedProducts } from '../../context/SavedProductsContext.js';
 import { useAuth } from '../../context/AuthContext.js';
 import { StoreMobileNav } from './StoreMobileNav.js';
 import { StoreUserMenu } from './StoreUserMenu.js';
+import { StoreHeaderNav, type StoreNavEntry } from './StoreHeaderNav.js';
+import { StoreHeaderSearch } from './StoreHeaderSearch.js';
 import { Logo } from '../common/Logo.js';
 
+/** Flat list for the mobile menu. */
 const NAV_LINKS = [
   { label: 'Home', path: '/' },
   { label: 'Shop All', path: '/shop' },
   { label: 'New Arrivals', path: '/shop?sortBy=newest' },
   { label: 'Trending', path: '/shop?tag=Trending' },
   { label: 'Popular', path: '/shop?tag=Popular' },
+  { label: 'Blog', path: '/blog' },
+  { label: 'About Us', path: '/about' },
   { label: 'My Orders', path: '/user?tab=orders' },
 ];
 
+/** Desktop: few words, like the reference. Orders live in the account menu, mobile menu and footer. */
+const DESKTOP_NAV: StoreNavEntry[] = [
+  { label: 'Home', path: '/' },
+  {
+    label: 'Shop',
+    children: [
+      { label: 'All products', path: '/shop' },
+      { label: 'New arrivals', path: '/shop?sortBy=newest' },
+      { label: 'Popular', path: '/shop?tag=Popular' },
+    ],
+  },
+  { label: 'Trending', path: '/shop?tag=Trending' },
+  { label: 'Blog', path: '/blog' },
+  { label: 'About Us', path: '/about' },
+];
+
+/** Pages whose first section is dark, so the header can float over it. */
+const OVERLAY_PATHS = new Set(['/']);
+const SCROLL_SOLID_AT = 24;
+
+const ICON_BUTTON =
+  'relative inline-flex rounded-full p-2 text-white transition-colors hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary';
+const ICON_SIZE = 'h-6 w-6';
+const ICON_STROKE = 1.5;
+
 export const StoreHeader: React.FC = () => {
   const { totalItems, setIsCartOpen } = useCart();
-  const { totalSaved } = useSavedProducts();
   const { user, isAuthenticated, logout } = useAuth();
   const [searchTerm, setSearchTerm] = useState('');
+  const [searchOpen, setSearchOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
+  const closeSearch = useCallback(() => setSearchOpen(false), []);
+  const overlay = OVERLAY_PATHS.has(location.pathname);
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
@@ -33,7 +65,16 @@ export const StoreHeader: React.FC = () => {
 
   useEffect(() => {
     setMobileMenuOpen(false);
+    setSearchOpen(false);
   }, [location.pathname, location.search]);
+
+  useEffect(() => {
+    if (!overlay) return;
+    const onScroll = () => setScrolled(window.scrollY > SCROLL_SOLID_AT);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [overlay]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -41,99 +82,58 @@ export const StoreHeader: React.FC = () => {
     navigate(trimmed ? `/shop?search=${encodeURIComponent(trimmed)}` : '/shop');
   };
 
-  const clearSearch = () => {
-    setSearchTerm('');
-    if (location.pathname === '/shop') {
-      const next = new URLSearchParams(location.search);
-      next.delete('search');
-      const qs = next.toString();
-      navigate(qs ? `/shop?${qs}` : '/shop');
-    }
-  };
-
   const isLinkActive = (path: string) => {
     const params = new URLSearchParams(location.search);
     if (path === '/') return location.pathname === '/';
-    if (path.startsWith('/user')) {
-      const tab = params.get('tab');
-      return location.pathname === '/user' && tab === 'orders';
-    }
+    if (path === '/blog') return location.pathname === '/blog' || location.pathname.startsWith('/blog/');
+    if (path.startsWith('/user')) return location.pathname === '/user' && params.get('tab') === 'orders';
     if (path === '/shop?sortBy=newest') return location.pathname === '/shop' && params.get('sortBy') === 'newest';
     if (path === '/shop?tag=Trending') return location.pathname === '/shop' && params.get('tag') === 'Trending';
     if (path === '/shop?tag=Popular') return location.pathname === '/shop' && params.get('tag') === 'Popular';
     if (path === '/shop') {
-      const hasSpecialFilter = params.get('sortBy') === 'newest' || params.get('tag') === 'Trending' || params.get('tag') === 'Popular';
-      return (location.pathname === '/shop' && !hasSpecialFilter) || location.pathname.startsWith('/shop/');
+      const special = params.get('sortBy') === 'newest' || params.get('tag') === 'Trending' || params.get('tag') === 'Popular';
+      return (location.pathname === '/shop' && !special) || location.pathname.startsWith('/shop/');
     }
     return location.pathname === path;
   };
 
+  // Transparent only while it floats over the dark hero with nothing open under it.
+  const transparent = overlay && !scrolled && !searchOpen && !mobileMenuOpen;
+  const position = overlay ? 'fixed inset-x-0 top-0' : 'sticky top-0';
+  const surface = transparent
+    ? 'border-transparent bg-transparent'
+    : 'border-white/10 bg-deep/[0.97] shadow-lg shadow-black/25 backdrop-blur';
+
   return (
-    <header className="w-full bg-white border-b border-slate-200 sticky top-0 z-40">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-        <NavLink to="/" className="shrink-0">
-          <Logo size="md" variant="horizontal" mode="storefront" />
-        </NavLink>
+    <header className={`${position} z-40 w-full border-b text-white transition-[background-color,border-color,box-shadow] duration-300 ${surface}`}>
+      <div className="mx-auto flex h-[72px] max-w-[1920px] items-center justify-between gap-6 px-4 sm:px-6 lg:px-10 2xl:px-14">
+        <Link to="/" className="shrink-0" aria-label="Hao Haang home">
+          <Logo size="md" variant="horizontal" mode="storefront" inverted />
+        </Link>
 
-        <form onSubmit={handleSearch} className="hidden md:flex flex-1 max-w-xl">
-          <div className="flex w-full rounded-lg border border-slate-200 overflow-hidden focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/30 bg-white transition-colors">
-            <input
-              type="text"
-              placeholder="Search electronics, apparel, accessories..."
-              aria-label="Search products"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="flex-1 py-2 px-3.5 text-sm text-slate-900 placeholder-slate-500 focus:outline-none"
-            />
-            {searchTerm && (
-              <button
-                type="button"
-                onClick={clearSearch}
-                aria-label="Clear search"
-                className="px-2 text-slate-600 hover:text-slate-700 transition-colors"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            )}
-            <button
-              type="submit"
-              aria-label="Search"
-              className="px-4 bg-primary hover:bg-primary-dark text-white flex items-center justify-center transition-colors"
-            >
-              <Search className="w-4 h-4" />
-            </button>
-          </div>
-        </form>
+        <StoreHeaderNav entries={DESKTOP_NAV} isLinkActive={isLinkActive} />
 
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           <button
             type="button"
-            onClick={() => setIsCartOpen(true)}
-            aria-label="Cart"
-            className="relative p-2 text-slate-600 hover:text-primary-dark rounded-full border border-slate-200 hover:border-primary transition-colors"
+            onClick={() => setSearchOpen((open) => !open)}
+            aria-label={searchOpen ? 'Close search' : 'Search products'}
+            aria-expanded={searchOpen}
+            aria-controls="store-header-search"
+            className={`hidden md:inline-flex ${ICON_BUTTON}`}
           >
-            <ShoppingCart className="w-4 h-4" />
-            {totalItems > 0 && (
-              <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 bg-primary text-white text-xs font-bold rounded-full flex items-center justify-center">
-                {totalItems}
-              </span>
-            )}
+            <Search className={ICON_SIZE} strokeWidth={ICON_STROKE} />
           </button>
 
-          <Link
-            to="/user?tab=saved"
-            aria-label="Saved items"
-            className="relative p-2 text-slate-600 hover:text-primary-dark rounded-full border border-slate-200 hover:border-primary transition-colors"
-          >
-            <Heart className="w-4 h-4" />
-            {totalSaved > 0 && (
-              <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 bg-primary text-white text-xs font-bold rounded-full flex items-center justify-center">
-                {totalSaved}
-              </span>
-            )}
-          </Link>
-
           <StoreUserMenu />
+
+          <button type="button" onClick={() => setIsCartOpen(true)} aria-label={`Cart (${totalItems} items)`} className={ICON_BUTTON}>
+            <ShoppingCart className={ICON_SIZE} strokeWidth={ICON_STROKE} />
+            {/* Always shown, like the reference, so the cart reads as a cart even when empty. */}
+            <span className="absolute right-0 top-0 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold leading-none text-white">
+              {totalItems > 99 ? '99+' : totalItems}
+            </span>
+          </button>
 
           <button
             type="button"
@@ -141,30 +141,16 @@ export const StoreHeader: React.FC = () => {
             aria-label="Toggle navigation menu"
             aria-expanded={mobileMenuOpen}
             aria-controls="store-mobile-nav"
-            className="md:hidden p-2 text-slate-600 hover:text-primary-dark rounded-lg hover:bg-slate-100 transition-colors"
+            className={`md:hidden ${ICON_BUTTON}`}
           >
-            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            {mobileMenuOpen ? <X className={ICON_SIZE} strokeWidth={ICON_STROKE} /> : <Menu className={ICON_SIZE} strokeWidth={ICON_STROKE} />}
           </button>
         </div>
       </div>
 
-      <nav className="hidden md:block border-t border-slate-100 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-6 py-2.5">
-          {NAV_LINKS.map((link) => (
-            <NavLink
-              key={link.path}
-              to={link.path}
-              className={() =>
-                `text-xs font-medium transition-colors ${
-                  isLinkActive(link.path) ? 'text-primary-dark font-semibold' : 'text-slate-600 hover:text-primary-dark'
-                }`
-              }
-            >
-              {link.label}
-            </NavLink>
-          ))}
-        </div>
-      </nav>
+      {searchOpen && (
+        <StoreHeaderSearch searchTerm={searchTerm} onSearchChange={setSearchTerm} onSubmit={handleSearch} onClose={closeSearch} />
+      )}
 
       {mobileMenuOpen && (
         <StoreMobileNav

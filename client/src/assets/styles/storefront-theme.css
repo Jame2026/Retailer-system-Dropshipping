@@ -1,0 +1,56 @@
+/*
+ * Storefront palette (DS-48): gold, warm near-black and cream, matching the approved reference.
+ * `theme-store` is set on <html> for customer routes only (src/theme/useStorefrontTheme.ts),
+ * so the admin dashboard keeps the teal values from globals.css.
+ * Contrast checked: dark text on gold 9.4:1, primary-dark on white 5.9:1, body on cream 5.3:1.
+ */
+
+:root {
+  /* Text and hover colour for solid primary buttons; admin keeps white on teal. */
+  --color-on-primary: 255 255 255;
+  --color-primary-hover: var(--color-primary-dark);
+
+  /* Tailwind slate, as variables so the storefront can warm it. Values are Tailwind's own. */
+  --slate-50: 248 250 252;
+  --slate-100: 241 245 249;
+  --slate-200: 226 232 240;
+  --slate-300: 203 213 225;
+  --slate-400: 148 163 184;
+  --slate-500: 100 116 139;
+  --slate-600: 71 85 105;
+  --slate-700: 51 65 85;
+  --slate-800: 30 41 59;
+  --slate-900: 15 23 42;
+  --slate-950: 2 6 23;
+}
+
+.theme-store {
+  --color-primary: 242 179 61;        /* #F2B33D  gold, buttons and highlights */
+  --color-primary-hover: 226 161 42;  /* #E2A12A  gold, pressed */
+  --color-primary-dark: 138 90 11;    /* #8A5A0B  amber text and icons on light */
+  --color-primary-tint: 251 241 220;  /* #FBF1DC  gold wash */
+  --color-on-primary: 28 25 23;       /* #1C1917  text on gold */
+  --color-accent: 242 179 61;         /* gold on dark areas */
+  --color-ink: 31 26 20;              /* #1F1A14  headings */
+  --color-body: 107 97 87;            /* #6B6157  prose */
+  --color-body-strong: 28 25 23;
+  --color-surface: 246 240 230;       /* #F6F0E6  cream */
+  --color-line: 233 224 210;          /* #E9E0D2 */
+  --color-deep: 22 17 12;             /* #16110C  warm near-black */
+
+  --shadow-card: 0 4px 20px rgba(31, 26, 20, 0.06);
+  --shadow-card-hover: 0 12px 32px rgba(31, 26, 20, 0.12);
+
+  /* Tailwind stone: warm greys in place of the cool slate. */
+  --slate-50: 250 250 249;
+  --slate-100: 245 245 244;
+  --slate-200: 231 229 228;
+  --slate-300: 214 211 209;
+  --slate-400: 168 162 158;
+  --slate-500: 120 113 108;
+  --slate-600: 87 83 78;
+  --slate-700: 68 64 60;
+  --slate-800: 41 37 36;
+  --slate-900: 28 25 23;
+  --slate-950: 12 10 9;
+}

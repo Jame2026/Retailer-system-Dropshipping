@@ -24,7 +24,7 @@ export const OrdersBulkBar: React.FC<OrdersBulkBarProps> = ({
           type="button"
           onClick={onBulkRelease}
           disabled={busy}
-          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-primary hover:bg-primary-dark text-white font-semibold disabled:opacity-50 transition-colors"
+          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-primary hover:bg-primary-hover text-on-primary font-semibold disabled:opacity-50 transition-colors"
         >
           <Zap className="w-3.5 h-3.5" /> Release Holds
         </button>

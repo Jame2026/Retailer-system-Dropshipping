@@ -10,9 +10,11 @@ import {
   Layers,
   TrendingUp,
   Settings,
+  Mail,
   Inbox,
   KeyRound,
   CreditCard,
+  FileText,
 } from 'lucide-react';
 
 export interface SidebarProps {
@@ -29,6 +31,8 @@ const NAVIGATION_ITEMS = [
   { name: 'Sourcing', path: '/admin/sourcing', icon: Layers },
   { name: 'Pricing Rules', path: '/admin/pricing', icon: TrendingUp },
   { name: 'Payments', path: '/admin/payments', icon: CreditCard },
+  { name: 'Blog', path: '/admin/blog', icon: FileText },
+  { name: 'Newsletter', path: '/admin/newsletter', icon: Mail },
   { name: 'Settings', path: '/admin/settings', icon: Settings },
 ];
 

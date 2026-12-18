@@ -26,9 +26,9 @@ const todo = (label: string): PolicyDetail => ({ value: PLACEHOLDER(label), isPl
 
 export const STORE_POLICY = {
   /** Date shown as "last updated" on every policy page. Bump when you edit the text. */
-  lastUpdated: '9 December 2026',
+  lastUpdated: '18 December 2026',
 
-  storeName: 'VOISEN Direct Store',
+  storeName: 'Hao Haang',
   supportEmail: 'support@voisen-store.com',
 
   /** Details only the business owner can provide. Fill these before going live. */

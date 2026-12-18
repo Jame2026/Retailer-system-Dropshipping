@@ -39,7 +39,7 @@ export const CjProductCard: React.FC<CjProductCardProps> = ({
           />
           {product.tag && (
             <span className={`absolute top-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-bold shadow-sm ${
-              product.tag.includes('Trending') ? 'bg-amber-600 text-white' : 'bg-primary text-white'
+              product.tag.includes('Trending') ? 'bg-amber-600 text-white' : 'bg-primary text-on-primary'
             }`}>
               {product.tag}
             </span>

@@ -27,7 +27,7 @@ export const StoreProductDetailPage: React.FC = () => {
 
   if (loading) {
     return (
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8">
+      <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-10 2xl:px-14 py-8">
         <div className="bg-white rounded-xl border border-slate-200 p-6 grid grid-cols-1 lg:grid-cols-2 gap-8 animate-pulse">
           <div className="aspect-square rounded-xl bg-slate-100" />
           <div className="space-y-4 py-2">
@@ -55,7 +55,7 @@ export const StoreProductDetailPage: React.FC = () => {
       <main className="flex-1 max-w-3xl w-full mx-auto px-4 py-16 text-center space-y-4">
         <h1 className="text-2xl font-bold text-slate-900">Product not found</h1>
         <p className="text-sm text-slate-500">This item may have moved or is temporarily unavailable.</p>
-        <NavLink to="/shop" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-semibold">
+        <NavLink to="/shop" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary hover:bg-primary-hover text-on-primary text-xs font-semibold">
           <ArrowLeft className="w-4 h-4" /> Back to Shop
         </NavLink>
       </main>
@@ -95,7 +95,7 @@ export const StoreProductDetailPage: React.FC = () => {
   };
 
   return (
-    <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 space-y-10 animate-page-in">
+    <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-10 2xl:px-14 py-8 space-y-10 animate-page-in">
       <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
         <nav aria-label="Breadcrumb" className="flex items-center gap-2 min-w-0">
           <NavLink to="/" className="hover:text-primary-dark shrink-0">Home</NavLink>

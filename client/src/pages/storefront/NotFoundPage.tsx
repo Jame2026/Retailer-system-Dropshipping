@@ -13,7 +13,7 @@ export const NotFoundPage: React.FC = () => {
   };
 
   return (
-    <main className="flex-1 flex items-center justify-center px-4 py-20 bg-[#F8FAFC]">
+    <main className="flex-1 flex items-center justify-center px-4 py-20 bg-surface">
       <div className="max-w-md w-full bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-5 shadow-sm">
         <span className="inline-block px-3 py-1 rounded-full bg-primary-tint border border-primary/20 text-primary-dark text-xs font-bold">
           404 · Not Found
@@ -37,7 +37,7 @@ export const NotFoundPage: React.FC = () => {
           <button
             type="submit"
             aria-label="Search shop"
-            className="px-3.5 bg-primary hover:bg-primary-dark text-white transition-colors"
+            className="px-3.5 bg-primary hover:bg-primary-hover text-on-primary transition-colors"
           >
             <Search className="w-4 h-4" />
           </button>
@@ -52,7 +52,7 @@ export const NotFoundPage: React.FC = () => {
           </NavLink>
           <NavLink
             to="/shop"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-semibold transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-on-primary text-xs font-semibold transition-colors"
           >
             <ShoppingBag className="w-3.5 h-3.5" /> Browse Shop
           </NavLink>

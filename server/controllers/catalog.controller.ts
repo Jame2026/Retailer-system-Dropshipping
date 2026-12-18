@@ -132,7 +132,6 @@ export class CatalogController {
       const m: Record<string, any> = {};
       rows.forEach((s) => { try { m[s.key] = JSON.parse(s.value); } catch { m[s.key] = s.value; } });
       const rawCjKey = String(m['cj.apiKey'] || env.CJ_API_KEY || '').trim();
-      const rawZendropKey = String(m['zendrop.apiKey'] || env.ZENDROP_API_KEY || '').trim();
       const mask = (v: string) => (v ? `••••${v.slice(-4)}` : '');
 
       return res.status(200).json({
@@ -151,8 +150,6 @@ export class CatalogController {
           cjApiKeyConfigured: Boolean(rawCjKey),
           cjApiKeyMasked: mask(rawCjKey),
           cjEmail: String(m['cj.email'] || env.CJ_API_EMAIL || ''),
-          zendropKeyConfigured: Boolean(rawZendropKey),
-          zendropKeyMasked: mask(rawZendropKey),
         },
       });
     } catch (error) {
@@ -171,7 +168,6 @@ export class CatalogController {
         'billing.lowBalanceThreshold': v.lowBalanceThreshold ?? 100.0, 'system.currencySymbol': v.currencySymbol ?? '$',
         ...(v.cjApiKey?.trim() ? { 'cj.apiKey': v.cjApiKey.trim() } : {}),
         ...(v.cjEmail !== undefined ? { 'cj.email': v.cjEmail.trim() } : {}),
-        ...(v.zendropKey?.trim() ? { 'zendrop.apiKey': v.zendropKey.trim() } : {}),
       };
       for (const [key, val] of Object.entries(entries)) {
         if (val !== undefined) await prisma.appSetting.upsert({ where: { key }, update: { value: JSON.stringify(val) }, create: { key, value: JSON.stringify(val) } });

@@ -41,7 +41,7 @@ export const GuideBanner: React.FC<GuideBannerProps> = ({
         className="w-full flex items-center justify-between gap-3 text-left select-none"
       >
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-xl bg-primary text-white flex items-center justify-center shadow-xs shrink-0">
+          <div className="w-8 h-8 rounded-xl bg-primary text-on-primary flex items-center justify-center shadow-xs shrink-0">
             <HelpCircle className="w-4 h-4" />
           </div>
           <div className="min-w-0">

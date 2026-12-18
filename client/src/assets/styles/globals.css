@@ -45,6 +45,12 @@ body {
   font-family: 'Figtree', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
 }
 
+/* Serif for storefront display headings (DM Serif Display, loaded in index.html).
+   It ships one weight, so block the browser's faux bold from font-semibold. */
+.font-display { font-family: 'DM Serif Display', Georgia, serif; font-synthesis: none; }
+/* Hao Haang wordmark (DS-57): a high-contrast Didone, like the logo artwork. */
+.font-brand { font-family: 'Bodoni Moda', 'Didot', 'Bodoni 72', Georgia, serif; font-weight: 500; font-synthesis: none; }
+
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: #F1F5F9; }
 ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 4px; }

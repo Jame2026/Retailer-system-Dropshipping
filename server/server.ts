@@ -31,7 +31,10 @@ async function bootstrap() {
 
       import('./integrations/cj/cj.client.js')
         .then(({ cjClient }) => cjClient.getAccessToken())
-        .catch((err) => logger.warn({ err: err.message }, 'CJ token background warmup skipped'));
+        // Building the Europe list takes ~7 CJ calls at 1/sec; do it now, not on the first visitor.
+        .then(() => import('./services/europeTrending.service.js'))
+        .then(({ europeTrendingService }) => europeTrendingService.getEuropeTrending())
+        .catch((err) => logger.warn({ err: err.message }, 'CJ background warmup skipped'));
     });
 
     const shutdown = async (signal: string) => {
