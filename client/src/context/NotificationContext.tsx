@@ -18,20 +18,20 @@ const NotificationContext = createContext<NotificationContextValue | undefined>(
 
 const TOAST_STYLES: Record<ToastMessage['type'], { box: string; icon: ReactNode }> = {
   success: {
-    box: 'bg-white border-emerald-200 text-slate-800',
-    icon: <CheckCircle2 className="w-4 h-4 text-primary shrink-0 mt-0.5" />,
+    box: 'bg-card border-emerald-200 text-body-strong',
+    icon: <CheckCircle2 className="w-4 h-4 text-primary-dark shrink-0 mt-0.5" aria-hidden="true" />,
   },
   error: {
-    box: 'bg-white border-rose-200 text-slate-800',
-    icon: <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />,
+    box: 'bg-card border-rose-200 text-body-strong',
+    icon: <AlertCircle className="w-4 h-4 text-sale shrink-0 mt-0.5" aria-hidden="true" />,
   },
   warning: {
-    box: 'bg-white border-amber-200 text-slate-800',
-    icon: <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />,
+    box: 'bg-card border-amber-200 text-body-strong',
+    icon: <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />,
   },
   info: {
-    box: 'bg-white border-slate-200 text-slate-800',
-    icon: <Info className="w-4 h-4 text-primary shrink-0 mt-0.5" />,
+    box: 'bg-card border-line text-body-strong',
+    icon: <Info className="w-4 h-4 text-primary-dark shrink-0 mt-0.5" aria-hidden="true" />,
   },
 };
 
@@ -51,27 +51,32 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
   return (
     <NotificationContext.Provider value={{ toasts, showToast, removeToast }}>
       {children}
-      <div className="fixed top-20 right-5 z-[80] flex flex-col gap-2 pointer-events-none max-w-[calc(100vw-2.5rem)]">
+      <div
+        aria-live="polite"
+        className="fixed top-20 right-4 z-[80] flex flex-col gap-2 pointer-events-none max-w-[calc(100vw-2rem)]"
+      >
         {toasts.map((toast) => {
           const style = TOAST_STYLES[toast.type];
           return (
             <div
               key={toast.id}
               role="status"
-              className={`pointer-events-auto flex items-start gap-3 p-3.5 rounded-xl shadow-lg border text-sm max-w-md transition-all duration-300 animate-slide-up ${style.box}`}
+              className={`pointer-events-auto flex items-start gap-3 p-3.5 rounded-card shadow-card-hover border text-ds-body max-w-md transition-all duration-200 ease-out animate-slide-up ${style.box}`}
             >
               {style.icon}
               <div className="flex-1 min-w-0">
-                <p className="font-semibold text-slate-900">{toast.title}</p>
-                {toast.description && <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">{toast.description}</p>}
+                <p className="font-semibold text-body-strong">{toast.title}</p>
+                {toast.description && (
+                  <p className="text-ds-caption text-muted mt-0.5 leading-relaxed">{toast.description}</p>
+                )}
               </div>
               <button
                 type="button"
                 onClick={() => removeToast(toast.id)}
                 aria-label="Dismiss notification"
-                className="text-slate-400 hover:text-slate-700 p-0.5 rounded transition-colors shrink-0"
+                className="inline-flex items-center justify-center w-9 h-9 -mr-1.5 -mt-1.5 rounded-input text-muted hover:text-body-strong hover:bg-surface transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 shrink-0"
               >
-                <X className="w-3.5 h-3.5" />
+                <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
           );

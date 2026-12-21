@@ -5,9 +5,19 @@ import { clsx } from 'clsx';
 export interface BadgeProps {
   status?: string;
   label?: string;
-  variant?: 'default' | 'success' | 'warning' | 'error' | 'info';
+  variant?: 'default' | 'primary' | 'sale' | 'success' | 'warning' | 'error' | 'info';
   className?: string;
 }
+
+const CUSTOM_VARIANTS: Record<NonNullable<BadgeProps['variant']>, string> = {
+  default: 'bg-surface text-body-strong border-line',
+  primary: 'bg-primary text-white border-primary',
+  sale: 'bg-sale text-white border-sale',
+  success: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+  warning: 'bg-amber-50 text-amber-800 border-amber-200',
+  error: 'bg-rose-50 text-rose-800 border-rose-200',
+  info: 'bg-primary-tint text-primary-dark border-primary/25',
+};
 
 export const Badge: React.FC<BadgeProps> = ({
   status,
@@ -21,32 +31,24 @@ export const Badge: React.FC<BadgeProps> = ({
     return (
       <span
         className={clsx(
-          'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border transition-colors duration-150',
+          'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-pill text-ds-caption font-semibold border transition-colors duration-150',
           config.bg,
           config.color,
           config.border,
           className
         )}
       >
-        <span className={`w-1.5 h-1.5 rounded-full bg-current ${isLive ? 'animate-pulse' : ''}`}></span>
+        <span className={`w-1.5 h-1.5 rounded-full bg-current ${isLive ? 'animate-pulse' : ''}`} />
         {label || config.label}
       </span>
     );
   }
 
-  const customVariants = {
-    default: 'bg-slate-100 text-slate-700 border-slate-200',
-    success: 'bg-success/10 text-success border-success/30',
-    warning: 'bg-amber-500/10 text-amber-600 border-amber-500/30',
-    error: 'bg-rose-500/10 text-rose-600 border-rose-500/30',
-    info: 'bg-primary-tint text-primary border-primary/25',
-  };
-
   return (
     <span
       className={clsx(
-        'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border',
-        customVariants[variant || 'default'],
+        'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-pill text-ds-caption font-semibold border',
+        CUSTOM_VARIANTS[variant || 'default'],
         className
       )}
     >

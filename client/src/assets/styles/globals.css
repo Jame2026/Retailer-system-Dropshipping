@@ -16,7 +16,7 @@
   --color-primary-tint: 240 250 249;  /* #F0FAF9  teal wash */
   --color-accent: 46 230 224;         /* #2EE6E0  highlights, focus rings */
   --color-ink: 15 61 62;              /* #0F3D3E  headings */
-  --color-body: 91 107 115;           /* #5B6B73  storefront prose */
+  --color-body: 85 100 108;           /* #55646C  storefront prose, >= 4.5:1 */
   --color-body-strong: 15 23 42;      /* #0F172A  dense data, tables */
   --color-surface: 241 245 247;       /* #F1F5F7  page + alternate sections */
   --color-card: 255 255 255;
@@ -29,11 +29,12 @@
 
   --radius-input: 8px;
   --radius-card: 14px;
-  --radius-panel: 22px;
+  --radius-panel: 14px;
   --radius-pill: 999px;
 
-  --shadow-card: 0 4px 20px rgba(15, 61, 62, 0.06);
-  --shadow-card-hover: 0 12px 32px rgba(15, 61, 62, 0.12);
+  --shadow-card: 0 2px 10px rgba(15, 61, 62, 0.06);
+  --shadow-card-hover: 0 10px 24px rgba(15, 61, 62, 0.12);
+  --ease-storefront: cubic-bezier(0, 0, 0.2, 1);
 
   /* Kept as aliases so any stray var(--brand*) still resolves. */
   --brand: rgb(var(--color-primary));
@@ -70,31 +71,31 @@ body {
 
 @keyframes backdropFadeIn { from{opacity:0} to{opacity:1} }
 @keyframes modalCardOpen {
-  from{opacity:0;transform:translateY(14px) scale(0.97)}
-  to{opacity:1;transform:translateY(0) scale(1)}
+  from{opacity:0;transform:translateY(8px)}
+  to{opacity:1;transform:translateY(0)}
 }
 @keyframes drawerSlideIn {
   from{transform:translateX(100%)}
   to{transform:translateX(0)}
 }
 @keyframes pageEnter {
-  from{opacity:0;transform:translateY(8px)}
+  from{opacity:0;transform:translateY(6px)}
   to{opacity:1;transform:translateY(0)}
 }
 @keyframes fadeUp {
-  from{opacity:0;transform:translateY(16px)}
+  from{opacity:0;transform:translateY(10px)}
   to{opacity:1;transform:translateY(0)}
 }
 
-.animate-backdrop-in { animation: backdropFadeIn 200ms cubic-bezier(0.16,1,0.3,1) forwards; }
-.animate-card-modal  { animation: modalCardOpen 240ms cubic-bezier(0.16,1,0.3,1) forwards; }
-.animate-scale-up    { animation: modalCardOpen 220ms cubic-bezier(0.16,1,0.3,1) forwards; }
-.animate-drawer-in   { animation: drawerSlideIn 260ms cubic-bezier(0.16,1,0.3,1) forwards; }
-.animate-page-in     { animation: pageEnter 260ms cubic-bezier(0.16,1,0.3,1) forwards; }
-.animate-fade-up     { animation: fadeUp 320ms cubic-bezier(0.16,1,0.3,1) forwards; }
-.animate-slide-up    { animation: fadeUp 240ms cubic-bezier(0.16,1,0.3,1) forwards; }
-.animate-fade-in     { animation: backdropFadeIn 240ms ease-out forwards; }
-.animate-in          { animation: backdropFadeIn 200ms ease-out forwards; }
+.animate-backdrop-in { animation: backdropFadeIn 180ms ease-out forwards; }
+.animate-card-modal  { animation: modalCardOpen 200ms ease-out forwards; }
+.animate-scale-up    { animation: modalCardOpen 180ms ease-out forwards; }
+.animate-drawer-in   { animation: drawerSlideIn 220ms ease-out forwards; }
+.animate-page-in     { animation: pageEnter 200ms ease-out forwards; }
+.animate-fade-up     { animation: fadeUp 220ms ease-out forwards; }
+.animate-slide-up    { animation: fadeUp 200ms ease-out forwards; }
+.animate-fade-in     { animation: backdropFadeIn 200ms ease-out forwards; }
+.animate-in          { animation: backdropFadeIn 180ms ease-out forwards; }
 
 .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
 .scrollbar-hide::-webkit-scrollbar { display: none; }
@@ -105,12 +106,6 @@ body {
   .py-0\.2 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
 }
 
-/*
- * The named list below only covered this file's own animations, which left Tailwind's
- * built-ins (animate-pulse, animate-spin) and every transition-* utility still moving.
- * The catch-all handles those. It costs nothing for anyone who has not asked for less
- * motion, so it is not scoped to one surface.
- */
 @media (prefers-reduced-motion: reduce) {
   .animate-shimmer,.animate-backdrop-in,.animate-card-modal,.animate-scale-up,
   .animate-drawer-in,.animate-page-in,.animate-fade-up,.animate-slide-up,
@@ -125,9 +120,17 @@ body {
 }
 
 /* ---- Storefront-only refinements (admin has no data-theme, so it is untouched) ---- */
-[data-theme="dropship"] .text-xs { font-size: 0.8125rem; line-height: 1.15rem; }
 [data-theme="dropship"] h1, [data-theme="dropship"] h2, [data-theme="dropship"] h3 {
   font-family: 'Plus Jakarta Sans', 'Figtree', system-ui, sans-serif; letter-spacing: -0.01em;
+}
+[data-theme="dropship"] :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(var(--color-primary) / 0.28);
+}
+
+.ds-focus:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(var(--color-primary) / 0.28);
 }
 
 .bg-brand-gradient { background-image: linear-gradient(135deg, #0E7C70 0%, #0a5f56 55%, #0F3D3E 100%); }
@@ -137,10 +140,8 @@ body {
 }
 
 /* Scroll reveal: elements start hidden, useReveal adds .is-in when they enter the viewport. */
-.reveal { opacity: 0; transform: translateY(18px); transition: opacity 500ms ease, transform 500ms cubic-bezier(0.16,1,0.3,1); }
+.reveal { opacity: 0; transform: translateY(10px); transition: opacity 220ms ease-out, transform 220ms ease-out; }
 .reveal.is-in { opacity: 1; transform: none; }
 
-@keyframes heartPop { 0% { transform: scale(1); } 40% { transform: scale(1.35); } 100% { transform: scale(1); } }
-.animate-heart-pop { animation: heartPop 320ms cubic-bezier(0.16,1,0.3,1); }
-@keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-.animate-floaty { animation: floaty 5s ease-in-out infinite; }
+@keyframes heartPop { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+.animate-heart-pop { animation: heartPop 200ms ease-out; }

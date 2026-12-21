@@ -8,6 +8,7 @@ export interface EmptyStateProps {
   description?: string;
   actionText?: string;
   onAction?: () => void;
+  children?: React.ReactNode;
   className?: string;
 }
 
@@ -17,22 +18,22 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   description = 'Try searching with a different keyword, category, or filter.',
   actionText,
   onAction,
+  children,
   className = '',
-}) => {
-  return (
-    <div className={`bg-white rounded-2xl border border-slate-200 p-12 text-center space-y-3 shadow-sm ${className}`}>
-      <div className="flex justify-center text-slate-300">
-        {icon || <ShoppingBag className="w-12 h-12 stroke-[1.5]" />}
-      </div>
-      <h3 className="text-base font-bold text-slate-800">{title}</h3>
-      {description && <p className="text-xs text-slate-500 max-w-sm mx-auto">{description}</p>}
-      {actionText && onAction && (
-        <div className="pt-2">
-          <Button variant="outline" size="sm" onClick={onAction} className="font-semibold text-xs">
-            {actionText}
-          </Button>
-        </div>
-      )}
+}) => (
+  <div className={`bg-card rounded-card border border-line p-8 sm:p-10 text-center space-y-3 shadow-card ${className}`}>
+    <div className="flex justify-center text-muted">
+      {icon || <ShoppingBag className="w-10 h-10 stroke-[1.5]" aria-hidden="true" />}
     </div>
-  );
-};
+    <h3 className="text-ds-subhead font-bold text-ink">{title}</h3>
+    {description && <p className="text-ds-body text-muted max-w-md mx-auto">{description}</p>}
+    {actionText && onAction && (
+      <div className="pt-1">
+        <Button variant="secondary" size="md" onClick={onAction}>
+          {actionText}
+        </Button>
+      </div>
+    )}
+    {children && <div className="pt-3">{children}</div>}
+  </div>
+);

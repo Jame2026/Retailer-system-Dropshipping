@@ -12,13 +12,13 @@ export const Skeleton: React.FC<SkeletonProps> = ({
 }) => {
   const variantStyles = {
     rectangular: 'rounded-none',
-    circular: 'rounded-full',
-    rounded: 'rounded-xl',
+    circular: 'rounded-pill',
+    rounded: 'rounded-input',
   };
 
   return (
     <div
-      className={`animate-shimmer border border-slate-200/50 ${variantStyles[variant]} ${className}`}
+      className={`animate-shimmer border border-line/60 ${variantStyles[variant]} ${className}`}
       aria-hidden="true"
       {...props}
     />

@@ -16,24 +16,25 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     return (
       <div className="w-full space-y-1.5">
         {label && (
-          <label htmlFor={inputId} className="block text-sm font-medium text-slate-700">
+          <label htmlFor={inputId} className="block text-ds-body font-medium text-body-strong">
             {label}
           </label>
         )}
         <input
           ref={ref}
           id={inputId}
+          aria-invalid={Boolean(error)}
           className={twMerge(
             clsx(
-              'w-full bg-card border border-line rounded-input px-3.5 py-2.5 text-sm text-body-strong placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/15 focus:border-primary transition-colors duration-150 disabled:opacity-50 disabled:bg-slate-50 shadow-none',
-              error && 'border-rose-500 focus:ring-rose-500/20 focus:border-rose-500',
+              'w-full min-h-[44px] bg-card border border-line rounded-input px-3.5 py-2.5 text-ds-body text-body-strong placeholder:text-muted transition-colors duration-150 ease-out hover:border-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:border-primary disabled:opacity-50 disabled:bg-surface disabled:cursor-not-allowed',
+              error && 'border-sale focus-visible:ring-sale/25 focus-visible:border-sale',
               className
             )
           )}
           {...props}
         />
-        {error && <p className="text-xs text-rose-600 font-medium">{error}</p>}
-        {!error && helperText && <p className="text-xs text-slate-500">{helperText}</p>}
+        {error && <p className="text-ds-caption text-sale font-medium">{error}</p>}
+        {!error && helperText && <p className="text-ds-caption text-muted">{helperText}</p>}
       </div>
     );
   }
